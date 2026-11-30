@@ -1,4 +1,7 @@
 == Changelog ==
+= Master Elementor Addons v3.2.7 (30-11-2026) =
+* Fixed: Fatal error when an older Master Addons Pro version was active.
+
 = Master Elementor Addons v3.2.6 (18-11-2026) =
 * Fixed: Nav Menu frontend icons issue fixed.
 

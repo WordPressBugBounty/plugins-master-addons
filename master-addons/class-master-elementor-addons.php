@@ -1247,6 +1247,11 @@ if (!class_exists('Master_Elementor_Addons')) {
 			// Bootstrap file that initializes template system (calls master_addons_templates())
 			require_once JLTMA_PATH . 'inc/admin/templates/templates.php';
 
+			// Load directly: an older Pro build ships its own copy of this class without the newer methods.
+			if (!class_exists('\MasterAddons\Inc\Admin\WidgetBuilder\Icon_Library_Helper', false)) {
+				require_once __DIR__ . '/inc/admin/widget-builder/icon-library-helper.php';
+			}
+
 			// Initialize singletons (autoloader loads the classes)
 			\MasterAddons\Inc\Classes\Background_Task_Manager::get_instance();
 			add_filter('cron_schedules', [\MasterAddons\Inc\Classes\Background_Task_Manager::get_instance(), 'add_cron_intervals']);
