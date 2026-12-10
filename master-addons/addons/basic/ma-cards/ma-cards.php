@@ -309,10 +309,10 @@ class Cards extends Master_Widget
 				<p class="ma-el-card-description">
 					<?php echo wp_kses_post( $this->parse_text_editor($settings['ma_el_card_description']) ); ?>
 				</p>
-				<a href="<?php echo esc_url($settings['ma_el_card_action_link']['url']); ?>" class="ma-el-card-action">
-					<?php if ('two' === $settings['ma_el_card_preset']) { ?>
-						<i class="fa fa-arrow-right" aria-hidden="true"></i>
-					<?php } else {
+				<a href="<?php echo esc_url($settings['ma_el_card_action_link']['url']); ?>" class="ma-el-card-action"<?php if ('two' === $settings['ma_el_card_preset']) { ?> aria-label="<?php echo esc_attr( ! empty( $settings['ma_el_card_action_text'] ) ? $settings['ma_el_card_action_text'] : __( 'Read more', 'master-addons' ) ); ?>"<?php } ?>>
+					<?php if ('two' === $settings['ma_el_card_preset']) {
+						\Elementor\Icons_Manager::render_icon( [ 'value' => 'fas fa-arrow-right', 'library' => 'fa-solid' ], [ 'aria-hidden' => 'true' ] );
+					} else {
 						echo esc_html($settings['ma_el_card_action_text']);
 					}
 					?>
@@ -335,9 +335,9 @@ class Cards extends Master_Widget
 						.ma_el_card_title }}}</a>
 				<p class="ma-el-card-tag">{{{ settings.ma_el_card_tag }}}</p>
 				<p class="ma-el-card-description">{{{ settings.ma_el_card_description }}}</p>
-				<a href="{{ settings.ma_el_card_action_link.url ); ?>" class="ma-el-card-action">
+				<a href="{{ settings.ma_el_card_action_link.url }}" class="ma-el-card-action">
 						<# if ( 'two' == settings.ma_el_card_preset ) {
-						#><i class="fa fa-arrow-right" aria-hidden="true"></i>
+						#><i class="fas fa-arrow-right" aria-hidden="true"></i>
 						<# } else { #>
 						{{{ settings.ma_el_card_action_text }}} <#
 						} #>

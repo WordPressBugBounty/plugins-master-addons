@@ -576,6 +576,13 @@ trait JLTMA_Swiper_Controls
                 'label'     => __('Hide Arrow on Mobile ?', 'master-addons' ),
                 'type'      => Controls_Manager::SWITCHER,
                 'default'   => 'yes',
+                // Hidden below Elementor's own mobile breakpoint (767px unless
+                // the site changed it); the room kept for arrows goes too.
+                'render_type' => 'template',
+                'selectors' => [
+                    '(mobile){{WRAPPER}} .jltma-arrow' => 'display: none !important;',
+                    '(mobile){{WRAPPER}}' => '--jltma-swiper-arrow-box: 0px; --jltma-swiper-arrows-shown: 0;',
+                ],
                 'condition' => [
                     'navigation' => ['arrows-fraction', 'arrows', 'both'],
                 ],
@@ -1248,6 +1255,9 @@ trait JLTMA_Swiper_Controls
     // Controls for Navigation
     protected function jltma_swiper_navigation_style_controls($name)
     {
+        // Prev sits at the start edge: the left in LTR, the right in RTL.
+        $start = is_rtl() ? 'right' : 'left';
+        $end   = is_rtl() ? 'left' : 'right';
 
         $this->add_control(
             'arrows_heading',
@@ -2018,13 +2028,13 @@ trait JLTMA_Swiper_Controls
                 'label'          => __('Arrows Horizontal Offset', 'master-addons' ),
                 'type'           => Controls_Manager::SLIDER,
                 'default'        => [
-                    'size' => 0,
+                    'size' => 10,
                 ],
                 'tablet_default' => [
-                    'size' => 0,
+                    'size' => 10,
                 ],
                 'mobile_default' => [
-                    'size' => 0,
+                    'size' => 10,
                 ],
                 'range'          => [
                     'px' => [
@@ -2046,8 +2056,10 @@ trait JLTMA_Swiper_Controls
                     ],
                 ],
                 'selectors'      => [
-                    '{{WRAPPER}} .jltma-' . $name . '-slider .jltma-arrows .jltma-arrow--prev,{{WRAPPER}} .jltma-' . $name . '-slider .jltma-arrows .jltma-arrow--next' => 'left: {{SIZE}}px;',
-                    // '{{WRAPPER}} .jltma-' . $name . '-wrapper .jltma-arrows .jltma-arrow--next' => 'right: {{SIZE}}px;',
+                    // Navigation printed inside the .swiper box (Blog).
+                    '{{WRAPPER}} .jltma-' . $name . '-slider .swiper .jltma-arrows .jltma-arrow--prev,{{WRAPPER}} .jltma-' . $name . '-slider .swiper .jltma-arrows .jltma-arrow--next' => 'left: {{SIZE}}px;',
+                    // Navigation next to the .swiper box: distance from the side edge.
+                    '{{WRAPPER}}' => '--jltma-swiper-arrows-x: {{SIZE}}px;',
                 ],
             ]
         );
@@ -2058,13 +2070,13 @@ trait JLTMA_Swiper_Controls
                 'label'          => __('Arrows Vertical Offset', 'master-addons' ),
                 'type'           => Controls_Manager::SLIDER,
                 'default'        => [
-                    'size' => 40,
+                    'size' => 10,
                 ],
                 'tablet_default' => [
-                    'size' => 40,
+                    'size' => 10,
                 ],
                 'mobile_default' => [
-                    'size' => 40,
+                    'size' => 10,
                 ],
                 'range'          => [
                     'px' => [
@@ -2073,8 +2085,9 @@ trait JLTMA_Swiper_Controls
                     ],
                 ],
                 'selectors'      => [
-                    '{{WRAPPER}} .jltma-' . $name . '-slider .jltma-arrows .jltma-arrow--prev,{{WRAPPER}} .jltma-' . $name . '-slider .jltma-arrows .jltma-arrow--next' => 'top: {{SIZE}}px;',
-                    // '{{WRAPPER}} .jltma-' . $name . '-slider .jltma-arrows .jltma-arrow--next' => 'bottom: {{SIZE}}px;',
+                    '{{WRAPPER}} .jltma-' . $name . '-slider .swiper .jltma-arrows .jltma-arrow--prev,{{WRAPPER}} .jltma-' . $name . '-slider .swiper .jltma-arrows .jltma-arrow--next' => 'top: {{SIZE}}px;',
+                    // Distance from the top / bottom edge of the slides.
+                    '{{WRAPPER}}' => '--jltma-swiper-arrows-y: {{SIZE}}px;',
                 ],
                 'conditions'     => [
                     'terms' => [
@@ -2098,7 +2111,7 @@ trait JLTMA_Swiper_Controls
                 'label'      => __('Arrows Horizontal Offset', 'master-addons' ),
                 'type'       => Controls_Manager::SLIDER,
                 'default'    => [
-                    'size' => -60,
+                    'size' => 10,
                 ],
                 'range'      => [
                     'px' => [
@@ -2107,8 +2120,8 @@ trait JLTMA_Swiper_Controls
                     ],
                 ],
                 'selectors'  => [
-                    '{{WRAPPER}} .jltma-' . $name . '-slider .jltma-arrows .jltma-arrow--prev' => 'left: {{SIZE}}px;',
-                    '{{WRAPPER}} .jltma-' . $name . '-slider .jltma-arrows .jltma-arrow--next' => 'right: {{SIZE}}px;',
+                    '{{WRAPPER}} .jltma-' . $name . '-slider .jltma-arrows .jltma-arrow--prev' => $start . ': {{SIZE}}px;',
+                    '{{WRAPPER}} .jltma-' . $name . '-slider .jltma-arrows .jltma-arrow--next' => $end . ': {{SIZE}}px;',
                 ],
                 'conditions' => [
                     'terms' => [
@@ -2201,8 +2214,8 @@ trait JLTMA_Swiper_Controls
                     ],
                 ],
                 'selectors'      => [
-                    '{{WRAPPER}} .jltma-' . $name . '-slider .jltma-position-top-left,{{WRAPPER}} .jltma-' . $name . '-slider .jltma-position-top-center,{{WRAPPER}} .jltma-' . $name . '-slider .jltma-position-top-right' => 'top:calc(0% - {{SIZE}}px );',
-                    '{{WRAPPER}} .jltma-' . $name . '-slider .jltma-position-bottom-left,{{WRAPPER}} .jltma-' . $name . '-slider .jltma-position-bottom-center,{{WRAPPER}} .jltma-' . $name . '-slider .jltma-position-bottom-right' => 'bottom:calc(0% - {{SIZE}}px );',
+                    // Space between the slides and the dots above or below them.
+                    '{{WRAPPER}}' => '--jltma-swiper-dots-offset: {{SIZE}}px;',
                 ],
             ]
         );
@@ -2313,7 +2326,7 @@ trait JLTMA_Swiper_Controls
                 'label'      => __('Arrows Offset', 'master-addons' ),
                 'type'       => Controls_Manager::SLIDER,
                 'default'    => [
-                    'size' => -60,
+                    'size' => 10,
                 ],
                 'range'      => [
                     'px' => [
@@ -2322,8 +2335,8 @@ trait JLTMA_Swiper_Controls
                     ],
                 ],
                 'selectors'  => [
-                    '{{WRAPPER}} .jltma-' . $name . '-wrapper .jltma-arrows .jltma-arrow--prev, {{WRAPPER}} .jltma-' . $name . '-slider .jltma-arrows .jltma-arrow--prev' => 'margin-left: {{SIZE}}px;',
-                    '{{WRAPPER}} .jltma-' . $name . '-wrapper .jltma-arrows .jltma-arrow--next, {{WRAPPER}} .jltma-' . $name . '-slider .jltma-arrows .jltma-arrow--next' => 'margin-right: {{SIZE}}px;',
+                    '{{WRAPPER}} .jltma-' . $name . '-wrapper .jltma-arrows .jltma-arrow--prev, {{WRAPPER}} .jltma-' . $name . '-slider .jltma-arrows .jltma-arrow--prev' => 'margin-' . $start . ': {{SIZE}}px;',
+                    '{{WRAPPER}} .jltma-' . $name . '-wrapper .jltma-arrows .jltma-arrow--next, {{WRAPPER}} .jltma-' . $name . '-slider .jltma-arrows .jltma-arrow--next' => 'margin-' . $end . ': {{SIZE}}px;',
                 ],
                 'conditions' => [
                     'terms' => [
@@ -2355,8 +2368,8 @@ trait JLTMA_Swiper_Controls
                     ],
                 ],
                 'selectors'  => [
-                    '{{WRAPPER}} .jltma-' . $name . ' .jltma-dots-container' => 'transform: translateY({{SIZE}}px);',
-                    '{{WRAPPER}} .jltma-' . $name . '-slider .jltma-arrows .swiper-pagination-bullets' => 'top:calc(100% + {{SIZE}}px);',
+                    // Space between the slides and the dots below them.
+                    '{{WRAPPER}}' => '--jltma-swiper-dots-offset: {{SIZE}}px;',
                 ],
                 'conditions' => [
                     'terms' => [
@@ -2407,7 +2420,7 @@ trait JLTMA_Swiper_Controls
                     ],
                 ],
                 'selectors'      => [
-                    '{{WRAPPER}}' => '--jltma-' . $name . '-arrows-fraction-ncx: {{SIZE}}px;'
+                    '{{WRAPPER}}' => '--jltma-' . $name . '-arrows-fraction-ncx: {{SIZE}}px; --jltma-swiper-nav-x: {{SIZE}}px;'
                 ],
             ]
         );
@@ -2418,13 +2431,13 @@ trait JLTMA_Swiper_Controls
                 'label'          => __('Arrows & Fraction Vertical Offset', 'master-addons' ),
                 'type'           => Controls_Manager::SLIDER,
                 'default'        => [
-                    'size' => 40,
+                    'size' => 10,
                 ],
                 'tablet_default' => [
-                    'size' => 40,
+                    'size' => 10,
                 ],
                 'mobile_default' => [
-                    'size' => 40,
+                    'size' => 10,
                 ],
                 'range'          => [
                     'px' => [
@@ -2446,7 +2459,7 @@ trait JLTMA_Swiper_Controls
                     ],
                 ],
                 'selectors'      => [
-                    '{{WRAPPER}}' => '--jltma-' . $name . '-arrows-fraction-ncy: {{SIZE}}px;'
+                    '{{WRAPPER}}' => '--jltma-' . $name . '-arrows-fraction-ncy: {{SIZE}}px; --jltma-swiper-nav-y: {{SIZE}}px;'
                 ],
             ]
         );
@@ -2457,7 +2470,7 @@ trait JLTMA_Swiper_Controls
                 'label'      => __('Arrows Offset', 'master-addons' ),
                 'type'       => Controls_Manager::SLIDER,
                 'default'    => [
-                    'size' => -60,
+                    'size' => 10,
                 ],
                 'range'      => [
                     'px' => [
@@ -2466,8 +2479,8 @@ trait JLTMA_Swiper_Controls
                     ],
                 ],
                 'selectors'  => [
-                    '{{WRAPPER}} .jltma-' . $name . '-slider .jltma-arrows .jltma-arrow--prev' => 'margin-left: {{SIZE}}px;',
-                    '{{WRAPPER}} .jltma-' . $name . '-slider .jltma-arrows .jltma-arrow--next' => 'margin-right: {{SIZE}}px;',
+                    '{{WRAPPER}} .jltma-' . $name . '-slider .jltma-arrows .jltma-arrow--prev' => 'margin-' . $start . ': {{SIZE}}px;',
+                    '{{WRAPPER}} .jltma-' . $name . '-slider .jltma-arrows .jltma-arrow--next' => 'margin-' . $end . ': {{SIZE}}px;',
                 ],
                 'conditions' => [
                     'terms' => [
@@ -2499,7 +2512,8 @@ trait JLTMA_Swiper_Controls
                     ],
                 ],
                 'selectors'  => [
-                    '{{WRAPPER}} .jltma-' . $name . '-slider .swiper-pagination-fraction' => 'transform: translateY({{SIZE}}px);',
+                    // Space between the slides and the fraction below them.
+                    '{{WRAPPER}}' => '--jltma-swiper-fraction-offset: {{SIZE}}px;',
                 ],
                 'conditions' => [
                     'terms' => [
@@ -2531,7 +2545,8 @@ trait JLTMA_Swiper_Controls
                     ],
                 ],
                 'selectors' => [
-                    '{{WRAPPER}} .jltma-' . $name . '-slider .swiper-pagination-progressbar' => 'transform: translateY({{SIZE}}px);',
+                    // Space between the slides and the progress bar.
+                    '{{WRAPPER}}' => '--jltma-swiper-progress-offset: {{SIZE}}px;',
                 ],
                 'condition' => [
                     'navigation' => 'progressbar',
@@ -2573,15 +2588,14 @@ trait JLTMA_Swiper_Controls
 
         $this->add_render_attribute('carousel', 'id', $id);
 
-        $elementor_vp_lg = get_option('elementor_viewport_lg');
-        $elementor_vp_md = get_option('elementor_viewport_md');
-        $elementor_vp_sm = get_option('elementor_viewport_sm');
-        // $elementor_vp_xs = get_option('elementor_viewport_xs');
+        // Shared hook for the navigation layout in common-swiper-carousel.scss.
+        $this->add_render_attribute('carousel', 'class', 'jltma-swiper-carousel');
 
-        $viewport_lg = !empty($elementor_vp_lg) ? $elementor_vp_lg - 1 : 1023;
-        $viewport_md = !empty($elementor_vp_md) ? $elementor_vp_md - 1 : 767;
-        $viewport_sm = !empty($elementor_vp_sm) ? $elementor_vp_sm - 1 : 600;
+        if ('arrows' == $settings['navigation'] && !empty($settings['arrows_placement'])) {
+            $this->add_render_attribute('carousel', 'class', 'jltma-arrows-placement-' . esc_attr($settings['arrows_placement']));
+        }
 
+        $responsive = $this->jltma_swiper_responsive_settings($settings);
 
         if ('arrows' == $settings['navigation']) {
             $this->add_render_attribute('carousel', 'class', 'jltma-arrows-align-' . esc_attr($settings['arrows_position']));
@@ -2591,6 +2605,8 @@ trait JLTMA_Swiper_Controls
             $this->add_render_attribute('carousel', 'class', 'jltma-arrows-dots-align-' . esc_attr($settings['both_position']));
         } elseif ('arrows-fraction' == $settings['navigation']) {
             $this->add_render_attribute('carousel', 'class', 'jltma-arrows-dots-align-' . esc_attr($settings['arrows_fraction_position']));
+        } elseif ('progressbar' == $settings['navigation']) {
+            $this->add_render_attribute('carousel', 'class', 'jltma-progress-align-' . esc_attr($settings['progress_position']));
         }
 
         if ('arrows-fraction' == $settings['navigation']) {
@@ -2612,37 +2628,16 @@ trait JLTMA_Swiper_Controls
                             "loop"            => ($settings["loop"] == "yes") ? true : false,
                             "speed"           => $settings["speed"]["size"],
                             "pauseOnHover"    => ("yes" == $settings["pauseonhover"]) ? true : false,
-                            "slidesPerView"   => !empty($settings["columns_mobile"]) ? (int)$settings["columns_mobile"] : 1,
-                            "slidesPerGroup"  => !empty($settings["slides_to_scroll_mobile"]) ? (int)$settings["slides_to_scroll_mobile"] : 1,
-                            "spaceBetween"    => !empty($settings["item_gap"]["size"]) ? (int)$settings["item_gap"]["size"] : 0,
+                            "slidesPerView"   => $responsive['base']['slidesPerView'],
+                            "slidesPerGroup"  => $responsive['base']['slidesPerGroup'],
+                            "spaceBetween"    => $responsive['base']['spaceBetween'],
                             "centeredSlides"  => ($settings["centered_slides"] === "yes") ? true : false,
                             "grabCursor"      => ($settings["grab_cursor"] === "yes") ? true : false,
                             "freeMode"        => ($settings["free_mode"] === "yes") ? true : false,
                             "effect"          => ($settings["skin"] === "coverflow") ? "coverflow" : "slide",
                             "observer"        => true,
                             "observeParents"  => true,
-                            "breakpoints"     => [
-                                (int)$viewport_sm => [
-                                    "slidesPerView"  => !empty($settings["columns_tablet"]) ? (int)$settings["columns_tablet"] : 2,
-                                    "spaceBetween"   => !empty($settings["item_gap_tablet"]["size"]) ? (int)$settings["item_gap_tablet"]["size"] : 0,
-                                    "slidesPerGroup" => !empty($settings["slides_to_scroll_tablet"]) ? (int)$settings["slides_to_scroll_tablet"] : 1,
-                                ],
-                                (int)$viewport_md => [
-                                    "slidesPerView"  => !empty($settings["columns_tablet"]) ? (int)$settings["columns_tablet"] : 2,
-                                    "spaceBetween"   => !empty($settings["item_gap_tablet"]["size"]) ? (int)$settings["item_gap_tablet"]["size"] : 0,
-                                    "slidesPerGroup" => !empty($settings["slides_to_scroll_tablet"]) ? (int)$settings["slides_to_scroll_tablet"] : 1,
-                                ],
-                                1024 => [
-                                    "slidesPerView"  => !empty($settings["columns"]) ? (int)$settings["columns"] : 3,
-                                    "spaceBetween"   => !empty($settings["item_gap"]["size"]) ? (int)$settings["item_gap"]["size"] : 0,
-                                    "slidesPerGroup" => !empty($settings["slides_to_scroll"]) ? (int)$settings["slides_to_scroll"] : 1,
-                                ],
-                                (int)$viewport_lg => [
-                                    "slidesPerView"  => !empty($settings["columns"]) ? (int)$settings["columns"] : 3,
-                                    "spaceBetween"   => !empty($settings["item_gap"]["size"]) ? (int)$settings["item_gap"]["size"] : 0,
-                                    "slidesPerGroup" => !empty($settings["slides_to_scroll"]) ? (int)$settings["slides_to_scroll"] : 1,
-                                ]
-                            ],
+                            "breakpoints"     => $responsive['breakpoints'],
                             "navigation"      => [
                                 "nextEl" => "#" . $id . " .jltma-arrow--next",
                                 "prevEl" => "#" . $id . " .jltma-arrow--prev",
@@ -2675,12 +2670,180 @@ trait JLTMA_Swiper_Controls
     }
 
 
+    /**
+     * Swiper columns, gap and slides to scroll for every active Elementor
+     * breakpoint. An empty device value inherits from the next larger device,
+     * as Elementor does (widescreen inherits from desktop). Mobile and tablet
+     * columns keep their old fallbacks of 1 and 2.
+     *
+     * @return array{base: array, breakpoints: array}
+     */
+    protected function jltma_swiper_responsive_settings(array $settings, ?array $active_breakpoints = null)
+    {
+        if (null === $active_breakpoints) {
+            $active_breakpoints = [];
+            foreach (\Elementor\Plugin::$instance->breakpoints->get_active_breakpoints() as $device => $breakpoint) {
+                $active_breakpoints[$device] = [
+                    'value'     => (int) $breakpoint->get_value(),
+                    'direction' => $breakpoint->get_direction(),
+                ];
+            }
+        }
+
+        // Smallest to largest, as Elementor orders its devices.
+        $order   = ['mobile', 'mobile_extra', 'tablet', 'tablet_extra', 'laptop', 'desktop', 'widescreen'];
+        $devices = array_values(array_filter($order, function ($device) use ($active_breakpoints) {
+            return 'desktop' === $device || isset($active_breakpoints[$device]);
+        }));
+
+        $columns   = $this->jltma_swiper_device_values($settings, $this->jltma_swiper_columns_control(), $devices, ['desktop' => 3, 'tablet' => 2, 'mobile' => 1], [$this, 'jltma_swiper_columns_value']);
+        $gap       = $this->jltma_swiper_device_values($settings, 'item_gap', $devices, ['desktop' => 0]);
+        $to_scroll = $this->jltma_swiper_device_values($settings, 'slides_to_scroll', $devices, ['desktop' => 1]);
+
+        $config = [];
+        foreach ($devices as $device) {
+            $config[$device] = [
+                'slidesPerView'  => (int) $columns[$device],
+                'spaceBetween'   => (int) $gap[$device],
+                'slidesPerGroup' => (int) $to_scroll[$device],
+            ];
+        }
+
+        // Swiper breakpoints are min-widths: each device starts one pixel
+        // above the max-width of the device below it.
+        $breakpoints = [];
+        $previous    = null;
+        foreach ($devices as $device) {
+            if (null !== $previous) {
+                if ('widescreen' === $device) {
+                    $min_width = $active_breakpoints['widescreen']['value'];
+                } else {
+                    $min_width = $active_breakpoints[$previous]['value'] + 1;
+                }
+                $breakpoints[$min_width] = $config[$device];
+            }
+            $previous = $device;
+        }
+
+        return [
+            'base'        => $config[$devices[0]],
+            'breakpoints' => $breakpoints,
+        ];
+    }
+
+    /**
+     * The responsive control holding the number of slides per view. A widget
+     * whose columns control has another ID overrides this and
+     * jltma_swiper_columns_value().
+     */
+    protected function jltma_swiper_columns_control()
+    {
+        return 'columns';
+    }
+
+    /**
+     * Turns a value of the columns control into a number of slides.
+     */
+    public function jltma_swiper_columns_value($value)
+    {
+        return $value;
+    }
+
+    /**
+     * One responsive setting resolved for each device in $devices (smallest
+     * first): the saved value, else the control's device default, else
+     * $fallbacks, else the next larger device's value.
+     */
+    private function jltma_swiper_device_values(array $settings, $id, array $devices, array $fallbacks, ?callable $normalize = null)
+    {
+        $size = function ($value) use ($normalize) {
+            if (is_array($value)) {
+                $value = isset($value['size']) ? $value['size'] : '';
+            }
+            if ('' === $value || null === $value) {
+                return null;
+            }
+            return $normalize ? call_user_func($normalize, $value) : $value;
+        };
+
+        // Without frontend_available Elementor registers only the desktop
+        // control on the front end; its per-device defaults stay in its args.
+        $control = $this->get_controls($id);
+
+        $read = function ($device) use ($settings, $id, $size, $control) {
+            $key   = 'desktop' === $device ? $id : $id . '_' . $device;
+            $value = $size(isset($settings[$key]) ? $settings[$key] : '');
+            if (null === $value && 'desktop' !== $device && isset($control[$device . '_default'])) {
+                $value = $size($control[$device . '_default']);
+            }
+            return $value;
+        };
+
+        $values  = [];
+        $desktop = $read('desktop');
+        $values['desktop'] = null !== $desktop ? $desktop : $fallbacks['desktop'];
+
+        // Widescreen inherits from desktop.
+        if (in_array('widescreen', $devices, true)) {
+            $own = $read('widescreen');
+            $values['widescreen'] = null !== $own ? $own : $values['desktop'];
+        }
+
+        // Smaller devices inherit from the next larger one.
+        $larger = $values['desktop'];
+        $smaller = array_reverse(array_slice($devices, 0, array_search('desktop', $devices, true)));
+        foreach ($smaller as $device) {
+            $own = $read($device);
+            if (null === $own && isset($fallbacks[$device])) {
+                $own = $fallbacks[$device];
+            }
+            $values[$device] = null !== $own ? $own : $larger;
+            $larger = $values[$device];
+        }
+
+        return $values;
+    }
+
+
     // Render Navigation
+    /**
+     * The arrows are icon-font <i> tags; visitors only get the font if
+     * something else on the page loaded it. Print the stylesheet the
+     * classes need (late in the body, as render_icon() does).
+     */
+    private function jltma_print_swiper_icon_styles(array $icon_classes)
+    {
+        $handles = [];
+        foreach ($icon_classes as $class) {
+            if (0 === strpos($class, 'eicon')) {
+                $handles[] = 'elementor-icons';
+            } elseif (preg_match('/^(fas|far|fab)\s/', $class, $m)) {
+                $handles[] = ['fas' => 'elementor-icons-fa-solid', 'far' => 'elementor-icons-fa-regular', 'fab' => 'elementor-icons-fa-brands'][$m[1]];
+            }
+        }
+
+        // The bundled Swiper CSS is the core-only build: no pagination,
+        // scrollbar or progress bar rules, so dots render at 0x0 for
+        // visitors. Elementor's own Swiper styles include them.
+        $handles[] = 'swiper';
+        $handles[] = 'e-swiper';
+
+        foreach (array_unique($handles) as $handle) {
+            if (wp_style_is($handle, 'registered') && !wp_style_is($handle, 'done')) {
+                wp_enqueue_style($handle);
+                wp_print_styles([$handle]);
+            }
+        }
+    }
+
     public function render_swiper_navigation()
     {
 
         $settings = $this->get_settings_for_display();
-        $hide_arrow_on_mobile = $settings['hide_arrow_on_mobile'] ? 'jltma-visible-mobile' : '';
+
+        // Dots, fraction and progress bar need Elementor's Swiper styles
+        // too, not only the arrows.
+        $this->jltma_print_swiper_icon_styles([]);
 
         $this->add_render_attribute([
             'navigation' => [
@@ -2713,7 +2876,6 @@ trait JLTMA_Swiper_Controls
                 'jltma-position-z-index',
                 'jltma-swiper__pagination-' . $this->get_id(),
                 // 'swiper-pagination',
-                $hide_arrow_on_mobile
             ]);
         }
 
@@ -2765,6 +2927,13 @@ trait JLTMA_Swiper_Controls
         $prev_icon = !empty($settings['nav_arrows_prev_icon']['value']) ? ($settings['nav_arrows_prev_icon']['value']) : ('eicon-chevron-' . $prev);
         $next_icon = !empty($settings['nav_arrows_next_icon']['value']) ? ($settings['nav_arrows_next_icon']['value']) : ('eicon-chevron-' . $next);
 
+        $this->jltma_print_swiper_icon_styles([$prev_icon, $next_icon]);
+
+        // Only the arrows hide on phones; dots, fraction and progress bar stay.
+        // Marker class only: the hide_arrow_on_mobile control's (mobile)
+        // selector hides them at Elementor's mobile breakpoint.
+        $hide_arrow_on_mobile = !empty($settings['hide_arrow_on_mobile']) ? 'jltma-visible-mobile' : '';
+
         $this->add_render_attribute([
             'button-prev' => [
                 'class' => [
@@ -2773,6 +2942,7 @@ trait JLTMA_Swiper_Controls
                     'jltma-arrow',
                     'jltma-arrow--prev',
                     'jltma-swiper__button--prev-' . $this->get_id(),
+                    $hide_arrow_on_mobile,
                 ],
             ],
             'button-prev-icon' => [
@@ -2785,6 +2955,7 @@ trait JLTMA_Swiper_Controls
                     'jltma-arrow',
                     'jltma-arrow--next',
                     'jltma-swiper__button--next-' . $this->get_id(),
+                    $hide_arrow_on_mobile,
                 ],
             ],
             'button-next-icon' => [
@@ -2829,12 +3000,10 @@ trait JLTMA_Swiper_Controls
     public function jltma_render_both_navigation()
     {
         $settings = $this->get_settings_for_display();
-        $hide_arrow_on_mobile = $settings['hide_arrow_on_mobile'] ? 'jltma-visible-mobile' : '';
 
         $this->add_render_attribute('both_nagivation', 'class', [
             'jltma-carousel-both-navigation',
             'jltma-position-' . esc_attr($settings['both_position']),
-            $hide_arrow_on_mobile
         ]);
 
         ?>

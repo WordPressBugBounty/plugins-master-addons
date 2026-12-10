@@ -4,6 +4,7 @@ namespace MasterAddons\Modules\Utilities;
 
 use \Elementor\Controls_Manager;
 use \MasterAddons\Inc\Classes\Helper;
+use \MasterAddons\Inc\Admin\WidgetBuilder\Icon_Library_Helper;
 
 /**
  * Author Name: Liton Arefin
@@ -41,7 +42,7 @@ class IconsExtended
             'name'          => 'elementor-icons',
             'label'         => __('Elementor Icons', 'master-addons' ),
             // Without 'url' Elementor never enqueues eicons for logged-out visitors.
-            'url'           => \MasterAddons\Inc\Admin\WidgetBuilder\Icon_Library_Helper::get_eicons_url(),
+            'url'           => Icon_Library_Helper::get_eicons_url(),
             'prefix'        => 'eicon-',
             'displayPrefix' => 'elementor-icons',
             'labelIcon'     => 'jltma-icon jltma-icon-ma elementor-icons eicon eicon-elementor-circle jltma-font-manager',

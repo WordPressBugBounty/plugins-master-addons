@@ -290,7 +290,8 @@ class Infobox extends Master_Widget
 				'type'                  => Controls_Manager::DIMENSIONS,
 				'size_units'            => ['px', 'em', '%'],
 				'selectors'         => [
-					'{{WRAPPER}} .jltma-infobox .jltma-infobox-item' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
+					// The --jltma-ib-pad-top variable lets Variation Ten keep its icon centred on the top border.
+					'{{WRAPPER}} .jltma-infobox .jltma-infobox-item' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}; --jltma-ib-pad-top: {{TOP}}{{UNIT}};'
 				],
 			]
 		);
@@ -303,6 +304,21 @@ class Infobox extends Master_Widget
 				'size_units'            => ['px', 'em', '%'],
 				'selectors'         => [
 					'{{WRAPPER}} .jltma-infobox .jltma-infobox-item' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_infobox_content_padding',
+			[
+				'label'      => esc_html__('Content Padding', 'master-addons'),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', 'em', '%'],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-infobox:not(.nine) .jltma-infobox-item .jltma-infobox-content' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+				'condition'  => [
+					'ma_el_infobox_preset!' => 'nine',
 				],
 			]
 		);
@@ -337,7 +353,7 @@ class Infobox extends Master_Widget
 					// Content (back face) - hidden by default, absolutely positioned using left/right instead of width
 					'{{WRAPPER}} .jltma-infobox.nine .jltma-infobox-item .jltma-infobox-content' => 'position: absolute !important; top: 0 !important; left: 0 !important; right: 0 !important; height: {{SIZE}}{{UNIT}} !important; display: flex !important; align-items: center; justify-content: center; padding: 20px; overflow: hidden; transition: all 0.5s; backface-visibility: hidden; z-index: 1; opacity: 0 !important; transform: translateY(110px) rotateX(-90deg) !important;',
 					// Inner content positioning - centered with text-align
-					'{{WRAPPER}} .jltma-infobox.nine .jltma-infobox-item .jltma-inner-content' => 'display: block; position: absolute; top: 50%; left: 0; right: 0; margin: 0 auto; transform: translateY(-50%); text-align: center;',
+					'{{WRAPPER}} .jltma-infobox.nine .jltma-infobox-item .jltma-inner-content' => 'display: block; position: absolute; top: 50%; left: 20px; right: 20px; margin: 0 auto; transform: translateY(-50%); text-align: center;',
 					// Hover states - flip animation
 					'{{WRAPPER}} .jltma-infobox.nine .jltma-infobox-item:hover .jltma-infobox-icon' => 'opacity: 0 !important; transform: translateY(-110px) rotateX(90deg) !important;',
 					'{{WRAPPER}} .jltma-infobox.nine .jltma-infobox-item:hover .jltma-infobox-content' => 'opacity: 1 !important; transform: rotateX(0) !important;',
@@ -388,6 +404,56 @@ class Infobox extends Master_Widget
 			]
 		);
 
+		$this->add_control(
+			'ma_el_infobox_bg_overlay_heading',
+			[
+				'label'     => __('Background Overlay', 'master-addons'),
+				'type'      => Controls_Manager::HEADING,
+				'separator' => 'before',
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Background::get_type(),
+			[
+				'name'           => 'ma_el_infobox_bg_overlay',
+				'types'          => ['classic', 'gradient'],
+				'selector'       => '{{WRAPPER}} .jltma-infobox .jltma-infobox-item::before',
+				'fields_options' => [
+					'background' => [
+						'selectors' => [
+							'{{WRAPPER}} .jltma-infobox .jltma-infobox-item::before' => 'content: "";',
+							'{{WRAPPER}} .jltma-infobox .jltma-infobox-item' => 'position: relative;',
+						],
+					],
+				],
+			]
+		);
+
+		$this->add_control(
+			'ma_el_infobox_bg_overlay_opacity',
+			[
+				'label'     => __('Opacity', 'master-addons'),
+				'type'      => Controls_Manager::SLIDER,
+				'range'     => [
+					'px' => [
+						'min'  => 0,
+						'max'  => 1,
+						'step' => 0.01,
+					],
+				],
+				'default'   => [
+					'size' => 0.5,
+				],
+				'selectors' => [
+					'{{WRAPPER}} .jltma-infobox .jltma-infobox-item::before' => 'opacity: {{SIZE}};',
+				],
+				'condition' => [
+					'ma_el_infobox_bg_overlay_background' => ['classic', 'gradient'],
+				],
+			]
+		);
+
 		$this->end_controls_tab();
 
 		$this->start_controls_tab(
@@ -411,6 +477,53 @@ class Infobox extends Master_Widget
 					'color' => [
 						'default' => '#ECECEC',
 					],
+				],
+			]
+		);
+
+		$this->add_control(
+			'ma_el_infobox_hover_bg_overlay_heading',
+			[
+				'label'     => __('Background Overlay', 'master-addons'),
+				'type'      => Controls_Manager::HEADING,
+				'separator' => 'before',
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Background::get_type(),
+			[
+				'name'           => 'ma_el_infobox_hover_bg_overlay',
+				'types'          => ['classic', 'gradient'],
+				'selector'       => '{{WRAPPER}} .jltma-infobox .jltma-infobox-item:hover::before',
+				'fields_options' => [
+					'background' => [
+						'selectors' => [
+							'{{WRAPPER}} .jltma-infobox .jltma-infobox-item::before' => 'content: "";',
+							'{{WRAPPER}} .jltma-infobox .jltma-infobox-item' => 'position: relative;',
+						],
+					],
+				],
+			]
+		);
+
+		$this->add_control(
+			'ma_el_infobox_hover_bg_overlay_opacity',
+			[
+				'label'     => __('Opacity', 'master-addons'),
+				'type'      => Controls_Manager::SLIDER,
+				'range'     => [
+					'px' => [
+						'min'  => 0,
+						'max'  => 1,
+						'step' => 0.01,
+					],
+				],
+				'selectors' => [
+					'{{WRAPPER}} .jltma-infobox .jltma-infobox-item:hover::before' => 'opacity: {{SIZE}};',
+				],
+				'condition' => [
+					'ma_el_infobox_hover_bg_overlay_background' => ['classic', 'gradient'],
 				],
 			]
 		);
@@ -470,6 +583,8 @@ class Infobox extends Master_Widget
 					{{WRAPPER}} .jltma-infobox.seven .jltma-infobox-item .jltma-infobox-icon' => 'display: inline-flex; align-items: center; justify-content: center; height: calc({{SIZE}}{{UNIT}} + 30px); width: calc({{SIZE}}{{UNIT}} + 30px); line-height: calc({{SIZE}}{{UNIT}} + 30px);',
 					// Four - icon container scales proportionally (original: font-size 32px → height/width/line-height 90px, ratio 90/32)
 					'{{WRAPPER}} .jltma-infobox.four .jltma-infobox-item .jltma-infobox-icon' => 'font-size: {{SIZE}}{{UNIT}}; height: calc({{SIZE}}{{UNIT}} * 90 / 32); width: calc({{SIZE}}{{UNIT}} * 90 / 32); line-height: calc({{SIZE}}{{UNIT}} * 90 / 32);',
+					// Five - the icon slot is the visible hexagon (container drawn at scale 0.5)
+					'{{WRAPPER}} .jltma-infobox.five .jltma-infobox-item .jltma-infobox-icon' => 'width: calc({{SIZE}}{{UNIT}} * 90 / 64); height: calc({{SIZE}}{{UNIT}} * 165 / 128);',
 					// Five - hexagon container scales proportionally (original: icon 64px → container 180x165)
 					'{{WRAPPER}} .jltma-infobox.five .jltma-infobox-item .jltma-infobox-icon .jltma-inner-content' => 'width: calc({{SIZE}}{{UNIT}} * 180 / 64); height: calc({{SIZE}}{{UNIT}} * 165 / 64);',
 					// Five - icon centered using translate to stay centered regardless of icon size, override fixed 80px dimensions from SCSS
@@ -478,36 +593,106 @@ class Infobox extends Master_Widget
 					// Six - icon container scales proportionally (original: icon 32px → container 90x90, ratio 90/32) with flexbox centering
 					'{{WRAPPER}} .jltma-infobox.six .jltma-infobox-item .jltma-infobox-icon' => 'height: calc({{SIZE}}{{UNIT}} * 90 / 32); width: calc({{SIZE}}{{UNIT}} * 90 / 32); display: flex; align-items: center; justify-content: center;',
 					'{{WRAPPER}} .jltma-infobox.six .jltma-infobox-item .jltma-infobox-icon .jltma-inner-content' => 'display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;',
-					// Ten - icon container scales proportionally based on icon size
-					'{{WRAPPER}} .jltma-infobox.ten .jltma-infobox-item .jltma-infobox-icon' => 'height: {{SIZE}}{{UNIT}}; width: calc({{SIZE}}{{UNIT}} * 58 / 90); line-height: {{SIZE}}{{UNIT}};',
-					// Ten - center icon using translate instead of fixed left/top values
-					'{{WRAPPER}} .jltma-infobox.ten .jltma-infobox-item .jltma-infobox-icon i,
-					{{WRAPPER}} .jltma-infobox.ten .jltma-infobox-item .jltma-infobox-icon svg,
-					{{WRAPPER}} .jltma-infobox.ten .jltma-infobox-item .jltma-infobox-icon img' => 'font-size: {{SIZE}}{{UNIT}}; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) rotate(-30deg) !important; height: auto; width: auto; line-height: normal;',
+					// Ten - only the glyph scales; the hexagon size comes from Icon Box Height
+					'{{WRAPPER}} .jltma-infobox.ten .jltma-infobox-item .jltma-infobox-icon i' => 'font-size: {{SIZE}}{{UNIT}};',
 				],
 			]
 		);
 
-		// $this->add_responsive_control(
-		// 	'ma_el_infobox_icon_padding',
-		// 	[
-		// 		'label'         => __('Padding', 'master-addons'),
-		// 		'type'          => Controls_Manager::DIMENSIONS,
-		// 		'size_units'    => ['px', 'em', '%'],
-		// 		'selectors'     => [
-		// 			// Generic variations (one, two, three, four, seven) - apply padding to icon container
-		// 			'{{WRAPPER}} .jltma-infobox:not(.five):not(.six):not(.eight):not(.nine):not(.ten) .jltma-infobox-icon' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-		// 			// Five - padding on hexagon container (icon is centered with translate)
-		// 			'{{WRAPPER}} .jltma-infobox.five .jltma-infobox-item .jltma-infobox-icon .jltma-inner-content' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-		// 			// Six - padding on icon container (uses flexbox centering)
-		// 			'{{WRAPPER}} .jltma-infobox.six .jltma-infobox-item .jltma-infobox-icon' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-		// 			// Eight - padding on hexagon container (icon is centered with translate)
-		// 			'{{WRAPPER}} .jltma-infobox.eight .jltma-infobox-item .jltma-infobox-icon .jltma-inner-content' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-		// 			// Ten - padding on hexagon container only (icon is absolutely positioned and centered)
-		// 			'{{WRAPPER}} .jltma-infobox.ten .jltma-infobox-item .jltma-infobox-icon' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-		// 		],
-		// 	]
-		// );
+		// Icon box padding: the box grows around the glyph (overrides the size-based box of One, Two, Seven).
+		$this->add_responsive_control(
+			'ma_el_infobox_icon_padding',
+			[
+				'label'      => __('Icon Box Padding', 'master-addons'),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', 'em', '%'],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-infobox.one .jltma-infobox-item .jltma-infobox-icon,
+					{{WRAPPER}} .jltma-infobox.two .jltma-infobox-item .jltma-infobox-icon,
+					{{WRAPPER}} .jltma-infobox.seven .jltma-infobox-item .jltma-infobox-icon' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}; width: auto; height: auto; line-height: normal;',
+					'{{WRAPPER}} .jltma-infobox.three .jltma-infobox-item .jltma-infobox-icon,
+					{{WRAPPER}} .jltma-infobox.nine .jltma-infobox-item .jltma-infobox-icon-box' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+				'condition'  => [
+					'ma_el_infobox_preset' => ['one', 'two', 'three', 'seven', 'nine'],
+				],
+			]
+		);
+
+		$icon_box_selectors = '{{WRAPPER}} .jltma-infobox.one .jltma-infobox-item .jltma-infobox-icon,
+			{{WRAPPER}} .jltma-infobox.two .jltma-infobox-item .jltma-infobox-icon,
+			{{WRAPPER}} .jltma-infobox.three .jltma-infobox-item .jltma-infobox-icon,
+			{{WRAPPER}} .jltma-infobox.four .jltma-infobox-item .jltma-infobox-icon,
+			{{WRAPPER}} .jltma-infobox.six .jltma-infobox-item .jltma-infobox-icon,
+			{{WRAPPER}} .jltma-infobox.seven .jltma-infobox-item .jltma-infobox-icon,
+			{{WRAPPER}} .jltma-infobox.eight .jltma-infobox-item .jltma-infobox-icon,
+			{{WRAPPER}} .jltma-infobox.nine .jltma-infobox-item .jltma-infobox-icon-box';
+
+		$this->add_responsive_control(
+			'ma_el_infobox_icon_box_width',
+			[
+				'label'      => __('Icon Box Width', 'master-addons'),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', 'em'],
+				'range'      => [
+					'px' => [
+						'min' => 10,
+						'max' => 400,
+					],
+				],
+				'selectors'  => [
+					$icon_box_selectors => 'width: {{SIZE}}{{UNIT}};',
+				],
+				'condition'  => [
+					'ma_el_infobox_preset!' => ['five', 'ten'],
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_infobox_icon_box_height',
+			[
+				'label'      => __('Icon Box Height', 'master-addons'),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', 'em'],
+				'range'      => [
+					'px' => [
+						'min' => 10,
+						'max' => 400,
+					],
+				],
+				'selectors'  => [
+					$icon_box_selectors => 'height: {{SIZE}}{{UNIT}}; line-height: normal;',
+					// Ten - the hexagon is drawn from the box height; its width follows the hexagon ratio
+					'{{WRAPPER}} .jltma-infobox.ten' => '--jltma-ib-ten-h: {{SIZE}}{{UNIT}};',
+				],
+				'condition'  => [
+					'ma_el_infobox_preset!' => 'five',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_infobox_icon_border_radius',
+			[
+				'label'      => __('Icon Box Border Radius', 'master-addons'),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', '%'],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-infobox.one .jltma-infobox-item .jltma-infobox-icon,
+					{{WRAPPER}} .jltma-infobox.two .jltma-infobox-item .jltma-infobox-icon,
+					{{WRAPPER}} .jltma-infobox.three .jltma-infobox-item .jltma-infobox-icon,
+					{{WRAPPER}} .jltma-infobox.four .jltma-infobox-item .jltma-infobox-icon,
+					{{WRAPPER}} .jltma-infobox.six .jltma-infobox-item .jltma-infobox-icon,
+					{{WRAPPER}} .jltma-infobox.seven .jltma-infobox-item .jltma-infobox-icon,
+					{{WRAPPER}} .jltma-infobox.ten .jltma-infobox-item .jltma-infobox-icon,
+					{{WRAPPER}} .jltma-infobox.nine .jltma-infobox-item .jltma-infobox-icon-box' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+				'condition'  => [
+					'ma_el_infobox_preset!' => ['five', 'eight'],
+				],
+			]
+		);
 
 		// Icon Style Tabs
 		$this->start_controls_tabs('ma_el_infobox_icon_color_style');
@@ -586,7 +771,7 @@ class Infobox extends Master_Widget
 					{{WRAPPER}} .jltma-infobox.six .jltma-infobox-item .jltma-infobox-icon,
 					{{WRAPPER}} .jltma-infobox.eight .jltma-infobox-item .jltma-infobox-icon .jltma-inner-content .jltma-hexagon-shape:before,
 					{{WRAPPER}} .jltma-infobox.eight .jltma-infobox-item .jltma-infobox-icon .jltma-inner-content .jltma-shape-inner,
-					{{WRAPPER}} .jltma-infobox.nine .jltma-infobox-item .jltma-infobox-icon',
+					{{WRAPPER}} .jltma-infobox.nine .jltma-infobox-item .jltma-infobox-icon-box',
 				'fields_options' => [
 					'color' => [
 						'selectors' => [
@@ -595,10 +780,52 @@ class Infobox extends Master_Widget
 							{{WRAPPER}} .jltma-infobox.five .jltma-infobox-item .jltma-infobox-icon .jltma-inner-content .jltma-shape-inner,
 							{{WRAPPER}} .jltma-infobox.eight .jltma-infobox-item .jltma-infobox-icon .jltma-inner-content .jltma-hexagon-shape:before,
 							{{WRAPPER}} .jltma-infobox.eight .jltma-infobox-item .jltma-infobox-icon .jltma-inner-content .jltma-shape-inner,
-							{{WRAPPER}} .jltma-infobox.nine .jltma-infobox-item .jltma-infobox-icon' => 'background-color: {{VALUE}} !important;',
+							{{WRAPPER}} .jltma-infobox.nine .jltma-infobox-item .jltma-infobox-icon-box' => 'background-color: {{VALUE}} !important;',
 							'{{WRAPPER}} .jltma-infobox.six .jltma-infobox-item .jltma-infobox-icon' => 'background-image: none; background-color: {{VALUE}} !important;',
 						],
 					],
+				],
+			]
+		);
+
+		// Variation Five - icon beside the text (left / right) or on top (center), styled from the wrapper class
+		$this->add_responsive_control(
+			'ma_el_infobox_five_icon_alignment',
+			[
+				'label'        => esc_html__('Alignment', 'master-addons'),
+				'type'         => Controls_Manager::CHOOSE,
+				'label_block'  => false,
+				'options'      => Helper::jltma_content_alignment(),
+				'default'      => 'left',
+				'prefix_class' => 'jltma-ib-icon-align%s-',
+				'condition'    => [
+					'ma_el_infobox_preset' => 'five',
+				],
+			]
+		);
+
+		// Variation Five - space between the hexagon and the text (beside it or below it, per Alignment).
+		$this->add_responsive_control(
+			'ma_el_infobox_five_icon_spacing',
+			[
+				'label'      => esc_html__('Icon Spacing', 'master-addons'),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', 'em'],
+				'range'      => [
+					'px' => [
+						'min' => 0,
+						'max' => 100,
+					],
+				],
+				'default'    => [
+					'unit' => 'px',
+					'size' => 30,
+				],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-infobox.five .jltma-infobox-item' => 'gap: {{SIZE}}{{UNIT}};',
+				],
+				'condition'  => [
+					'ma_el_infobox_preset' => 'five',
 				],
 			]
 		);
@@ -617,21 +844,29 @@ class Infobox extends Master_Widget
 					{{WRAPPER}} .jltma-infobox.eight .jltma-infobox-item' => 'text-align: {{VALUE}};',
 					// Three - override absolute positioning, use inline-block with text-align
 					'{{WRAPPER}} .jltma-infobox.three .jltma-infobox-item' => 'text-align: {{VALUE}} !important;',
-					'{{WRAPPER}} .jltma-infobox.three .jltma-infobox-item .jltma-infobox-icon' => 'position: relative !important; left: auto !important; top: auto !important; display: inline-block !important;',
+					'{{WRAPPER}} .jltma-infobox.three .jltma-infobox-item .jltma-infobox-icon' => 'position: relative !important; left: auto !important; top: auto !important; display: inline-flex !important; align-items: center; justify-content: center;',
 					'{{WRAPPER}} .jltma-infobox.three .jltma-infobox-item .jltma-infobox-content' => 'text-align: center;',
 					// Four - override margin: 0 auto, use inline-block with text-align
 					'{{WRAPPER}} .jltma-infobox.four .jltma-infobox-item' => 'text-align: {{VALUE}} !important;',
-					'{{WRAPPER}} .jltma-infobox.four .jltma-infobox-item .jltma-infobox-icon' => 'display: inline-block !important; margin: 0 !important;',
+					'{{WRAPPER}} .jltma-infobox.four .jltma-infobox-item .jltma-infobox-icon' => 'display: inline-flex !important; align-items: center; justify-content: center; margin: 0 !important;',
 					'{{WRAPPER}} .jltma-infobox.four .jltma-infobox-item .jltma-infobox-content,
 					{{WRAPPER}} .jltma-infobox.four .jltma-infobox-item .jltma-inner-content' => 'text-align: center;',
-					// Five uses flexbox - need justify-content
-					'{{WRAPPER}} .jltma-infobox.five .jltma-infobox-item' => 'justify-content: {{VALUE}};',
 					// Six - set text-align on parent, make icon inline-block
 					'{{WRAPPER}} .jltma-infobox.six .jltma-infobox-item' => 'text-align: {{VALUE}};',
-					'{{WRAPPER}} .jltma-infobox.six .jltma-infobox-item .jltma-infobox-icon' => 'display: inline-block; margin: 0;',
+					'{{WRAPPER}} .jltma-infobox.six .jltma-infobox-item .jltma-infobox-icon' => 'display: inline-flex; align-items: center; justify-content: center; margin: 0;',
+					// One, Two, Seven, Ten - the icon box is inline-level, so it follows the item's text-align
+					'{{WRAPPER}} .jltma-infobox.one .jltma-infobox-item,
+					{{WRAPPER}} .jltma-infobox.two .jltma-infobox-item,
+					{{WRAPPER}} .jltma-infobox.seven .jltma-infobox-item,
+					{{WRAPPER}} .jltma-infobox.ten .jltma-infobox-item' => 'text-align: {{VALUE}};',
+					// Nine - align the icon box on the front face
+					'{{WRAPPER}} .jltma-infobox.nine .jltma-infobox-item .jltma-infobox-icon .jltma-inner-content' => 'text-align: {{VALUE}};',
 					// Reset content area to center (preserve default)
 					'{{WRAPPER}} .jltma-infobox.six .jltma-infobox-item .jltma-infobox-content,
 					{{WRAPPER}} .jltma-infobox.six .jltma-infobox-item .jltma-infobox-content .jltma-inner-content' => 'text-align: center;',
+				],
+				'condition'   => [
+					'ma_el_infobox_preset!' => 'five',
 				],
 			]
 		);
@@ -706,7 +941,7 @@ class Infobox extends Master_Widget
 					{{WRAPPER}} .jltma-infobox.six .jltma-infobox-item:hover .jltma-infobox-icon,
 					{{WRAPPER}} .jltma-infobox.eight .jltma-infobox-item:hover .jltma-infobox-icon .jltma-inner-content .jltma-hexagon-shape:before,
 					{{WRAPPER}} .jltma-infobox.eight .jltma-infobox-item:hover .jltma-infobox-icon .jltma-inner-content .jltma-shape-inner,
-					{{WRAPPER}} .jltma-infobox.nine .jltma-infobox-item:hover .jltma-infobox-icon',
+					{{WRAPPER}} .jltma-infobox.nine .jltma-infobox-item:hover .jltma-infobox-icon-box',
 				'fields_options' => [
 					'color' => [
 						'selectors' => [
@@ -715,7 +950,7 @@ class Infobox extends Master_Widget
 							{{WRAPPER}} .jltma-infobox.five .jltma-infobox-item:hover .jltma-infobox-icon .jltma-inner-content .jltma-shape-inner,
 							{{WRAPPER}} .jltma-infobox.eight .jltma-infobox-item:hover .jltma-infobox-icon .jltma-inner-content .jltma-hexagon-shape:before,
 							{{WRAPPER}} .jltma-infobox.eight .jltma-infobox-item:hover .jltma-infobox-icon .jltma-inner-content .jltma-shape-inner,
-							{{WRAPPER}} .jltma-infobox.nine .jltma-infobox-item:hover .jltma-infobox-icon' => 'background-color: {{VALUE}} !important;',
+							{{WRAPPER}} .jltma-infobox.nine .jltma-infobox-item:hover .jltma-infobox-icon-box' => 'background-color: {{VALUE}} !important;',
 							'{{WRAPPER}} .jltma-infobox.six .jltma-infobox-item:hover .jltma-infobox-icon' => 'background-image: none !important; background-color: {{VALUE}} !important;',
 						],
 					],
@@ -745,28 +980,35 @@ class Infobox extends Master_Widget
 				'type'        => Controls_Manager::CHOOSE,
 				'label_block' => false,
 				'options'     => Helper::jltma_content_alignment(),
-				'default'     => 'center',
 				'selectors'   => [
 					// Default for most variations (exclude nine - uses absolute positioning for 3D flip)
 					'{{WRAPPER}} .jltma-infobox:not(.nine) .jltma-infobox-item:hover .jltma-infobox-icon,
 					{{WRAPPER}} .jltma-infobox.eight .jltma-infobox-item:hover' => 'text-align: {{VALUE}};',
 					// Three - override absolute positioning, use inline-block with text-align
 					'{{WRAPPER}} .jltma-infobox.three .jltma-infobox-item:hover' => 'text-align: {{VALUE}} !important;',
-					'{{WRAPPER}} .jltma-infobox.three .jltma-infobox-item:hover .jltma-infobox-icon' => 'position: relative !important; left: auto !important; top: auto !important; display: inline-block !important;',
+					'{{WRAPPER}} .jltma-infobox.three .jltma-infobox-item:hover .jltma-infobox-icon' => 'position: relative !important; left: auto !important; top: auto !important; display: inline-flex !important; align-items: center; justify-content: center;',
 					'{{WRAPPER}} .jltma-infobox.three .jltma-infobox-item:hover .jltma-infobox-content' => 'text-align: center;',
 					// Four - override margin: 0 auto, use inline-block with text-align
 					'{{WRAPPER}} .jltma-infobox.four .jltma-infobox-item:hover' => 'text-align: {{VALUE}} !important;',
-					'{{WRAPPER}} .jltma-infobox.four .jltma-infobox-item:hover .jltma-infobox-icon' => 'display: inline-block !important; margin: 0 !important;',
+					'{{WRAPPER}} .jltma-infobox.four .jltma-infobox-item:hover .jltma-infobox-icon' => 'display: inline-flex !important; align-items: center; justify-content: center; margin: 0 !important;',
 					'{{WRAPPER}} .jltma-infobox.four .jltma-infobox-item:hover .jltma-infobox-content,
 					{{WRAPPER}} .jltma-infobox.four .jltma-infobox-item:hover .jltma-inner-content' => 'text-align: center;',
-					// Five uses flexbox
-					'{{WRAPPER}} .jltma-infobox.five .jltma-infobox-item:hover' => 'justify-content: {{VALUE}};',
 					// Six - set text-align on parent, make icon inline-block
 					'{{WRAPPER}} .jltma-infobox.six .jltma-infobox-item:hover' => 'text-align: {{VALUE}};',
-					'{{WRAPPER}} .jltma-infobox.six .jltma-infobox-item:hover .jltma-infobox-icon' => 'display: inline-block; margin: 0;',
+					'{{WRAPPER}} .jltma-infobox.six .jltma-infobox-item:hover .jltma-infobox-icon' => 'display: inline-flex; align-items: center; justify-content: center; margin: 0;',
+					// One, Two, Seven, Ten - the icon box is inline-level, so it follows the item's text-align
+					'{{WRAPPER}} .jltma-infobox.one .jltma-infobox-item:hover,
+					{{WRAPPER}} .jltma-infobox.two .jltma-infobox-item:hover,
+					{{WRAPPER}} .jltma-infobox.seven .jltma-infobox-item:hover,
+					{{WRAPPER}} .jltma-infobox.ten .jltma-infobox-item:hover' => 'text-align: {{VALUE}};',
+					// Nine - align the icon box on the front face
+					'{{WRAPPER}} .jltma-infobox.nine .jltma-infobox-item:hover .jltma-infobox-icon .jltma-inner-content' => 'text-align: {{VALUE}};',
 					// Reset content area to center
 					'{{WRAPPER}} .jltma-infobox.six .jltma-infobox-item:hover .jltma-infobox-content,
 					{{WRAPPER}} .jltma-infobox.six .jltma-infobox-item:hover .jltma-infobox-content .jltma-inner-content' => 'text-align: center;',
+				],
+				'condition'   => [
+					'ma_el_infobox_preset!' => 'five',
 				],
 			]
 		);
@@ -867,6 +1109,26 @@ class Infobox extends Master_Widget
 			]
 		);
 
+		$this->add_responsive_control(
+			'ma_el_infobox_title_margin',
+			[
+				'label'      => __('Margin', 'master-addons'),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', 'em', '%'],
+				'default'    => [
+					'top'      => '0',
+					'right'    => '0',
+					'bottom'   => '10',
+					'left'     => '0',
+					'unit'     => 'px',
+					'isLinked' => false,
+				],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-infobox .jltma-infobox-content-title' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
 		$this->end_controls_tab();
 
 		$this->start_controls_tab(
@@ -895,7 +1157,6 @@ class Infobox extends Master_Widget
 				'type'        => Controls_Manager::CHOOSE,
 				'label_block' => false,
 				'options'     => Helper::jltma_content_alignment(),
-				'default'     => 'center',
 				'selectors'   => [
 					'{{WRAPPER}} .jltma-infobox-item:hover .jltma-infobox-content-title' => 'text-align: {{VALUE}};',
 				],
@@ -983,6 +1244,18 @@ class Infobox extends Master_Widget
 				],
 			]
 		);
+
+		$this->add_responsive_control(
+			'ma_el_infobox_desc_margin',
+			[
+				'label'      => __('Margin', 'master-addons'),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', 'em', '%'],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-infobox .jltma-infobox-content-description' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
 		$this->end_controls_tab();
 
 		$this->start_controls_tab(
@@ -1017,7 +1290,6 @@ class Infobox extends Master_Widget
 				'type'        => Controls_Manager::CHOOSE,
 				'label_block' => false,
 				'options'     => Helper::jltma_content_alignment(),
-				'default'     => 'center',
 				'selectors'   => [
 					'{{WRAPPER}} .jltma-infobox-item:hover .jltma-infobox-content-description' => 'text-align: {{VALUE}};',
 				],
@@ -1032,6 +1304,165 @@ class Infobox extends Master_Widget
 				'size_units'    => ['px', 'em', '%'],
 				'selectors'     => [
 					'{{WRAPPER}} .jltma-infobox-item:hover .jltma-infobox-content-description' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
+				],
+			]
+		);
+
+		$this->end_controls_tab();
+
+		$this->end_controls_tabs();
+
+		$this->end_controls_section();
+
+		// Read More button style (Variation Six)
+		$this->start_controls_section(
+			'section_infobox_readmore',
+			[
+				'label'     => __('Read More', 'master-addons'),
+				'tab'       => Controls_Manager::TAB_STYLE,
+				'condition' => [
+					'ma_el_infobox_preset' => 'six',
+				],
+			]
+		);
+
+		// The button is inline-block, so it follows its parent's text-align (title and description keep their own alignment).
+		// [id] raises specificity above the Icon Alignment "reset to center" rule on the same element.
+		$this->add_responsive_control(
+			'ma_el_infobox_readmore_alignment',
+			[
+				'label'       => esc_html__('Alignment', 'master-addons'),
+				'type'        => Controls_Manager::CHOOSE,
+				'label_block' => false,
+				'options'     => Helper::jltma_content_alignment(),
+				'selectors'   => [
+					'{{WRAPPER}} .jltma-infobox.six[id] .jltma-infobox-item .jltma-infobox-content .jltma-inner-content' => 'text-align: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Typography::get_type(),
+			[
+				'name'     => 'ma_el_infobox_readmore_typography',
+				'selector' => '{{WRAPPER}} .jltma-infobox .jltma-btn-learn',
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_infobox_readmore_padding',
+			[
+				'label'      => __('Padding', 'master-addons'),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', 'em', '%'],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-infobox .jltma-btn-learn' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_infobox_readmore_margin',
+			[
+				'label'      => __('Margin', 'master-addons'),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', 'em', '%'],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-infobox .jltma-btn-learn' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Border::get_type(),
+			[
+				'name'     => 'ma_el_infobox_readmore_border',
+				'selector' => '{{WRAPPER}} .jltma-infobox .jltma-btn-learn',
+			]
+		);
+
+		$this->add_control(
+			'ma_el_infobox_readmore_border_radius',
+			[
+				'label'      => __('Border Radius', 'master-addons'),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', '%'],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-infobox .jltma-btn-learn' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->start_controls_tabs('ma_el_infobox_readmore_tabs');
+
+		$this->start_controls_tab(
+			'ma_el_infobox_readmore_normal',
+			[
+				'label' => __('Normal', 'master-addons'),
+			]
+		);
+
+		$this->add_control(
+			'ma_el_infobox_readmore_color',
+			[
+				'label'     => __('Color', 'master-addons'),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} .jltma-infobox .jltma-btn-learn' => 'color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Background::get_type(),
+			[
+				'name'     => 'ma_el_infobox_readmore_bg',
+				'types'    => ['classic', 'gradient'],
+				'exclude'  => ['image'],
+				'selector' => '{{WRAPPER}} .jltma-infobox .jltma-btn-learn',
+			]
+		);
+
+		$this->end_controls_tab();
+
+		$this->start_controls_tab(
+			'ma_el_infobox_readmore_hover',
+			[
+				'label' => __('Hover', 'master-addons'),
+			]
+		);
+
+		$this->add_control(
+			'ma_el_infobox_readmore_hover_color',
+			[
+				'label'     => __('Color', 'master-addons'),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} .jltma-infobox .jltma-btn-learn:hover' => 'color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Background::get_type(),
+			[
+				'name'     => 'ma_el_infobox_readmore_hover_bg',
+				'types'    => ['classic', 'gradient'],
+				'exclude'  => ['image'],
+				'selector' => '{{WRAPPER}} .jltma-infobox .jltma-btn-learn:hover',
+			]
+		);
+
+		$this->add_control(
+			'ma_el_infobox_readmore_hover_border_color',
+			[
+				'label'     => __('Border Color', 'master-addons'),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} .jltma-infobox .jltma-btn-learn:hover' => 'border-color: {{VALUE}};',
+				],
+				'condition' => [
+					'ma_el_infobox_readmore_border_border!' => '',
 				],
 			]
 		);
@@ -1067,7 +1498,7 @@ class Infobox extends Master_Widget
 				$this->add_render_attribute('ma_el_infobox_readmore_link', 'target', '_blank');
 			}
 
-			if ($settings['ma_el_infobox_readmore_link']['nofollow']) {
+			if (!empty($settings['ma_el_infobox_readmore_link']['nofollow'])) {
 				$this->add_render_attribute('ma_el_infobox_readmore_link', 'rel', 'nofollow');
 			}
 		}
@@ -1119,12 +1550,22 @@ class Infobox extends Master_Widget
 							<?php if ('icon' == $settings['ma_el_infobox_img_or_icon']) {
 								$migrated = isset($settings['__fa4_migrated']['ma_el_infobox_icon']);
 								$is_new   = empty($settings['icon']) && \Elementor\Icons_Manager::is_migration_allowed();
+								// Variation Nine: the front face fills the box, so the icon gets its own sizable box.
+								$has_icon_box = ($settings['ma_el_infobox_preset'] === 'nine');
+
+								if ($has_icon_box) {
+									echo '<span class="jltma-infobox-icon-box">';
+								}
 
 								if ($is_new || $migrated) {
 									\Elementor\Icons_Manager::render_icon($settings['ma_el_infobox_icon'], ['aria-hidden' => 'true']);
 								} else { ?>
 									<i class="<?php echo esc_attr($settings['icon']); ?>" aria-hidden="true"></i>
 								<?php }
+
+								if ($has_icon_box) {
+									echo '</span>';
+								}
 							}
 
 							if ('img' == $settings['ma_el_infobox_img_or_icon']) { ?>
@@ -1159,7 +1600,7 @@ class Infobox extends Master_Widget
 				<div class="jltma-infobox-content">
 					<div class="jltma-inner-content">
 						<?php if ($settings['ma_el_infobox_title_link']['url']) { ?>
-							<a href="<?php echo esc_url_raw($settings['ma_el_infobox_title_link']['url']); ?>" <?php echo $this->get_render_attribute_string('ma_el_infobox_title_link_attr'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor render_attribute_string returns sanitized HTML attributes ?>>
+							<a <?php echo $this->get_render_attribute_string('ma_el_infobox_title_link_attr'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor render_attribute_string returns sanitized HTML attributes ?>>
 								<h3 class="jltma-infobox-content-title">
 									<?php echo esc_html($this->parse_text_editor($settings['ma_el_infobox_title'])); ?>
 								</h3>

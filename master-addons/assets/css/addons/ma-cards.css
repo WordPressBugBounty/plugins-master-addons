@@ -3,3 +3,6 @@
  *
  * Styles for the Cards widget.
  */
+.ma-el-card-action svg {
+  fill: currentColor;
+}

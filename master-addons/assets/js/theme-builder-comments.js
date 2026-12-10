@@ -176,17 +176,18 @@
 				}
 			});
 		});
+		var jltma_angle_left_svg = "<svg aria-hidden=\"true\" viewBox=\"0 0 256 512\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M31.7 239l136-136c9.4-9.4 24.6-9.4 33.9 0l22.6 22.6c9.4 9.4 9.4 24.6 0 33.9L127.9 256l96.4 96.4c9.4 9.4 9.4 24.6 0 33.9L201.7 409c-9.4 9.4-24.6 9.4-33.9 0l-136-136c-9.5-9.4-9.5-24.6-.1-34z\"></path></svg>", jltma_angle_right_svg = "<svg aria-hidden=\"true\" viewBox=\"0 0 256 512\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M224.3 273l-136 136c-9.4 9.4-24.6 9.4-33.9 0l-22.6-22.6c-9.4-9.4-9.4-24.6 0-33.9l96.4-96.4-96.4-96.4c-9.4-9.4-9.4-24.6 0-33.9L54.3 103c9.4-9.4 24.6-9.4 33.9 0l136 136c9.5 9.4 9.5 24.6.1 34z\"></path></svg>";
 		function pagination_html_function(page_number, total_page, pagination_type) {
 			var pagination_html = "", current_page = page_number, page_number_loader = jltma_localize_comments_data.page_number_loader;
 			pagination_html += "<div class=\"jltma-comment-pagination-wrapper jltma-" + pagination_type + "\"> <ul>";
-			if (current_page > 1) pagination_html += "<li class=\"jltma-previous-page-wrap\"><a href=\"javascript:void(0);\" class=\"jltma-previous-page\" data-total-page=\"" + total_page + "\" data-pagination-type=\"page-number\"><i class=\"fa fa-angle-left\"></i></a></li>";
+			if (current_page > 1) pagination_html += "<li class=\"jltma-previous-page-wrap\"><a href=\"javascript:void(0);\" class=\"jltma-previous-page\" aria-label=\"Previous page\" data-total-page=\"" + total_page + "\" data-pagination-type=\"page-number\">" + jltma_angle_left_svg + "</a></li>";
 			var lower_limit = current_page;
 			var upper_limit = total_page;
 			for (var page_count = lower_limit; page_count <= upper_limit; page_count++) {
 				var page_class = current_page == page_count ? "jltma-current-page jltma-page-link" : "jltma-page-link";
 				pagination_html += "<li class=\"jltma-fa\"><a href=\"javascript:void(0);\" data-total-page=\"" + total_page + "\" data-page-number=\"" + page_count + "\" class=\"" + page_class + "\" data-pagination-type=\"page-number\" >" + page_count;
 			}
-			if (current_page < total_page) pagination_html += "<li class=\"jltma-next-page-wrap\"><a href=\"javascript:void(0);\" data-total-page=\"" + total_page + "\" class=\"jltma-next-page\"\" data-pagination-type=\"" + pagination_type + "\"><i class=\"fa fa-angle-right\"></i></a></li>";
+			if (current_page < total_page) pagination_html += "<li class=\"jltma-next-page-wrap\"><a href=\"javascript:void(0);\" data-total-page=\"" + total_page + "\" class=\"jltma-next-page\" aria-label=\"Next page\" data-pagination-type=\"" + pagination_type + "\">" + jltma_angle_right_svg + "</a></li>";
 			pagination_html += "</ul> <img src=\"" + page_number_loader + "\" class=\"jltma-page-number-loader\" style=\"display:none;\"></div>";
 			return pagination_html;
 		}

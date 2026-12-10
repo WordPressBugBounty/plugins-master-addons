@@ -570,6 +570,82 @@ class Pricing_Table extends Master_Widget
 
 		$this->end_controls_section();
 
+		// Table Inner Style (Table with BG Image layout)
+
+		$this->start_controls_section(
+			'ma_el_pricing_table_section_style_inner',
+			[
+				'label'     => __('Table Inner', 'master-addons' ),
+				'tab'       => Controls_Manager::TAB_STYLE,
+				'condition' => [
+					'ma_el_pricing_table_layout' => 'four',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_pricing_table_inner_padding',
+			[
+				'label'      => __('Padding', 'master-addons' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', '%', 'em'],
+				'selectors'  => [
+					'{{WRAPPER}} .table-bg-image .jltma-table-inner' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_pricing_table_inner_border_radius',
+			[
+				'label'      => __('Border Radius', 'master-addons' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', '%', 'em'],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-pricing-tables.table-bg-image, {{WRAPPER}} .table-bg-image .jltma-price-table, {{WRAPPER}} .table-bg-image .jltma-table-inner' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}; overflow: hidden;',
+				],
+			]
+		);
+
+		$this->add_control(
+			'ma_el_pricing_table_inner_overlay_heading',
+			[
+				'label'     => __('Image Overlay', 'master-addons' ),
+				'type'      => Controls_Manager::HEADING,
+				'separator' => 'before',
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Background::get_type(),
+			[
+				'name'     => 'ma_el_pricing_table_inner_overlay',
+				'types'    => ['classic', 'gradient'],
+				'exclude'  => ['image'],
+				'selector' => '{{WRAPPER}} .table-bg-image .jltma-table-inner:before',
+			]
+		);
+
+		$this->add_control(
+			'ma_el_pricing_table_inner_overlay_opacity',
+			[
+				'label'     => __('Opacity', 'master-addons' ),
+				'type'      => Controls_Manager::SLIDER,
+				'range'     => [
+					'px' => [
+						'min'  => 0,
+						'max'  => 1,
+						'step' => 0.01,
+					],
+				],
+				'selectors' => [
+					'{{WRAPPER}} .table-bg-image .jltma-table-inner:before' => 'opacity: {{SIZE}};',
+				],
+			]
+		);
+
+		$this->end_controls_section();
+
 		//Header Style
 
 		$this->start_controls_section(
@@ -757,6 +833,29 @@ class Pricing_Table extends Master_Widget
 			]
 		);
 
+		$this->add_responsive_control(
+			'ma_el_pricing_table_heading_gap',
+			[
+				'label'      => __('Gap (Title & Sub Title)', 'master-addons' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', 'em'],
+				'range'      => [
+					'px' => [
+						'min' => 0,
+						'max' => 100,
+					],
+					'em' => [
+						'min'  => 0,
+						'max'  => 10,
+						'step' => 0.1,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-price-table-title' => 'margin-bottom: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
 		$this->add_control(
 			'ma_el_pricing_table_heading_sub_heading_style',
 			[
@@ -806,7 +905,7 @@ class Pricing_Table extends Master_Widget
 				'label'     => __('Background Color', 'master-addons' ),
 				'type'      => Controls_Manager::COLOR,
 				'selectors' => [
-					'{{WRAPPER}} .jltma-table-price-area' => 'background-color: {{VALUE}}',
+					'{{WRAPPER}} .jltma-table-price-area' => 'background-color: {{VALUE}}; background-image: none;',
 				],
 			]
 		);
@@ -1237,7 +1336,13 @@ class Pricing_Table extends Master_Widget
 				'label'   => __('Alignment', 'master-addons' ),
 				'type'    => Controls_Manager::CHOOSE,
 				'options' => Helper::jltma_content_alignment(),
+				'selectors_dictionary' => [
+					'left'   => 'flex-start',
+					'center' => 'center',
+					'right'  => 'flex-end',
+				],
 				'selectors' => [
+					'{{WRAPPER}} .jltma-price-table-details ul' => 'display: flex; flex-direction: column; align-items: {{VALUE}};',
 					'{{WRAPPER}} .jltma-price-table-details li' => 'justify-content: {{VALUE}};',
 				],
 			]
@@ -1248,11 +1353,20 @@ class Pricing_Table extends Master_Widget
 			[
 				'label' => __('Width', 'master-addons' ),
 				'type'  => Controls_Manager::SLIDER,
-				'size_units'    => ['%'],
+				'size_units'    => ['%', 'px', 'em'],
 				'range' => [
 					'%' => [
 						'min' => 0,
 						'max' => 100,
+					],
+					'px' => [
+						'min' => 0,
+						'max' => 1000,
+					],
+					'em' => [
+						'min'  => 0,
+						'max'  => 60,
+						'step' => 0.1,
 					],
 				],
 				'default' => [
@@ -1260,7 +1374,30 @@ class Pricing_Table extends Master_Widget
 					'size' => 100,
 				],
 				'selectors' => [
-					'{{WRAPPER}} .jltma-price-table-details ul' => 'width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-price-table-details ul' => 'width: {{SIZE}}{{UNIT}}; margin-left: auto; margin-right: auto;',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_pricing_table_features_list_gap',
+			[
+				'label'      => __('Gap', 'master-addons' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', 'em'],
+				'range'      => [
+					'px' => [
+						'min' => 0,
+						'max' => 100,
+					],
+					'em' => [
+						'min'  => 0,
+						'max'  => 10,
+						'step' => 0.1,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-price-table-details ul' => 'display: flex; flex-direction: column; gap: {{SIZE}}{{UNIT}};',
 				],
 			]
 		);
@@ -1272,6 +1409,11 @@ class Pricing_Table extends Master_Widget
 				'type'      => Controls_Manager::SWITCHER,
 				'default'   => 'yes',
 				'separator' => 'before',
+				// Only Rounded and Skew layouts draw a divider; the class lets "off" hide it
+				'prefix_class' => 'jltma-pt-divider-',
+				'condition' => [
+					'ma_el_pricing_table_layout' => ['three', 'five'],
+				],
 			]
 		);
 
@@ -1289,6 +1431,7 @@ class Pricing_Table extends Master_Widget
 				'default'   => 'solid',
 				'condition' => [
 					'ma_el_pricing_table_list_divider' => 'yes',
+					'ma_el_pricing_table_layout'       => ['three', 'five'],
 				],
 				'selectors' => [
 					'{{WRAPPER}} .jltma-price-table-details li .jltma-tooltip-content:after' => 'border-top-style: {{VALUE}};',
@@ -1305,6 +1448,7 @@ class Pricing_Table extends Master_Widget
 				'default'   => '#ffc107',
 				'condition' => [
 					'ma_el_pricing_table_list_divider' => 'yes',
+					'ma_el_pricing_table_layout'       => ['three', 'five'],
 				],
 				'selectors' => [
 					'{{WRAPPER}} .jltma-price-table-details li .jltma-tooltip-content:after' => 'border-top-color: {{VALUE}};',
@@ -1330,6 +1474,7 @@ class Pricing_Table extends Master_Widget
 				],
 				'condition' => [
 					'ma_el_pricing_table_list_divider' => 'yes',
+					'ma_el_pricing_table_layout'       => ['three', 'five'],
 				],
 				'selectors' => [
 					'{{WRAPPER}} .jltma-price-table-details li .jltma-tooltip-content:after' => 'border-top-width: {{SIZE}}{{UNIT}};',
@@ -1360,6 +1505,7 @@ class Pricing_Table extends Master_Widget
 				],
 				'condition' => [
 					'ma_el_pricing_table_list_divider' => 'yes',
+					'ma_el_pricing_table_layout'       => ['three', 'five'],
 				],
 				'selectors' => [
 					'{{WRAPPER}} .jltma-price-table-details li .jltma-tooltip-content:after' => 'width: {{SIZE}}{{UNIT}};',
@@ -1385,6 +1531,7 @@ class Pricing_Table extends Master_Widget
 				],
 				'condition' => [
 					'ma_el_pricing_table_list_divider' => 'yes',
+					'ma_el_pricing_table_layout'       => ['three', 'five'],
 				],
 				'selectors' => [
 					'{{WRAPPER}} .jltma-price-table-details li .jltma-tooltip-content:after' => 'bottom: {{SIZE}}{{UNIT}};',

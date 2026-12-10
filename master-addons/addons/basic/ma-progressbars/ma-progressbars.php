@@ -263,6 +263,24 @@ class Progress_Bars extends Master_Widget
 			]
 		);
 
+		$this->add_responsive_control(
+			'stats_title_spacing',
+			[
+				'label'      => __('Spacing', 'master-addons' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', 'em'],
+				'range'      => [
+					'px' => [
+						'min' => 0,
+						'max' => 100,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-stats-bars .jltma-stats-bar .jltma-stats-title' => 'margin-bottom: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
 		$this->end_controls_section();
 
 		// Stats Percentage

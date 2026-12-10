@@ -9,6 +9,7 @@ use \Elementor\Group_Control_Border;
 use \Elementor\Group_Control_Typography;
 use \Elementor\Core\Kits\Documents\Tabs\Global_Typography;
 use \Elementor\Group_Control_Background;
+use \Elementor\Group_Control_Box_Shadow;
 
 use MasterAddons\Inc\Classes\Helper;
 use MasterAddons\Inc\Admin\Config;
@@ -67,6 +68,8 @@ class Call_to_Action extends Master_Widget
 					'style-03' => esc_html__('Quote Style', 'master-addons' ),
 					'style-04' => esc_html__('Quote Style 2', 'master-addons' ),
 					'style-07' => esc_html__('Left Icon', 'master-addons' ),
+					'style-08' => esc_html__('Soft Card', 'master-addons' ),
+					'style-09' => esc_html__('Stack', 'master-addons' ),
 				],
 			]
 		);
@@ -159,6 +162,47 @@ class Call_to_Action extends Master_Widget
 			]
 		);
 
+		$this->add_responsive_control(
+			'jltma_call_to_action_box_padding',
+			[
+				'label'      => esc_html__('Padding', 'master-addons'),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', 'em', '%'],
+				'separator'  => 'before',
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-call-to-action .jltma-call-action-content' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Border::get_type(),
+			[
+				'name'     => 'jltma_call_to_action_box_border',
+				'selector' => '{{WRAPPER}} .jltma-call-to-action',
+			]
+		);
+
+		$this->add_responsive_control(
+			'jltma_call_to_action_box_border_radius',
+			[
+				'label'      => esc_html__('Border Radius', 'master-addons'),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', '%'],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-call-to-action' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}; overflow: hidden;',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Box_Shadow::get_type(),
+			[
+				'name'     => 'jltma_call_to_action_box_shadow',
+				'selector' => '{{WRAPPER}} .jltma-call-to-action',
+			]
+		);
+
 		$this->add_control(
 			'ma_el_call_to_action_border_color',
 			[
@@ -184,6 +228,7 @@ class Call_to_Action extends Master_Widget
 				'default'   => '#4b00e7',
 				'selectors' => [
 					'{{WRAPPER}} .style-07 .jltma-media-left i' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .style-07 .jltma-media-left svg, {{WRAPPER}} .style-07 .jltma-media-left svg path' => 'fill: {{VALUE}};',
 				],
 
 				'condition' => [
@@ -211,6 +256,7 @@ class Call_to_Action extends Master_Widget
 				],
 				'selectors'	=> [
 					'{{WRAPPER}} .style-07 .jltma-media-left i' => 'font-size: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .style-07 .jltma-media-left svg' => 'width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}};',
 				],
 
 				'condition' => [
@@ -255,6 +301,24 @@ class Call_to_Action extends Master_Widget
 			]
 		);
 
+		$this->add_responsive_control(
+			'jltma_call_to_action_title_gap',
+			[
+				'label'      => esc_html__('Gap', 'master-addons'),
+				'description' => esc_html__('Space between the title and the description.', 'master-addons'),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', 'em', 'rem'],
+				'range'      => [
+					'px' => ['min' => 0, 'max' => 100],
+					'em' => ['min' => 0, 'max' => 10, 'step' => 0.1],
+					'rem' => ['min' => 0, 'max' => 10, 'step' => 0.1],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-call-action-content .jltma-call-action-title' => 'margin-bottom: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
 		$this->end_controls_section();
 
 		$this->start_controls_section(
@@ -295,6 +359,47 @@ class Call_to_Action extends Master_Widget
 			[
 				'label' => __('Button Style', 'master-addons' ),
 				'tab' => Controls_Manager::TAB_STYLE,
+			]
+		);
+
+		$this->add_responsive_control(
+			'jltma_call_to_action_content_width',
+			[
+				'label'       => esc_html__('Content Width', 'master-addons'),
+				'description' => esc_html__('Maximum width of the centred content. Default 650px.', 'master-addons'),
+				'type'        => Controls_Manager::SLIDER,
+				'size_units'  => ['px', '%'],
+				'range'       => [
+					'px' => ['min' => 200, 'max' => 1600],
+					'%'  => ['min' => 10, 'max' => 100],
+				],
+				'selectors'   => [
+					'{{WRAPPER}} .style-02 .jltma-call-action-content .jltma-row' => 'max-width: {{SIZE}}{{UNIT}};',
+				],
+				'condition'   => [
+					'ma_el_call_to_action_style_preset' => 'style-02',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'jltma_call_to_action_button_gap',
+			[
+				'label'       => esc_html__('Gap', 'master-addons'),
+				'description' => esc_html__('Space between the content and the button.', 'master-addons'),
+				'type'        => Controls_Manager::SLIDER,
+				'size_units'  => ['px', 'em', 'rem'],
+				'range'       => [
+					'px'  => ['min' => 0, 'max' => 200],
+					'em'  => ['min' => 0, 'max' => 10, 'step' => 0.1],
+					'rem' => ['min' => 0, 'max' => 10, 'step' => 0.1],
+				],
+				'selectors'   => [
+					'{{WRAPPER}} .style-02 .jltma-call-action-content .jltma-call-action-btn' => 'margin-top: {{SIZE}}{{UNIT}};',
+				],
+				'condition'   => [
+					'ma_el_call_to_action_style_preset' => 'style-02',
+				],
 			]
 		);
 
@@ -546,8 +651,8 @@ class Call_to_Action extends Master_Widget
 
 									<div class="jltma-cta-icon jltma-media-left">
 										<?php
-										if ($is_new || $migrated) {
-											Icons_Manager::render_icon($settings['ma_el_call_to_action_icon'], ['aria-hidden' => 'true']);
+										if ($is_new || $migrated || !empty($settings['ma_el_call_to_action_icon']['value'])) {
+											$this->render_icon($settings['ma_el_call_to_action_icon'], ['aria-hidden' => 'true']);
 										} else {
 											echo '<i ' . $this->get_render_attribute_string('jltma-icon') . '></i>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor::get_render_attribute_string returns sanitized HTML attributes
 										}

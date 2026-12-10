@@ -998,6 +998,43 @@ body.folded #jltma_popup_templates_modal {
   color: #a0a5aa;
   pointer-events: none;
 }
+#jltma_popup_templates_modal .jltma-pop-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+#jltma_popup_templates_modal .jltma-pop-actions .refresh-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #e1e8ed;
+  border-radius: 50%;
+  background: #f8f9fa;
+  cursor: pointer;
+  padding: 0;
+  color: #757575;
+  transition: all 0.2s ease;
+}
+#jltma_popup_templates_modal .jltma-pop-actions .refresh-btn:hover:not(:disabled) {
+  background: #f0f0f1;
+  border-color: #a0a5aa;
+  color: #333;
+}
+#jltma_popup_templates_modal .jltma-pop-actions .refresh-btn:disabled {
+  cursor: default;
+}
+#jltma_popup_templates_modal .jltma-pop-actions .refresh-btn .dashicons {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  line-height: 1;
+}
+#jltma_popup_templates_modal .jltma-pop-actions .refresh-btn .dashicons.spinning {
+  animation: jltma-spin 1s linear infinite;
+}
 #jltma_popup_templates_modal .jltma-pop-close {
   flex-shrink: 0;
 }

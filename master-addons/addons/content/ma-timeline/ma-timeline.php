@@ -38,6 +38,9 @@ if (!defined('ABSPATH')) {
  */
 class Timeline extends Master_Widget
 {
+	/** Index of the post being rendered by jltma_post_query_timeline(). */
+	private $post_index = -1;
+
 	use JLTMA_Swiper_Controls;
 	use \MasterAddons\Inc\Traits\Widget_Notice;
 	use \MasterAddons\Inc\Traits\Widget_Assets_Trait;
@@ -865,6 +868,14 @@ class Timeline extends Master_Widget
 			]
 		);
 
+		$this->add_group_control(
+			Group_Control_Border::get_type(),
+			[
+				'name'     => 'cards_border',
+				'selector' => '{{WRAPPER}} .jltma-timeline .timeline-item__content-wrapper',
+			]
+		);
+
 		// Title typography — applies to both post titles (.jltma-timeline-entry-title)
 		// and custom-content headings inside the WYSIWYG card body.
 		$this->add_control(
@@ -1183,6 +1194,11 @@ class Timeline extends Master_Widget
 			[
 				'name'     => 'ma_el_timeline_date_typography',
 				'selector' => '{{WRAPPER}} .jltma-timeline .jltma-timeline-post-date',
+				// The only layout that renders .jltma-timeline-post-date.
+				'condition' => [
+					'ma_el_timeline_type'        => 'custom',
+					'ma_el_timeline_design_type' => 'horizontal',
+				],
 				'global'   => [
 					'default' => Global_Typography::TYPOGRAPHY_TEXT,
 				],
@@ -1196,7 +1212,7 @@ class Timeline extends Master_Widget
 				'type'       => Controls_Manager::DIMENSIONS,
 				'size_units' => ['px'],
 				'selectors'  => [
-					'{{WRAPPER}} .jltma-timeline .timeline-item__meta' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-timeline .timeline-item__meta, {{WRAPPER}} .jltma-timeline-post .timeline-item__meta-wrapper, {{WRAPPER}} .jltma-timeline .jltma-timeline-post-date' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 				],
 			]
 		);
@@ -1208,7 +1224,7 @@ class Timeline extends Master_Widget
 				'type'       => Controls_Manager::DIMENSIONS,
 				'size_units' => ['px'],
 				'selectors'  => [
-					'{{WRAPPER}} .jltma-timeline .timeline-item__meta' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-timeline .timeline-item__meta, {{WRAPPER}} .jltma-timeline-post .timeline-item__meta-wrapper, {{WRAPPER}} .jltma-timeline .jltma-timeline-post-date' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 				],
 			]
 		);
@@ -1217,7 +1233,7 @@ class Timeline extends Master_Widget
 			Group_Control_Text_Shadow::get_type(),
 			[
 				'name'     => 'dates_text_shadow',
-				'selector' => '{{WRAPPER}} .jltma-timeline .timeline-item__meta',
+				'selector' => '{{WRAPPER}} .jltma-timeline .timeline-item__meta, {{WRAPPER}} .jltma-timeline-post .timeline-item__meta-wrapper, {{WRAPPER}} .jltma-timeline .jltma-timeline-post-date',
 			]
 		);
 
@@ -1225,7 +1241,15 @@ class Timeline extends Master_Widget
 			Group_Control_Typography::get_type(),
 			[
 				'name'     => 'dates_typography',
-				'selector' => '{{WRAPPER}} .jltma-timeline .timeline-item__meta',
+				'selector' => '{{WRAPPER}} .jltma-timeline .timeline-item__meta, {{WRAPPER}} .jltma-timeline-post .timeline-item__meta-wrapper',
+				// Custom horizontal has its own Typography control above.
+				'conditions' => [
+					'relation' => 'or',
+					'terms'    => [
+						['name' => 'ma_el_timeline_type', 'operator' => '==', 'value' => 'post'],
+						['name' => 'ma_el_timeline_design_type', 'operator' => '!=', 'value' => 'horizontal'],
+					],
+				],
 				'global'   => [
 					'default' => Global_Typography::TYPOGRAPHY_ACCENT,
 				],
@@ -1242,7 +1266,7 @@ class Timeline extends Master_Widget
 				'label'     => __('Color', 'master-addons'),
 				'type'      => Controls_Manager::COLOR,
 				'selectors' => [
-					'{{WRAPPER}} .jltma-timeline .timeline-item__meta' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .jltma-timeline .timeline-item__meta, {{WRAPPER}} .jltma-timeline-post .timeline-item__meta-wrapper, {{WRAPPER}} .jltma-timeline .jltma-timeline-post-date' => 'color: {{VALUE}};',
 				],
 			]
 		);
@@ -1262,7 +1286,7 @@ class Timeline extends Master_Widget
 				'label'     => __('Color', 'master-addons'),
 				'type'      => Controls_Manager::COLOR,
 				'selectors' => [
-					'{{WRAPPER}} .jltma-timeline .jltma-timeline__item:hover .timeline-item__meta' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .jltma-timeline .jltma-timeline__item:hover .timeline-item__meta, {{WRAPPER}} .jltma-timeline-post .jltma-timeline__item:hover .timeline-item__meta-wrapper, {{WRAPPER}} .jltma-timeline .jltma-timeline__item:hover .jltma-timeline-post-date' => 'color: {{VALUE}};',
 				],
 			]
 		);
@@ -1281,7 +1305,7 @@ class Timeline extends Master_Widget
 				'label'     => __('Color', 'master-addons'),
 				'type'      => Controls_Manager::COLOR,
 				'selectors' => [
-					'{{WRAPPER}} .jltma-timeline .jltma-timeline__item.is--focused .timeline-item__meta' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .jltma-timeline .jltma-timeline__item.is--focused .timeline-item__meta, {{WRAPPER}} .jltma-timeline-post .jltma-timeline__item.is--focused .timeline-item__meta-wrapper, {{WRAPPER}} .jltma-timeline .jltma-timeline__item.is--focused .jltma-timeline-post-date' => 'color: {{VALUE}};',
 				],
 			]
 		);
@@ -1447,8 +1471,8 @@ class Timeline extends Master_Widget
 				'label_block'      => true,
 				'fa4compatibility' => 'global_icon',
 				'default'          => [
-					'value'   => 'dashicons dashicons-calendar',
-					'library' => 'dashicons',
+					'value'   => 'fas fa-calendar-alt',
+					'library' => 'fa-solid',
 				],
 				'condition'			=> [
 					'ma_el_timeline_points_content' => 'icons',
@@ -1492,19 +1516,22 @@ class Timeline extends Master_Widget
 				'default' => [
 					'size' => 40,
 				],
+				'size_units' => ['px', 'em', 'rem'],
 				'range' 		=> [
 					'px' 		=> [
 						'min' => 10,
-						'max' => 80,
+						'max' => 300,
 					],
+					'em'  => ['min' => 0.5, 'max' => 20, 'step' => 0.1],
+					'rem' => ['min' => 0.5, 'max' => 20, 'step' => 0.1],
 				],
 				'selectors' => [
-					'{{WRAPPER}} .jltma-timeline .jltma-timeline-post-type-icon'                              => 'width: {{SIZE}}px; height: {{SIZE}}px',
-					'{{WRAPPER}} .jltma-timeline .jltma-timeline-post-mini-thumb'                             => 'width: {{SIZE}}px; height: {{SIZE}}px',
-					'{{WRAPPER}} .jltma-timeline-align--left .jltma-timeline__line'           => 'margin-left: calc( {{SIZE}}px / 2 );',
-					'{{WRAPPER}} .jltma-timeline-align--right .jltma-timeline__line'          => 'margin-right: calc( {{SIZE}}px / 2 );',
-					'(tablet){{WRAPPER}} .jltma-timeline-align--center .jltma-timeline__line' => 'margin-left: calc( {{points_size_tablet.SIZE}}px / 2 );',
-					'(mobile){{WRAPPER}} .jltma-timeline-align--center .jltma-timeline__line' => 'margin-left: calc( {{points_size_mobile.SIZE}}px / 2 );',
+					'{{WRAPPER}} .jltma-timeline .jltma-timeline-post-type-icon'                              => 'width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}}',
+					'{{WRAPPER}} .jltma-timeline .jltma-timeline-post-mini-thumb'                             => 'width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}}',
+					'{{WRAPPER}} .jltma-timeline-align--left .jltma-timeline__line'           => 'margin-left: calc( {{SIZE}}{{UNIT}} / 2 );',
+					'{{WRAPPER}} .jltma-timeline-align--right .jltma-timeline__line'          => 'margin-right: calc( {{SIZE}}{{UNIT}} / 2 );',
+					// Tablet/mobile collapse to a left line; the stylesheet centres it on half of this.
+					'{{WRAPPER}}' => '--jltma-timeline-point-size: {{SIZE}}{{UNIT}};',
 				],
 			]
 		);
@@ -1514,6 +1541,9 @@ class Timeline extends Master_Widget
 			[
 				'label'   => __('Icon Size', 'master-addons'),
 				'type'    => Controls_Manager::SLIDER,
+				// Legacy multiplier, superseded by ma_el_timeline_points_icon_size.
+				// Hidden in the panel (master-addons-editor.scss) but still active
+				// so saved values keep rendering.
 				'default' => [
 					'size' => 1,
 				],
@@ -1526,9 +1556,33 @@ class Timeline extends Master_Widget
 				],
 				'selectors' => [
 					'{{WRAPPER}} .jltma-timeline .jltma-timeline-post-type-icon' => 'font-size: {{SIZE}}em',
-					'{{WRAPPER}} .jltma-timeline .jltma-timeline-post-type-icon svg' => 'font-size: {{SIZE}}em',
+					// SVG icons are sized 20px in the stylesheet; scale that, so the
+					// default (1) stays 20px.
+					'{{WRAPPER}} .jltma-timeline .jltma-timeline-post-type-icon svg' => 'width: calc(20px * {{SIZE}}); height: calc(20px * {{SIZE}});',
 				],
 				'condition'		=> [
+					'ma_el_timeline_points_content' => 'icons'
+				]
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_timeline_points_icon_size',
+			[
+				'label'      => __('Icon Size', 'master-addons'),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', 'em', 'rem'],
+				'range'      => [
+					'px'  => ['min' => 8, 'max' => 100],
+					'em'  => ['min' => 0.5, 'max' => 6, 'step' => 0.1],
+					'rem' => ['min' => 0.5, 'max' => 6, 'step' => 0.1],
+				],
+				'placeholder' => '20',
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-timeline .jltma-timeline-post-type-icon svg' => 'width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-timeline .jltma-timeline-post-type-icon i' => 'font-size: {{SIZE}}{{UNIT}};',
+				],
+				'condition'  => [
 					'ma_el_timeline_points_content' => 'icons'
 				]
 			]
@@ -1957,6 +2011,7 @@ class Timeline extends Master_Widget
 
 			if (count($posts)) {
 				global $post;
+				$this->post_index = -1;
 				foreach ($posts as $post) {
 					setup_postdata($post);
 					$this->jltma_post_query_timeline();
@@ -2043,12 +2098,12 @@ class Timeline extends Master_Widget
 							$point_content = '<div class="jltma-timeline-post-type-icon jltma-timeline__item__icon"><span class="jltma-timeline-circle"></span></div>';
 					}
 				} else {
-					$point_content = $this->jltma_timeline_points_global_points();
+					$point_content = $this->jltma_timeline_points_global_points($index);
 				}
 	?>
 		<div <?php echo $this->get_render_attribute_string($item_key); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_render_attribute_string returns safe Elementor HTML ?>>
 			<div <?php echo $this->get_render_attribute_string('point'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_render_attribute_string returns safe Elementor HTML ?>>
-				<?php echo wp_kses_post( $this->parse_text_editor($point_content) ); ?>
+				<?php echo Helper::wp_kses_custom( $this->parse_text_editor($point_content) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- content passed through wp_kses_custom sanitiser (keeps inline SVG icons) ?>
 			</div>
 			<div <?php echo $this->get_render_attribute_string('card-wrapper'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_render_attribute_string returns safe Elementor HTML ?>>
 				<div class="jltma-timeline-post-inner">
@@ -2290,7 +2345,7 @@ class Timeline extends Master_Widget
 							</div><!-- /.jltma-timeline-post-top -->
 
 							<div class="jltma-timeline-horz-pointer">
-								<?php echo wp_kses_post( $this->parse_text_editor($point_content) ); ?>
+								<?php echo Helper::wp_kses_custom( $this->parse_text_editor($point_content) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- content passed through wp_kses_custom sanitiser (keeps inline SVG icons) ?>
 							</div>
 
 							<div class="jltma-timeline-post-inner">
@@ -2341,7 +2396,7 @@ class Timeline extends Master_Widget
 			$point_key = ($item) ? $this->get_repeater_setting_key('icon', 'items', $index) : 'point-text';
 			$text      = 0;
 
-			$text = ($type === 'numbers') ? $index + 1 : $letters[$index];
+			$text = ($type === 'numbers') ? $index + 1 : $letters[$index % 26];
 
 			if ($item) {
 				if ($item['ma_el_custom_timeline_custom_style'] === 'yes' && '' !== $item['ma_el_custom_timeline_point_content']) {
@@ -2349,10 +2404,11 @@ class Timeline extends Master_Widget
 				}
 			}
 
+			// Overwrite: 'point-text' is reused for every global point.
 			$this->add_render_attribute($point_key, 'class', [
 				'jltma-timeline-post-type-icon',
 				'timeline-item__point__text'
-			]);
+			], true);
 
 			$output = '<div ' . $this->get_render_attribute_string($point_key) . '>' . esc_html($text) . '</div>';
 
@@ -2377,7 +2433,7 @@ class Timeline extends Master_Widget
 			return $output;
 		}
 
-		protected function jltma_timeline_points_global_points()
+		protected function jltma_timeline_points_global_points($index = 0)
 		{
 			$settings = $this->get_settings_for_display();
 
@@ -2386,11 +2442,11 @@ class Timeline extends Master_Widget
 			switch ($global_point_content_type) {
 
 				case 'numbers':
-					$point_content = $this->jltma_timeline_points_text($global_point_content_type, true, false);
+					$point_content = $this->jltma_timeline_points_text($global_point_content_type, $index, false);
 					break;
 
 				case 'letters':
-					$point_content = $this->jltma_timeline_points_text($global_point_content_type, true, false);
+					$point_content = $this->jltma_timeline_points_text($global_point_content_type, $index, false);
 					break;
 
 				case 'image':
@@ -2458,6 +2514,11 @@ class Timeline extends Master_Widget
 
 		protected function get_library_point_icon($setting)
 		{
+			// Dashicons is not loaded on the front end for logged-out visitors.
+			if (isset($setting['value']) && is_string($setting['value']) && 0 === strpos($setting['value'], 'dashicons')) {
+				wp_enqueue_style('dashicons');
+			}
+
 			ob_start();
 			Icons_Manager::render_icon($setting);
 			return ob_get_clean();
@@ -2465,9 +2526,9 @@ class Timeline extends Master_Widget
 
 		protected function jltma_post_query_timeline()
 		{
-			// Static counter to track post index for numbers/letters (0-based)
-			static $post_index = -1;
-			$post_index++;
+			// Post index for numbers/letters (0-based), counted per widget instance.
+			$this->post_index++;
+			$post_index = $this->post_index;
 
 			$settings       = $this->get_settings_for_display();
 
@@ -2512,7 +2573,7 @@ class Timeline extends Master_Widget
 ?>
 
 	<div <?php echo $this->get_render_attribute_string('ma_el_timeline_posts'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_render_attribute_string returns safe Elementor HTML ?>>
-		<div <?php echo $this->get_render_attribute_string('point'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_render_attribute_string returns safe Elementor HTML ?>><?php echo wp_kses_post( $this->parse_text_editor($point_content) ); ?></div>
+		<div <?php echo $this->get_render_attribute_string('point'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_render_attribute_string returns safe Elementor HTML ?>><?php echo Helper::wp_kses_custom( $this->parse_text_editor($point_content) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- content passed through wp_kses_custom sanitiser (keeps inline SVG icons) ?></div>
 		<div <?php echo $this->get_render_attribute_string('card-wrapper'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_render_attribute_string returns safe Elementor HTML ?>>
 			<div class="jltma-timeline-post-inner">
 				<?php

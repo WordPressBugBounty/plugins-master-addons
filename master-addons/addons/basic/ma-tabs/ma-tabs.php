@@ -99,79 +99,97 @@ class Tabs extends Master_Widget
 			]
 		);
 
-		// Tabs Pro Layout Controls - filtered through Free_Addons.php
-		$tabs_layout_controls = apply_filters('master_addons/addons/tabs/layout_controls', [
+		// Tabs Pro Layout Controls. Each one goes through its own filter, which Pro
+		// (Free_Addons.php) answers with the real control; all of them only apply to
+		// the Tabular Content preset, the other presets have a fixed orientation.
+		$tabs_layout_controls = [
 			[
-				'type'       => 'responsive_control',
-				'control_id' => 'ma_el_tabs_left_cols_pro_only',
-				'args'       => [
-					'label'       => esc_html__('Column Layout (Pro)', 'master-addons'),
-					'type'        => Controls_Manager::CHOOSE,
-					'options'     => [
-						'1' => [
-							'title' => '',
-							'icon'  => 'eicon-lock',
+				'type'   => 'responsive_control',
+				'filter' => 'left_cols',
+				'free'   => [
+					'control_id' => 'ma_el_tabs_left_cols_pro_only',
+					'args'       => [
+						'label'       => esc_html__('Column Layout (Pro)', 'master-addons'),
+						'type'        => Controls_Manager::CHOOSE,
+						'options'     => [
+							'1' => [
+								'title' => '',
+								'icon'  => 'eicon-lock',
+							],
 						],
+						'default'     => '1',
+						'description' => Helper::upgrade_to_pro('Column Layout available on'),
 					],
-					'default'     => '1',
-					'description' => Helper::upgrade_to_pro('Column Layout available on'),
 				],
 			],
 			[
-				'type'       => 'responsive_control',
-				'control_id' => 'ma_el_tabs_icons_style_pro_only',
-				'args'       => [
-					'label'       => esc_html__('Icon & Tabs Style (Pro)', 'master-addons'),
-					'type'        => Controls_Manager::CHOOSE,
-					'options'     => [
-						'1' => [
-							'title' => '',
-							'icon'  => 'eicon-lock',
+				'type'   => 'responsive_control',
+				'filter' => 'icons_style',
+				'free'   => [
+					'control_id' => 'ma_el_tabs_icons_style_pro_only',
+					'args'       => [
+						'label'       => esc_html__('Icon & Tabs Style (Pro)', 'master-addons'),
+						'type'        => Controls_Manager::CHOOSE,
+						'options'     => [
+							'1' => [
+								'title' => '',
+								'icon'  => 'eicon-lock',
+							],
 						],
+						'default'     => '1',
+						'description' => Helper::upgrade_to_pro('Icon & Tabs Style available on'),
 					],
-					'default'     => '1',
-					'description' => Helper::upgrade_to_pro('Icon & Tabs Style available on'),
 				],
 			],
 			[
-				'type'       => 'responsive_control',
-				'control_id' => 'ma_el_tabs_content_style_pro_only',
-				'args'       => [
-					'label'       => esc_html__('Tabs & Content Style (Pro)', 'master-addons'),
-					'type'        => Controls_Manager::CHOOSE,
-					'options'     => [
-						'1' => [
-							'title' => '',
-							'icon'  => 'eicon-lock',
+				'type'   => 'responsive_control',
+				'filter' => 'content_style',
+				'free'   => [
+					'control_id' => 'ma_el_tabs_content_style_pro_only',
+					'args'       => [
+						'label'       => esc_html__('Tabs & Content Style (Pro)', 'master-addons'),
+						'type'        => Controls_Manager::CHOOSE,
+						'options'     => [
+							'1' => [
+								'title' => '',
+								'icon'  => 'eicon-lock',
+							],
 						],
+						'default'     => '1',
+						'description' => Helper::upgrade_to_pro('Tabs & Content Style available on'),
 					],
-					'default'     => '1',
-					'description' => Helper::upgrade_to_pro('Tabs & Content Style available on'),
 				],
 			],
 			[
-				'type'       => 'control',
-				'control_id' => 'ma_el_tabular_tabs_style_pro_only',
-				'args'       => [
-					'label'       => esc_html__('Tabs Orientation (Pro)', 'master-addons'),
-					'type'        => Controls_Manager::CHOOSE,
-					'options'     => [
-						'1' => [
-							'title' => '',
-							'icon'  => 'eicon-lock',
+				'type'   => 'control',
+				'filter' => 'tabular_tabs_style',
+				'free'   => [
+					'control_id' => 'ma_el_tabular_tabs_style_pro_only',
+					'args'       => [
+						'label'       => esc_html__('Tabs Orientation (Pro)', 'master-addons'),
+						'type'        => Controls_Manager::CHOOSE,
+						'options'     => [
+							'1' => [
+								'title' => '',
+								'icon'  => 'eicon-lock',
+							],
 						],
+						'default'     => '1',
+						'description' => Helper::upgrade_to_pro('Tabs Orientation available on'),
 					],
-					'default'     => '1',
-					'description' => Helper::upgrade_to_pro('Tabs Orientation available on'),
 				],
 			],
-		]);
+		];
 
-		foreach ($tabs_layout_controls as $control) {
-			if ($control['type'] === 'control') {
-				$this->add_control($control['control_id'], $control['args']);
-			} elseif ($control['type'] === 'responsive_control') {
+		foreach ($tabs_layout_controls as $layout_control) {
+			$control = apply_filters('master_addons/addons/tabs/' . $layout_control['filter'], $layout_control['free']);
+			if (empty($control['control_id']) || empty($control['args'])) {
+				continue;
+			}
+			if ($layout_control['type'] === 'responsive_control') {
 				$this->add_responsive_control($control['control_id'], $control['args']);
+			} else {
+				$this->add_control($control['control_id'], $control['args']);
 			}
 		}
 
@@ -265,6 +283,17 @@ class Tabs extends Master_Widget
 			]
 		);
 
+		$repeater->add_control(
+			'ma_el_tab_custom_id',
+			[
+				'label'       => esc_html__('Tab ID', 'master-addons' ),
+				'type'        => Controls_Manager::TEXT,
+				'label_block' => true,
+				'placeholder' => 'pricing-tab',
+				'description' => esc_html__('Optional. Link to #your-id (e.g. /page/#pricing-tab) to open this tab. Letters, numbers, dashes and underscores only; keep it unique on the page.', 'master-addons' ),
+			]
+		);
+
 		// Define default free options - Pro version overrides via filter
 		$tabs_content_type_options = apply_filters('master_addons/addons/tabs/content_type', [
 			'content'  => __('Content', 'master-addons'),
@@ -272,6 +301,18 @@ class Tabs extends Master_Widget
 			'widget'   => __('Saved Widget (Pro)', 'master-addons'),
 			'template' => __('Saved Page Template (Pro)', 'master-addons'),
 		]);
+
+		$repeater->add_control(
+			'ma_el_tab_content_title',
+			[
+				'label'       => esc_html__('Content Title', 'master-addons'),
+				'type'        => Controls_Manager::TEXT,
+				'default'     => '',
+				'label_block' => true,
+				'dynamic'     => ['active' => true],
+				'description' => esc_html__('Optional heading above the tab content. Styled by Style > Content > Title Color and Title Typography.', 'master-addons'),
+			]
+		);
 
 		$repeater->add_control(
 			'ma_tabs_content_type',
@@ -373,6 +414,21 @@ class Tabs extends Master_Widget
 			]
 		);
 
+		$this->add_responsive_control(
+			'ma_el_tabs_mobile_layout',
+			[
+				'label'       => esc_html__('Layout', 'master-addons' ),
+				'type'        => Controls_Manager::SELECT,
+				'label_block' => false,
+				'options'     => [
+					'tabs'      => esc_html__('Tabs', 'master-addons' ),
+					'accordion' => esc_html__('Accordion', 'master-addons' ),
+				],
+				'default'     => 'tabs',
+				'description' => esc_html__('Set per device. A device left empty uses the next larger one.', 'master-addons' ),
+			]
+		);
+
 		$this->end_controls_section();
 
 		/**
@@ -417,7 +473,7 @@ class Tabs extends Master_Widget
 				'default' => 'flex-start',
 				'toggle' => true,
 				'selectors' => [
-					'{{WRAPPER}} .jltma--advance-tab .jltma--advance-tab-nav li' => 'justify-content: {{VALUE}};'
+					'{{WRAPPER}} .jltma--advance-tab .jltma--advance-tab-nav li' => 'justify-content: {{VALUE}}; --jltma-tab-align: {{VALUE}};'
 				],
 				'condition' => [
       		'ma_el_tabs_preset!' => 'five',
@@ -461,6 +517,86 @@ class Tabs extends Master_Widget
 			]
 		);
 		
+
+		$this->add_control(
+			'ma_el_tabs_icon_position',
+			[
+				'label'        => esc_html__( 'Icon Position', 'master-addons' ),
+				'type'         => Controls_Manager::CHOOSE,
+				'options'      => [
+					'left'  => [
+						'title' => esc_html__( 'Before', 'master-addons' ),
+						'icon'  => 'eicon-h-align-left',
+					],
+					'top'   => [
+						'title' => esc_html__( 'Top', 'master-addons' ),
+						'icon'  => 'eicon-v-align-top',
+					],
+					'right' => [
+						'title' => esc_html__( 'After', 'master-addons' ),
+						'icon'  => 'eicon-h-align-right',
+					],
+				],
+				'default'      => 'left',
+				'toggle'       => false,
+				'prefix_class' => 'jltma-tabs-icon-',
+				'condition'    => [
+					'ma_el_tabs_icon_show' => 'yes',
+					'ma_el_tabs_preset!'   => 'five',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_tabs_nav_width',
+			[
+				'label'       => esc_html__( 'Navigation Width', 'master-addons' ),
+				'type'        => Controls_Manager::SLIDER,
+				'size_units'  => [ '%', 'px' ],
+				'range'       => [
+					'%'  => [
+						'min' => 10,
+						'max' => 90,
+					],
+					'px' => [
+						'min' => 100,
+						'max' => 800,
+					],
+				],
+				'description' => esc_html__( 'Below 768px the navigation stacks above the content at full width.', 'master-addons' ),
+				'selectors'   => [
+					'{{WRAPPER}} .jltma--advance-tab' => '--jltma-tabs-nav-width: {{SIZE}}{{UNIT}};',
+				],
+				'condition'   => [
+					'ma_el_tabs_preset' => [ 'three', 'four' ],
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_tabs_nav_spacing',
+			[
+				'label'      => esc_html__( 'Navigation Spacing', 'master-addons' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px', '%' ],
+				'range'      => [
+					'px' => [
+						'min' => 0,
+						'max' => 200,
+					],
+					'%'  => [
+						'min' => 0,
+						'max' => 20,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma--advance-tab' => '--jltma-tabs-nav-gap: {{SIZE}}{{UNIT}};',
+				],
+				'condition'  => [
+					'ma_el_tabs_preset' => [ 'three', 'four' ],
+				],
+			]
+		);
 
 		$this->start_controls_tabs('ma_el_tabs_header_tabs');
 		// Normal State Tab
@@ -727,10 +863,17 @@ class Tabs extends Master_Widget
 			'exclusive_tabs_content_title_color',
 			[
 				'label' => esc_html__('Title Color', 'master-addons' ),
+				'description' => esc_html__('Applies to each tab\'s Content Title and to headings inside the tab content.', 'master-addons' ),
 				'type' => Controls_Manager::COLOR,
 				'default' => '#0a1724',
 				'selectors' => [
-					'{{WRAPPER}} .jltma--advance-tab .jltma--advance-tab-content .jltma--advance-tab-content-title' =>
+					'{{WRAPPER}} .jltma--advance-tab .jltma--advance-tab-content .jltma--advance-tab-content-title,
+					{{WRAPPER}} .jltma--advance-tab .jltma--advance-tab-content h1,
+					{{WRAPPER}} .jltma--advance-tab .jltma--advance-tab-content h2,
+					{{WRAPPER}} .jltma--advance-tab .jltma--advance-tab-content h3,
+					{{WRAPPER}} .jltma--advance-tab .jltma--advance-tab-content h4,
+					{{WRAPPER}} .jltma--advance-tab .jltma--advance-tab-content h5,
+					{{WRAPPER}} .jltma--advance-tab .jltma--advance-tab-content h6' =>
 					'color: {{VALUE}};',
 				],
 			]
@@ -874,7 +1017,15 @@ class Tabs extends Master_Widget
 	protected function render()
 	{
 		$settings = $this->get_settings_for_display();
-		$column_order = (isset($settings['ma_el_tabs_left_cols'])) ? 'jltma-row' : '';
+		// Column Layout only belongs to the Tabular Content preset; other presets keep their own layout.
+		$is_tabular   = isset($settings['ma_el_tabs_preset']) && 'five' === $settings['ma_el_tabs_preset'];
+		$column_order = $is_tabular ? 'jltma-row' : '';
+		// Layout per device; JS picks the current device's value (empty = inherit from the next larger device).
+		$layouts = ['desktop' => !empty($settings['ma_el_tabs_mobile_layout']) ? $settings['ma_el_tabs_mobile_layout'] : 'tabs'];
+		foreach (array_keys(\Elementor\Plugin::$instance->breakpoints->get_active_breakpoints()) as $device) {
+			$layouts[$device] = isset($settings['ma_el_tabs_mobile_layout_' . $device]) ? $settings['ma_el_tabs_mobile_layout_' . $device] : '';
+		}
+		$is_mobile_accordion = in_array('accordion', $layouts, true);
 		$this->add_render_attribute(
 			'ma_el_tab_wrapper',
 			[
@@ -884,13 +1035,21 @@ class Tabs extends Master_Widget
 					$settings['ma_el_tabs_preset'],
 					$column_order
 				],
-				'data-tab-effect' => $settings['ma_el_tabs_effect']
+				'data-tab-effect' => $settings['ma_el_tabs_effect'],
+				'data-layouts' => wp_json_encode($layouts),
 			]
 		);
 
-		if (isset($settings['ma_el_tabs_left_cols'])) {
-			$ma_el_tabs_left_cols = explode('-',  $settings['ma_el_tabs_left_cols']);
+		$tab_ids    = [];
+		$tab_labels = [];
+		foreach ($settings['ma_el_tabs'] as $key => $tab) {
+			$custom_id       = !empty($tab['ma_el_tab_custom_id']) ? sanitize_html_class($tab['ma_el_tab_custom_id']) : '';
+			$tab_ids[$key]   = ('' !== $custom_id) ? $custom_id : 'jltma-tab-' . $this->get_id() . $key;
 		}
+
+		// Expect "7-5" style values; anything else (e.g. empty) falls back to the control default.
+		$ma_el_tabs_left_cols_value = (!empty($settings['ma_el_tabs_left_cols']) && preg_match('/^\d+-\d+$/', $settings['ma_el_tabs_left_cols'])) ? $settings['ma_el_tabs_left_cols'] : '7-5';
+		$ma_el_tabs_left_cols       = explode('-', $ma_el_tabs_left_cols_value);
 		$column_order = isset($settings['ma_el_tabs_content_style']) ? $settings['ma_el_tabs_content_style'] : "";
 ?>
 
@@ -900,7 +1059,7 @@ class Tabs extends Master_Widget
 				<div class="jltma-col-<?php echo esc_attr($ma_el_tabs_left_cols[0]); ?> <?php
 																						if ($column_order == "float-left") {
 																							echo "jltma-order-1";
-																						} elseif ($settings['ma_el_tabs_left_cols'] == "12-12") {
+																						} elseif ($ma_el_tabs_left_cols_value == "12-12") {
 																							# code...
 																						} else {
 																							echo "jltma-order-2";
@@ -909,7 +1068,8 @@ class Tabs extends Master_Widget
 
 				<ul class="jltma--advance-tab-nav">
 					<?php foreach ($settings['ma_el_tabs'] as $key => $tab) { ?>
-						<li class="<?php echo esc_attr($tab['ma_el_tab_show_as_default']); ?>" data-tab data-tab-id="jltma-tab-<?php echo esc_attr($this->get_id() . $key); ?>">
+						<li class="<?php echo esc_attr($tab['ma_el_tab_show_as_default']); ?>" data-tab data-tab-id="<?php echo esc_attr($tab_ids[$key]); ?>">
+							<?php ob_start(); ?>
 							<?php if ($settings['ma_el_tabs_icon_show'] === 'yes') {
 								if ($tab['ma_el_tabs_icon_type'] === 'icon') {
                                     $migrated = isset($tab['__fa4_migrated']['ma_el_tab_title_icon']);
@@ -928,6 +1088,10 @@ class Tabs extends Master_Widget
 							<span class="jltma--tab-title">
 								<?php echo $this->parse_text_editor($tab['ma_el_tab_title']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor parse_text_editor() returns sanitized HTML ?>
 							</span>
+							<?php
+							$tab_labels[$key] = ob_get_clean();
+							echo $tab_labels[$key]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buffered markup escaped above
+							?>
 						</li>
 					<?php } ?>
 				</ul>
@@ -944,9 +1108,17 @@ class Tabs extends Master_Widget
 
 				<div class="tab-content">
 					<?php foreach ($settings['ma_el_tabs'] as $key => $tab) : $ma_el_find_default_tab[] = $tab['ma_el_tab_show_as_default']; ?>
-						<div id="jltma-tab-<?php echo esc_attr($this->get_id() . $key); ?>" class="jltma--advance-tab-content tab-pane <?php echo esc_attr(
+						<?php if ($is_mobile_accordion) { ?>
+							<div class="jltma--advance-tab-accordion-title <?php echo esc_attr($tab['ma_el_tab_show_as_default']); ?>" data-tab-id="<?php echo esc_attr($tab_ids[$key]); ?>" role="button" tabindex="0">
+								<?php echo $tab_labels[$key]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buffered markup escaped above ?>
+							</div>
+						<?php } ?>
+						<div id="<?php echo esc_attr($tab_ids[$key]); ?>" class="jltma--advance-tab-content tab-pane <?php echo esc_attr(
 																																	$tab['ma_el_tab_show_as_default']
 																																); ?>">
+							<?php if ( ! empty( $tab['ma_el_tab_content_title'] ) ) { ?>
+								<h3 class="jltma--advance-tab-content-title"><?php echo esc_html( $tab['ma_el_tab_content_title'] ); ?></h3>
+							<?php } ?>
 							<?php
 							// Content type rendering - Pro content types filtered through Free_Addons.php
 							$pro_content_types = apply_filters('master_addons/addons/tabs/content_types', ['content']);

@@ -196,7 +196,7 @@ class Countdown_Timer extends Master_Widget
 			array(
 				'label'        => __('Month Label', 'master-addons' ),
 				'type'         => Controls_Manager::TEXT,
-				'default' => esc_html__( 'Month', 'master-addons' ),
+				'default' => esc_html__( 'Months', 'master-addons' ),
 				'description' => __('Set the label for month.', 'master-addons'),
 				'condition'   => [
 					'ma_el_show_month' => '1',
@@ -387,6 +387,71 @@ class Countdown_Timer extends Master_Widget
 				'default'   => 'center',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-widget-countdown .jltma-countdown-wrapper.jltma-countdown-block' => 'justify-content: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_control(
+			'ma_el_countdown_label_position',
+			[
+				'label'        => esc_html__('Label Position', 'master-addons' ),
+				'type'         => Controls_Manager::CHOOSE,
+				'default'      => '',
+				'toggle'       => true,
+				'description'  => esc_html__('Leave empty to keep the layout default.', 'master-addons' ),
+				'options'      => [
+					'top' => [
+						'title' => esc_html__('Top', 'master-addons' ),
+						'icon'  => 'eicon-v-align-top',
+					],
+					'right' => [
+						'title' => esc_html__('Right', 'master-addons' ),
+						'icon'  => 'eicon-h-align-right',
+					],
+					'bottom' => [
+						'title' => esc_html__('Bottom', 'master-addons' ),
+						'icon'  => 'eicon-v-align-bottom',
+					],
+					'left' => [
+						'title' => esc_html__('Left', 'master-addons' ),
+						'icon'  => 'eicon-h-align-left',
+					],
+				],
+				'prefix_class' => 'jltma-countdown-label-',
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_countdown_label_v_align',
+			[
+				'label'                => esc_html__('Label Vertical Align', 'master-addons' ),
+				'type'                 => Controls_Manager::CHOOSE,
+				'default'              => '',
+				'toggle'               => true,
+				'options'              => [
+					'top' => [
+						'title' => esc_html__('Top', 'master-addons' ),
+						'icon'  => 'eicon-v-align-top',
+					],
+					'middle' => [
+						'title' => esc_html__('Center', 'master-addons' ),
+						'icon'  => 'eicon-v-align-middle',
+					],
+					'bottom' => [
+						'title' => esc_html__('Bottom', 'master-addons' ),
+						'icon'  => 'eicon-v-align-bottom',
+					],
+				],
+				'selectors_dictionary' => [
+					'top'    => 'flex-start',
+					'middle' => 'center',
+					'bottom' => 'flex-end',
+				],
+				'selectors'            => [
+					'{{WRAPPER}}[class*="jltma-countdown-label-"] .jltma-widget-countdown .jltma-countdown-wrapper.jltma-countdown .jltma-countdown-item' => 'align-items: {{VALUE}}; align-content: {{VALUE}};',
+				],
+				'condition'            => [
+					'ma_el_countdown_label_position' => ['left', 'right'],
 				],
 			]
 		);
@@ -1070,7 +1135,7 @@ class Countdown_Timer extends Master_Widget
 			'month' => array(
 				'value' => !empty($date[1]) ? $date[1] - 1 : '',
 				'display' => $settings['ma_el_show_month'],
-				'title'   => $settings['ma_el_label_month'] ?? __('Month', 'master-addons'),
+				'title'   => $settings['ma_el_label_month'] ?? __('Months', 'master-addons'),
 			),
 			'day' => array(
 				'value' => !empty($date[2]) ? $date[2] : '',

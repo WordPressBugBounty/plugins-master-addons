@@ -87,6 +87,31 @@ class Creative_Links extends Master_Widget
 			]
 		);
 
+		// Text Fill: which side the fill starts from.
+		$this->add_control(
+			'ma_el_creative_link_fill_direction',
+			[
+				'label'        => esc_html__('Fill Direction', 'master-addons'),
+				'type'         => Controls_Manager::CHOOSE,
+				'options'      => [
+					'ltr' => [
+						'title' => esc_html__('Left to Right', 'master-addons'),
+						'icon'  => 'eicon-arrow-right',
+					],
+					'rtl' => [
+						'title' => esc_html__('Right to Left', 'master-addons'),
+						'icon'  => 'eicon-arrow-left',
+					],
+				],
+				'default'      => 'ltr',
+				'toggle'       => false,
+				'prefix_class' => 'jltma-cl-fill-',
+				'condition'    => [
+					'creative_link_effect' => 'jltma-cl-effect-11',
+				],
+			]
+		);
+
 		$this->add_responsive_control(
 			'ma_el_creative_link_item_alignment',
 			[
@@ -172,9 +197,8 @@ class Creative_Links extends Master_Widget
 				'title'       => esc_html__('Enter Alternative Link text here', 'master-addons'),
 				'condition' => [
 					'ma_el_creative_link_icon!' => '',
-					'creative_link_effect!' => 'jltma-cl-effect-11',
-					'creative_link_effect!' => 'jltma-cl-effect-15',
-					'creative_link_effect!' => 'jltma-cl-effect-16',
+					// These effects show a copy of the Link Text, not the alternative text.
+					'creative_link_effect!' => ['jltma-cl-effect-11', 'jltma-cl-effect-15', 'jltma-cl-effect-16', 'jltma-cl-effect-17'],
 				],
 			]
 		);
@@ -293,6 +317,24 @@ class Creative_Links extends Master_Widget
 			]
 		);
 
+		// Which effects draw what, so each colour/size control shows only where it changes something.
+		// Effects with a front face (<span data-hover>): 3D Effect, Slide In, 3D Slide, 3D Slide Down.
+		$face_effects = ['jltma-cl-effect-2', 'jltma-cl-effect-5', 'jltma-cl-effect-19', 'jltma-cl-effect-20'];
+		// Effects whose link ::before is a shape (line, box, ring) or the hover copy of the text with its own background.
+		$before_bg_effects = [
+			'jltma-cl-effect-6', 'jltma-cl-effect-7', 'jltma-cl-effect-8', 'jltma-cl-effect-9', 'jltma-cl-effect-10',
+			'jltma-cl-effect-12', 'jltma-cl-effect-14', 'jltma-cl-effect-15', 'jltma-cl-effect-16', 'jltma-cl-effect-17',
+			'jltma-cl-effect-18', 'jltma-cl-effect-21', 'jltma-cl-effect-22',
+		];
+		// Effects whose link ::after is a shape (line, box, ring).
+		$after_bg_effects = [
+			'jltma-cl-effect-3', 'jltma-cl-effect-4', 'jltma-cl-effect-6', 'jltma-cl-effect-7', 'jltma-cl-effect-8',
+			'jltma-cl-effect-9', 'jltma-cl-effect-12', 'jltma-cl-effect-14', 'jltma-cl-effect-17', 'jltma-cl-effect-18',
+			'jltma-cl-effect-21', 'jltma-cl-effect-22',
+		];
+		// Effects that render no icon (the text is copied into a pseudo-element).
+		$no_icon_effects = ['jltma-cl-effect-10', 'jltma-cl-effect-11', 'jltma-cl-effect-15', 'jltma-cl-effect-16', 'jltma-cl-effect-17'];
+
 		$this->add_responsive_control(
 			'ma_el_creative_link_width',
 			[
@@ -332,7 +374,10 @@ class Creative_Links extends Master_Widget
 				],
 				'selectors' => [
 					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link i' => 'font-size: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link a svg' => 'width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link a svg' => 'width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}};',
+				],
+				'condition' => [
+					'creative_link_effect!' => $no_icon_effects,
 				],
 			]
 		);
@@ -357,13 +402,11 @@ class Creative_Links extends Master_Widget
 				'selectors'  => [
 					'{{WRAPPER}} .jltma-creative-link-item'                              => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 					'{{WRAPPER}} .jltma-cl-effect-11 .jltma-creative-link-item::before'  => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-					'{{WRAPPER}} .jltma-cl-effect-5 .jltma-creative-link-item span'      => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-cl-effect-5 .jltma-creative-link-item > span'    => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 					'{{WRAPPER}} .jltma-cl-effect-10 .jltma-creative-link-item::before'  => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 					'{{WRAPPER}} .jltma-cl-effect-15 .jltma-creative-link-item::before'  => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 					'{{WRAPPER}} .jltma-cl-effect-16 .jltma-creative-link-item::before'  => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 					'{{WRAPPER}} .jltma-cl-effect-17 .jltma-creative-link-item::before'  => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-					'{{WRAPPER}} .jltma-cl-effect-19 .jltma-creative-link-item span'  => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-					'{{WRAPPER}} .jltma-cl-effect-19 .jltma-creative-link-item span::before'  => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 				],
 			]
 		);
@@ -409,8 +452,9 @@ class Creative_Links extends Master_Widget
 				],
 				'selectors'  => [
 					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link-item'            => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link-item::before'    => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link-item::after'     => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					// Circle (12) draws round rings on ::before/::after - keep them round.
+					'{{WRAPPER}} .jltma-creative-links:not(.jltma-cl-effect-12) .jltma-creative-link-item::before' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-creative-links:not(.jltma-cl-effect-12) .jltma-creative-link-item::after'  => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link-item span'       => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 				],
 			]
@@ -420,7 +464,141 @@ class Creative_Links extends Master_Widget
 			Group_Control_Box_Shadow::get_type(),
 			[
 				'name'     => 'link_box_shadow',
-				'selector' => '{{WRAPPER}} .jltma-creative-link',
+				// The button itself, not the full-width row wrapper.
+				'selector' => '{{WRAPPER}} .jltma-creative-links .jltma-creative-link-item',
+			]
+		);
+
+		// Face = the <span> inside the link: the <span data-hover> face on 3D Effect, Slide In, 3D Slide and
+		// 3D Slide Down (plus their ::before back face / flap), the text span on every other effect.
+		$this->add_responsive_control(
+			'ma_el_creative_link_face_padding',
+			[
+				'label'      => esc_html__('Face Padding', 'master-addons'),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', 'em', '%'],
+				'separator'  => 'before',
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link-item > span,
+					{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-2 .jltma-creative-link-item > span::before,
+					{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-5 .jltma-creative-link-item > span::before,
+					{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-19 .jltma-creative-link-item > span::before,
+					{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-20 .jltma-creative-link-item > span::before' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+				// Face effects only. Not Slide In: it forces the link's padding to 0, so Link Padding already
+				// pads its face and Face Padding would override it.
+				'condition'  => [
+					'creative_link_effect' => ['jltma-cl-effect-2', 'jltma-cl-effect-19', 'jltma-cl-effect-20'],
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_creative_link_face_border_radius',
+			[
+				'label'      => esc_html__('Face Border Radius', 'master-addons'),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', 'em', '%'],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link-item > span,
+					{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-2 .jltma-creative-link-item > span::before,
+					{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-5 .jltma-creative-link-item > span::before,
+					{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-19 .jltma-creative-link-item > span::before,
+					{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-20 .jltma-creative-link-item > span::before' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+				'condition'  => [
+					'creative_link_effect' => $face_effects,
+				],
+			]
+		);
+
+		// Three Dots: move and size the dots.
+		$this->add_responsive_control(
+			'ma_el_creative_link_dots_vertical',
+			[
+				'label'      => esc_html__('Dots Vertical Position', 'master-addons'),
+				'type'       => Controls_Manager::SLIDER,
+				'separator'  => 'before',
+				'size_units' => ['px'],
+				'range'      => [
+					'px' => [
+						'min' => -60,
+						'max' => 60,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-13' => '--jltma-cl-dots-y: {{SIZE}}{{UNIT}};',
+				],
+				'condition'  => [
+					'creative_link_effect' => 'jltma-cl-effect-13',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_creative_link_dots_horizontal',
+			[
+				'label'      => esc_html__('Dots Horizontal Position', 'master-addons'),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['%', 'px'],
+				'range'      => [
+					'%' => [
+						'min' => 0,
+						'max' => 100,
+					],
+					'px' => [
+						'min' => -200,
+						'max' => 400,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-13' => '--jltma-cl-dots-x: {{SIZE}}{{UNIT}};',
+				],
+				'condition'  => [
+					'creative_link_effect' => 'jltma-cl-effect-13',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_creative_link_dots_size',
+			[
+				'label'      => esc_html__('Dots Size', 'master-addons'),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px'],
+				'range'      => [
+					'px' => [
+						'min' => 6,
+						'max' => 60,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-13' => '--jltma-cl-dots-size: {{SIZE}}{{UNIT}};',
+				],
+				'condition'  => [
+					'creative_link_effect' => 'jltma-cl-effect-13',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_creative_link_dots_spacing',
+			[
+				'label'      => esc_html__('Dots Spacing', 'master-addons'),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px'],
+				'range'      => [
+					'px' => [
+						'min' => 2,
+						'max' => 40,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-13' => '--jltma-cl-dots-gap: {{SIZE}}{{UNIT}};',
+				],
+				'condition'  => [
+					'creative_link_effect' => 'jltma-cl-effect-13',
+				],
 			]
 		);
 
@@ -438,7 +616,6 @@ class Creative_Links extends Master_Widget
 				'selectors' => [
 					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link a' =>  'color: {{VALUE}};',
 					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link a svg' => 'fill: {{VALUE}};',
-					'{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-20 a span' => 'box-shadow: inset 0 3px {{VALUE}};',
 					'{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-8 a::before,
                     {{WRAPPER}} .jltma-creative-links.jltma-cl-effect-8 a::after' => 'border: 3px solid {{VALUE}};',
 				],
@@ -467,6 +644,9 @@ class Creative_Links extends Master_Widget
 
 					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link-item span' => 'background-color: {{VALUE}};',
 				],
+				'condition' => [
+					'creative_link_effect' => $face_effects,
+				],
 			]
 		);
 
@@ -477,8 +657,11 @@ class Creative_Links extends Master_Widget
 				'type'      => Controls_Manager::COLOR,
 				'default'   => '',
 				'selectors' => [
-
-					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link-item:before' => 'background-color: {{VALUE}};',
+					// Not Text Fill (11) or Three Dots (13): there ::before is the fill text / the dots, not a background shape.
+					'{{WRAPPER}} .jltma-creative-links:not(.jltma-cl-effect-11):not(.jltma-cl-effect-13) .jltma-creative-link-item:before' => 'background-color: {{VALUE}};',
+				],
+				'condition' => [
+					'creative_link_effect' => $before_bg_effects,
 				],
 			]
 		);
@@ -492,6 +675,9 @@ class Creative_Links extends Master_Widget
 				'selectors' => [
 
 					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link-item:after' => 'background-color: {{VALUE}};',
+				],
+				'condition' => [
+					'creative_link_effect' => $after_bg_effects,
 				],
 			]
 		);
@@ -524,13 +710,26 @@ class Creative_Links extends Master_Widget
 				'type'      => Controls_Manager::COLOR,
 				'default'   => '#E2E8F0',
 				'selectors' => [
+					// 3D Slide Down's flap keeps its own dark text: the light default here was unreadable on the white flap.
 					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link a:hover,
-					{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-9 a span:last-child,
-					{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-20 a span::before' => 'color: {{VALUE}};',
+					{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-9 a span:last-child' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link a:hover svg' => 'fill: {{VALUE}};',
 					'{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-8 a::after' => 'border-color: {{VALUE}};',
-					'{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-13 a:hover::before,
-					{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-13 a:focus::before' => 'color: {{VALUE}}; text-shadow: 10px 0 {{VALUE}}, -10px 0 {{VALUE}};',
+				],
+			]
+		);
+
+		// Three Dots: colour of the dots shown on hover (defaults to the hover text colour).
+		$this->add_control(
+			'ma_el_creative_link_hover_dots_color',
+			[
+				'label'     => esc_html__('Dots Color', 'master-addons'),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-13' => '--jltma-cl-dots-color: {{VALUE}};',
+				],
+				'condition' => [
+					'creative_link_effect' => 'jltma-cl-effect-13',
 				],
 			]
 		);
@@ -542,8 +741,14 @@ class Creative_Links extends Master_Widget
 				'type'      => Controls_Manager::COLOR,
 				'default'   => '',
 				'selectors' => [
-					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link-item:hover' => 'background-color: {{VALUE}};'
-				]
+					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link-item:hover' => 'background-color: {{VALUE}};',
+					// 3D Slide: the "Go!" face shown on hover takes this colour too.
+					'{{WRAPPER}} .jltma-creative-links' => '--jltma-cl-hover-bg: {{VALUE}};',
+				],
+				// 3D Slide Down: the frame keeps its normal Background Color on hover (the flap uses Back BG Color).
+				'condition' => [
+					'creative_link_effect!' => 'jltma-cl-effect-20',
+				],
 			]
 		);
 
@@ -555,7 +760,16 @@ class Creative_Links extends Master_Widget
 				'default'   => '',
 				'selectors' => [
 
-					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link-item:hover span' => 'background-color: {{VALUE}};',
+					// Not on 3D Slide Down: there the face keeps its Front BG Color; Back BG Color colours only the flap.
+					'{{WRAPPER}} .jltma-creative-links:not(.jltma-cl-effect-20) .jltma-creative-link-item:hover span' => 'background-color: {{VALUE}};',
+					// 3D Effect / 3D Slide Down: the face shown on hover is the span's ::before (face / flap).
+					'{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-2 .jltma-creative-link-item > span::before,
+					{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-20 .jltma-creative-link-item > span::before' => 'background-color: {{VALUE}};',
+					// 3D Slide: the "Go!" face shown on hover.
+					'{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-19 .jltma-creative-link-item:hover > span::before' => 'background-color: {{VALUE}};',
+				],
+				'condition' => [
+					'creative_link_effect' => $face_effects,
 				],
 			]
 		);
@@ -567,8 +781,13 @@ class Creative_Links extends Master_Widget
 				'type'      => Controls_Manager::COLOR,
 				'default'   => '',
 				'selectors' => [
-
-					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link-item:hover:before' => 'background-color: {{VALUE}};',
+					// Not Text Fill (11) or Three Dots (13): there ::before is the fill text / the dots, not a background shape.
+					'{{WRAPPER}} .jltma-creative-links:not(.jltma-cl-effect-11):not(.jltma-cl-effect-13) .jltma-creative-link-item:hover:before' => 'background-color: {{VALUE}};',
+					// Circle: colours the outer ring's line instead of filling it.
+					'{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-12 .jltma-creative-link-item:hover:before' => 'border-color: {{VALUE}}; background-color: transparent;',
+				],
+				'condition' => [
+					'creative_link_effect' => $before_bg_effects,
 				],
 			]
 		);
@@ -582,6 +801,11 @@ class Creative_Links extends Master_Widget
 				'selectors' => [
 
 					'{{WRAPPER}} .jltma-creative-links .jltma-creative-link-item:hover:after' => 'background-color: {{VALUE}};',
+					// Circle: colours the inner ring's line instead of filling it.
+					'{{WRAPPER}} .jltma-creative-links.jltma-cl-effect-12 .jltma-creative-link-item:hover:after' => 'border-color: {{VALUE}}; background-color: transparent;',
+				],
+				'condition' => [
+					'creative_link_effect' => $after_bg_effects,
 				],
 			]
 		);
@@ -628,7 +852,7 @@ class Creative_Links extends Master_Widget
 
 		// Add data-hover for effects that need it
 		if (in_array($effect, $data_hover_effects)) {
-			$data_hover_text = in_array($effect, ['jltma-cl-effect-11', 'jltma-cl-effect-15', 'jltma-cl-effect-16'])
+			$data_hover_text = in_array($effect, ['jltma-cl-effect-11', 'jltma-cl-effect-15', 'jltma-cl-effect-16', 'jltma-cl-effect-17'])
 				? $settings['creative_link_text']
 				: (!empty($settings['creative_alternative_link_text']) ? $settings['creative_alternative_link_text'] : $settings['creative_link_text']);
 			$this->add_render_attribute('ma_el_creative_link', 'data-hover', esc_attr($data_hover_text));

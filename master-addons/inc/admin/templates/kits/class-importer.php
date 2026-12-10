@@ -2711,7 +2711,12 @@ class Importer
         foreach ($manifest_templates as $page) {
             $slug = $page['slug'] ?? $page['fileName'] ?? $page['name'] ?? '';
 
-            $template_file = $templates_dir . '/' . $slug . '.json';
+            // Envato kits name the file in 'source' (templates/about-us.json);
+            // 'name' is only the display title.
+            $template_file = !empty($page['source']) ? $templates_dir . '/' . basename($page['source']) : '';
+            if (!$template_file || !$wp_filesystem->exists($template_file)) {
+                $template_file = $templates_dir . '/' . $slug . '.json';
+            }
             if (!$wp_filesystem->exists($template_file)) {
                 $template_file = $templates_dir . '/' . $slug;
             }
@@ -2721,16 +2726,18 @@ class Importer
                 $template_data = json_decode($template_content, true);
 
                 $thumbnail = '';
-                if (isset($page['thumbnail']) && !empty($page['thumbnail'])) {
-                    if (strpos($page['thumbnail'], 'http') !== 0) {
-                        $thumbnail_file = $screenshots_dir . '/' . basename($page['thumbnail']);
+                // Envato kits call it 'screenshot'.
+                $page_thumbnail = $page['thumbnail'] ?? $page['screenshot'] ?? '';
+                if (!empty($page_thumbnail)) {
+                    if (strpos($page_thumbnail, 'http') !== 0) {
+                        $thumbnail_file = $screenshots_dir . '/' . basename($page_thumbnail);
                         if ($wp_filesystem->exists($thumbnail_file)) {
-                            $thumbnail = 'screenshots/' . basename($page['thumbnail']);
+                            $thumbnail = 'screenshots/' . basename($page_thumbnail);
                         } else {
-                            $thumbnail = $page['thumbnail'];
+                            $thumbnail = $page_thumbnail;
                         }
                     } else {
-                        $thumbnail = $page['thumbnail'];
+                        $thumbnail = $page_thumbnail;
                     }
                 }
 
@@ -2761,6 +2768,10 @@ class Importer
             }
         } elseif (!empty($templates) && isset($templates[0]['thumbnail'])) {
             $kit_thumbnail = $templates[0]['thumbnail'];
+            // A kit-relative path means nothing to the browser once it is the card image.
+            if (strpos($kit_thumbnail, 'screenshots/') === 0) {
+                $kit_thumbnail = $upload_dir['baseurl'] . '/master_addons/purchased_kits/kits/kit_' . $kit_id . '/' . $kit_thumbnail;
+            }
         }
 
         $kit_name = isset($manifest['title']) && !empty($manifest['title']) ? $manifest['title'] : (

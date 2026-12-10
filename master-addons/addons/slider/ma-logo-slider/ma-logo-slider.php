@@ -273,6 +273,9 @@ class Logo_Slider extends Master_Widget
 				'description' => __('For Vertical direction this defines the number of slides per row.', 'master-addons' ),
 				'options'     => ['' => __('Default', 'master-addons' )] + $slides_per_column,
 				'default'     => 4,
+				// Registers the tablet / mobile values on the front end, where the
+				// shared Swiper trait builds the breakpoints from them.
+				'frontend_available' => true,
 			]
 		);
 		$this->jltma_swiper_settings_controls();

@@ -285,6 +285,8 @@ class Ajax_Handlers
             return;
         }
 
+        \MasterAddons\Inc\Classes\Library_Sync::bump();
+
         if (class_exists('MasterAddons\Inc\Classes\Template_Kit_Cache')) {
             $cache_manager = \MasterAddons\Inc\Classes\Template_Kit_Cache::get_instance();
             $refreshed_data = $cache_manager->refresh_cache();

@@ -95,16 +95,19 @@ function isEditMode() {
 	var JLTMA_Blog = function($scope, $) {
 		getElementSettings($scope);
 		getUniqueLoopScopeId($scope);
-		var blogElement = $scope.find(".jltma-blog-wrapper"), carousel = blogElement.data("carousel");
+		var blogElement = $scope.find(".jltma-blog-wrapper"), carousel = blogElement.data("carousel"), masonryBlog = blogElement.hasClass("jltma-blog-masonry");
 		$scope.find(".jltma-blog-cats-container li a").click(function(e) {
 			e.preventDefault();
 			$scope.find(".jltma-blog-cats-container li .active").removeClass("active");
 			$(this).addClass("active");
 			var selector = $(this).attr("data-filter");
-			blogElement.isotope({ filter: selector });
+			if (masonryBlog) blogElement.isotope({ filter: selector });
+			else blogElement.children().each(function() {
+				$(this).toggle("*" === selector || $(this).is(selector));
+			});
 			return false;
 		});
-		if (blogElement.hasClass("jltma-blog-masonry") && !carousel) blogElement.imagesLoaded(function() {
+		if (masonryBlog && !carousel) blogElement.imagesLoaded(function() {
 			blogElement.isotope({
 				itemSelector: ".jltma-post-outer-container",
 				percentPosition: true,
@@ -118,6 +121,7 @@ function isEditMode() {
 		var $carousel = $scope.find(".jltma-blog-carousel-slider");
 		if (!$carousel.length) return;
 		var $carouselContainer = $scope.find(".swiper"), $settings = $carousel.data("settings"), Swiper = elementorFrontend.utils.swiper;
+		if ($settings && $settings.scrollbar) $settings.scrollbar.hide = false;
 		async function initSwiper() {
 			await new Swiper($carouselContainer[0], $settings);
 			if ($settings.pauseOnHover) $carouselContainer.hover(function() {

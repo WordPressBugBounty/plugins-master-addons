@@ -431,6 +431,7 @@ var writeList = (key, templates, pagination, categories) => {
 			$(document).on("input", "#jltma-popup-template-search", this.filterTemplates.bind(this));
 			$(document).on("click", ".jltma-template-category-tab", this.filterByCategory.bind(this));
 			$(document).on("click", "#jltma-popup-templates-retry", this.loadTemplates.bind(this));
+			$(document).on("click", "#jltma-popup-templates-refresh", this.refreshTemplates.bind(this));
 			$(document).on("click", ".jltma-tab-button", this.switchTab.bind(this));
 			$(document).on("submit", "#jltma_popup_modal_form", this.savePopup.bind(this));
 			$(document).on("click", ".jltma-btn-editor", this.editWithElementor.bind(this));
@@ -499,13 +500,20 @@ var writeList = (key, templates, pagination, categories) => {
 			$("#jltma_popup_templates_modal").addClass("show");
 			if (!this._templatesLoaded) this.loadTemplates();
 		},
-		loadTemplates: function() {
+		refreshTemplates: function(e) {
+			e.preventDefault();
+			this.loadTemplates({ force: true });
+		},
+		loadTemplates: function(opts) {
 			var self = this;
+			var force = !!(opts && opts.force === true);
+			var refreshBtn = $("#jltma-popup-templates-refresh");
 			var perPage = self.fillPageSize();
 			var cacheKey = listCacheKey("popups", { perPage });
-			var cached = readList(cacheKey);
-			var paintedFromCache = false;
-			if (cached && cached.templates.length) {
+			var cached = force ? null : readList(cacheKey);
+			var paintedFromCache = force && self._templates && self._templates.length > 0;
+			if (force) refreshBtn.prop("disabled", true).find(".dashicons").addClass("spinning");
+			else if (cached && cached.templates.length) {
 				self._templates = cached.templates;
 				self._categories = cached.categories || self._categories || [];
 				self._activeCategory = "";
@@ -530,7 +538,11 @@ var writeList = (key, templates, pagination, categories) => {
 				data: {
 					action: "jltma_popup_get_templates",
 					_nonce: jltmaPopupAdmin.popup_nonce,
-					per_page: perPage
+					per_page: perPage,
+					force_refresh: force ? "true" : ""
+				},
+				complete: function() {
+					refreshBtn.prop("disabled", false).find(".dashicons").removeClass("spinning");
 				},
 				success: function(response) {
 					$("#jltma-popup-templates-loading").hide();

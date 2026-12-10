@@ -81,7 +81,16 @@ window.XdUtils = window.XdUtils || { extend: function(e, t) {
 			"widget",
 			"column",
 			"section",
-			"container"
+			"container",
+			"e-flexbox",
+			"e-div-block",
+			"e-grid"
+		],
+		boxTypes: [
+			"container",
+			"e-flexbox",
+			"e-div-block",
+			"e-grid"
 		],
 		storageKey: jltma_cp_xd.storage_key,
 		lastCopiedJson: "",
@@ -128,6 +137,7 @@ window.XdUtils = window.XdUtils || { extend: function(e, t) {
 								body: JSON.stringify(e)
 							}).then(function(r) {
 								if (!r.ok) throw new Error("relay");
+								jltmaWriteSystemClipboard(finalCode);
 								elementor.notifications.showToast({ message: elementor.translate(t.msg.copy) });
 							}).catch(function() {
 								elementor.notifications.showToast({ message: elementor.translate(t.msg.error) });
@@ -162,12 +172,24 @@ window.XdUtils = window.XdUtils || { extend: function(e, t) {
 					callback: function() {
 						var jltmaHandlePaste = function(i, o) {
 							if (null === i || "" === i || Array.isArray(i) && 0 === i.length) return elementor.notifications.showToast({ message: elementor.translate(t.msg.empty_copy) }), !1;
-							let a = o.model.get("elType"), s = i.elementCode.elType, r = i.elementCode;
+							let a = o.model.get("elType"), s = i.elementCode.elType, r = i.elementCode, isBox = function(x) {
+								return t.boxTypes.indexOf(x) > -1;
+							};
+							if (isBox(a)) a = "container";
+							t.option = { clone: !0 };
 							if (t.widget = {
 								elType: s,
 								settings: r.settings
-							}, "section" === s || "container" === s) t.widget.elements = r.elements, t.container = elementor.getPreviewContainer();
-							else if ("column" === s)
+							}, "section" === s || isBox(s)) {
+								t.widget.elements = r.elements;
+								var root = elementor.getPreviewContainer(), c = o.getContainer();
+								if (isBox(s) && "container" === a) t.container = c;
+								else {
+									while (c.parent && c.parent !== root && !(isBox(s) && isBox(c.parent.model.get("elType")))) c = c.parent;
+									t.container = c.parent || root;
+									if (c.parent) t.option.at = c.model.collection.indexOf(c.model) + 1;
+								}
+							} else if ("column" === s)
  //!sameElement ? changeElementID(elementCode.elements) : elementCode.elements;
 							switch (t.widget.elements = r.elements, a) {
 								case "widget":
@@ -176,13 +198,15 @@ window.XdUtils = window.XdUtils || { extend: function(e, t) {
 								case "column":
 									t.container = o.getContainer().parent;
 									break;
-								case "section": t.container = o.getContainer();
+								case "section":
+								case "container": t.container = o.getContainer();
 							}
 							else if ("widget" === s) switch (t.widget.widgetType = i.elementType, a) {
 								case "widget":
 									t.container = o.getContainer().parent, t.option.at = o.getOption("_index") + 1;
 									break;
 								case "column":
+								case "container":
 									t.container = o.getContainer();
 									break;
 								case "section": t.container = o.children.findByIndex(0).getContainer();
@@ -214,7 +238,7 @@ window.XdUtils = window.XdUtils || { extend: function(e, t) {
 									container: t.container,
 									options: t.option
 								}), n();
-								else t.option.clone = !0, $e.run("document/elements/create", {
+								else $e.run("document/elements/create", {
 									model: t.lastPastedModel,
 									container: t.container,
 									options: t.option
@@ -233,23 +257,42 @@ window.XdUtils = window.XdUtils || { extend: function(e, t) {
 								elementor.notifications.showToast({ message: elementor.translate(t.msg.empty_copy) });
 								return;
 							}
-							if (!parsed || !parsed.elementCode) {
+							if (!parsed || !jltmaIsElement(parsed.elementCode)) {
 								elementor.notifications.showToast({ message: elementor.translate(t.msg.empty_copy) });
 								return;
 							}
 							jltmaHandlePaste(parsed, o);
 						};
-						fetch(jltmaRelayUrl(), {
-							method: "GET",
-							headers: { "X-WP-Nonce": typeof jltma_cp_xd !== "undefined" && jltma_cp_xd.rest_nonce ? jltma_cp_xd.rest_nonce : "" },
-							credentials: "include"
-						}).then(function(r) {
-							return r.json();
-						}).then(function(res) {
-							t.needsImport = !!(res && res.needs_import);
-							jltmaReadAndPaste(res && res.data ? res.data : "");
-						}).catch(function() {
-							elementor.notifications.showToast({ message: elementor.translate(t.msg.error) });
+						jltmaReadSystemClipboard().then(function(payload) {
+							if (payload && 1 === payload.elements.length) {
+								var el = payload.elements[0];
+								try {
+									t.needsImport = new URL(payload.siteurl).origin !== location.origin;
+								} catch (err) {
+									t.needsImport = !0;
+								}
+								jltmaHandlePaste({
+									elementType: el.widgetType || null,
+									elementCode: el
+								}, o);
+								return;
+							}
+							if (payload) {
+								jltmaPasteSystem(payload, o);
+								return;
+							}
+							fetch(jltmaRelayUrl(), {
+								method: "GET",
+								headers: { "X-WP-Nonce": typeof jltma_cp_xd !== "undefined" && jltma_cp_xd.rest_nonce ? jltma_cp_xd.rest_nonce : "" },
+								credentials: "include"
+							}).then(function(r) {
+								return r.json();
+							}).then(function(res) {
+								t.needsImport = !!(res && res.needs_import);
+								jltmaReadAndPaste(res && res.data ? res.data : "");
+							}).catch(function() {
+								elementor.notifications.showToast({ message: elementor.translate(t.msg.error) });
+							});
 						});
 					}
 				}]
@@ -258,7 +301,7 @@ window.XdUtils = window.XdUtils || { extend: function(e, t) {
 	});
 	function jltmaInsertAtRoot(parsed, view) {
 		var code = parsed && parsed.elementCode;
-		if (!code || !code.elType) {
+		if (!jltmaIsElement(code)) {
 			elementor.notifications.showToast({ message: elementor.translate(t.msg.empty_copy) });
 			return;
 		}
@@ -275,7 +318,7 @@ window.XdUtils = window.XdUtils || { extend: function(e, t) {
 			settings: {},
 			elements: [code]
 		};
-		var options = {};
+		var options = { clone: !0 };
 		if (view && typeof view.getOption === "function") {
 			var at = view.getOption("at");
 			if (typeof at !== "undefined") options.at = at;
@@ -307,7 +350,116 @@ window.XdUtils = window.XdUtils || { extend: function(e, t) {
 			}
 		});
 	}
+	function jltmaIsElement(el) {
+		return !!el && "object" === typeof el && !Array.isArray(el) && t.elementTypes.indexOf(el.elType) > -1;
+	}
+	function jltmaParseSystemPayload(text) {
+		try {
+			var p = JSON.parse(text);
+			if (!p || "elementor" !== p.type || !Array.isArray(p.elements)) return null;
+			p.elements = p.elements.filter(jltmaIsElement);
+			return p.elements.length ? p : null;
+		} catch (err) {
+			return null;
+		}
+	}
+	function jltmaClipboards() {
+		var list = [];
+		try {
+			if (navigator.clipboard) list.push(navigator.clipboard);
+			var preview = elementor.$preview && elementor.$preview[0];
+			var inner = preview && preview.contentWindow.navigator.clipboard;
+			if (inner) list.push(inner);
+		} catch (err) {}
+		return list;
+	}
+	function jltmaReadSystemClipboard() {
+		return jltmaClipboards().reduce(function(chain, clip) {
+			return chain.then(function(found) {
+				if (found || !clip.readText) return found;
+				return clip.readText().then(jltmaParseSystemPayload, function() {
+					return null;
+				});
+			});
+		}, Promise.resolve(null));
+	}
+	function jltmaWriteSystemClipboard(code) {
+		var text = JSON.stringify({
+			type: "elementor",
+			siteurl: location.origin,
+			elements: [code]
+		});
+		jltmaClipboards().reduce(function(chain, clip) {
+			return chain.then(function(done) {
+				if (done || !clip.writeText) return done;
+				return clip.writeText(text).then(function() {
+					return true;
+				}, function() {
+					return false;
+				});
+			});
+		}, Promise.resolve(false));
+	}
+	function jltmaInsertList(elements, view) {
+		var at = view && typeof view.getOption === "function" ? view.getOption("at") : void 0;
+		elements.forEach(function(el, i) {
+			var model = el;
+			if ("widget" === el.elType) model = {
+				elType: "container",
+				settings: {},
+				elements: [el]
+			};
+			else if ("column" === el.elType) model = {
+				elType: "section",
+				settings: {},
+				elements: [el]
+			};
+			$e.run("document/elements/create", {
+				model,
+				container: elementor.getPreviewContainer(),
+				options: typeof at !== "undefined" ? {
+					at: at + i,
+					clone: !0
+				} : { clone: !0 }
+			});
+		});
+		n();
+	}
+	function jltmaPasteSystem(payload, view) {
+		var foreign = true;
+		try {
+			foreign = new URL(payload.siteurl).origin !== location.origin;
+		} catch (err) {}
+		if (!foreign) {
+			jltmaInsertList(payload.elements, view);
+			return;
+		}
+		elementor.notifications.showToast({ message: elementor.translate(t.msg.import_wait) });
+		elementorCommon.ajax.addRequest("jltma_copy_paste", {
+			data: {
+				type: "single",
+				template: JSON.stringify(payload.elements),
+				nonce: jltma_cp_xd.nonce
+			},
+			success: function(resp) {
+				var imported = resp && !Array.isArray(resp) && resp.hasOwnProperty("data") ? resp.data : resp;
+				jltmaInsertList(Array.isArray(imported) ? imported.filter(jltmaIsElement) : payload.elements, view);
+			},
+			error: function() {
+				jltmaInsertList(payload.elements, view);
+			}
+		});
+	}
 	function jltmaPasteAtRoot(view) {
+		jltmaReadSystemClipboard().then(function(payload) {
+			if (payload) {
+				jltmaPasteSystem(payload, view);
+				return;
+			}
+			jltmaPasteRelayAtRoot(view);
+		});
+	}
+	function jltmaPasteRelayAtRoot(view) {
 		fetch(jltmaRelayUrl(), {
 			method: "GET",
 			headers: { "X-WP-Nonce": typeof jltma_cp_xd !== "undefined" && jltma_cp_xd.rest_nonce ? jltma_cp_xd.rest_nonce : "" },

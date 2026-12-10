@@ -554,3 +554,9 @@ div[class*="elementor-control-ma_"]:before {
   opacity: 0.8;
   font-family: "Master-Addons" !important;
 }
+
+#elementor-panel .elementor-control-ma_el_timeline_icons_size,
+#elementor-panel .elementor-control-ma_el_timeline_icons_size_tablet,
+#elementor-panel .elementor-control-ma_el_timeline_icons_size_mobile {
+  display: none !important;
+}

@@ -591,8 +591,6 @@ class Template_Library_Cache
     {
         $config = $this->get_api_config();
 
-        pretty_log('$config', $config);
-
         if (empty($config) || empty($config['endpoints']['templates'])) {
             return false;
         }
@@ -613,8 +611,6 @@ class Template_Library_Cache
                 'User-Agent' => 'Master Addons Templates Cache/' . JLTMA_VER
             ]
         ]);
-        
-        pretty_log('$response', $response);
 
         if (is_wp_error($response)) {
             return false;

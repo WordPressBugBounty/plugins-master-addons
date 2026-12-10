@@ -91,6 +91,65 @@
   text-align: center;
 }
 
+/* Label Position, all layouts (prefix class on the widget element) */
+[class*=jltma-countdown-label-] .jltma-widget-countdown .jltma-countdown-wrapper.jltma-countdown .jltma-countdown-item .jltma-countdown-title {
+  margin: 0;
+}
+
+.jltma-countdown-label-right .jltma-widget-countdown .jltma-countdown-wrapper.jltma-countdown .jltma-countdown-item,
+.jltma-countdown-label-left .jltma-widget-countdown .jltma-countdown-wrapper.jltma-countdown .jltma-countdown-item {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 0.5em;
+}
+
+.jltma-countdown-label-left .jltma-widget-countdown .jltma-countdown-wrapper.jltma-countdown .jltma-countdown-title {
+  order: -1;
+}
+
+.jltma-countdown-label-right .jltma-widget-countdown .jltma-countdown-wrapper.jltma-countdown-skin-circle .jltma-countdown-item,
+.jltma-countdown-label-left .jltma-widget-countdown .jltma-countdown-wrapper.jltma-countdown-skin-circle .jltma-countdown-item {
+  width: auto;
+  min-width: 150px;
+  height: auto;
+  aspect-ratio: 1;
+  padding: 0 14px;
+  flex-wrap: wrap;
+  align-content: center;
+}
+
+.jltma-countdown-label-top .jltma-widget-countdown .jltma-countdown-wrapper.jltma-countdown .jltma-countdown-item,
+.jltma-countdown-label-bottom .jltma-widget-countdown .jltma-countdown-wrapper.jltma-countdown .jltma-countdown-item {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-items: center;
+  justify-content: center;
+  row-gap: 0.25em;
+}
+.jltma-countdown-label-top .jltma-widget-countdown .jltma-countdown-wrapper.jltma-countdown .jltma-countdown-item .jltma-countdown-value,
+.jltma-countdown-label-bottom .jltma-widget-countdown .jltma-countdown-wrapper.jltma-countdown .jltma-countdown-item .jltma-countdown-value {
+  grid-area: value;
+}
+.jltma-countdown-label-top .jltma-widget-countdown .jltma-countdown-wrapper.jltma-countdown .jltma-countdown-item .jltma-countdown-seperator,
+.jltma-countdown-label-bottom .jltma-widget-countdown .jltma-countdown-wrapper.jltma-countdown .jltma-countdown-item .jltma-countdown-seperator {
+  grid-area: sep;
+}
+.jltma-countdown-label-top .jltma-widget-countdown .jltma-countdown-wrapper.jltma-countdown .jltma-countdown-item .jltma-countdown-title,
+.jltma-countdown-label-bottom .jltma-widget-countdown .jltma-countdown-wrapper.jltma-countdown .jltma-countdown-item .jltma-countdown-title {
+  grid-area: title;
+}
+
+.jltma-countdown-label-top .jltma-widget-countdown .jltma-countdown-wrapper.jltma-countdown .jltma-countdown-item {
+  grid-template-areas: "title ." "value sep";
+}
+
+.jltma-countdown-label-bottom .jltma-widget-countdown .jltma-countdown-wrapper.jltma-countdown .jltma-countdown-item {
+  grid-template-areas: "value sep" "title .";
+}
+
 /* Master Addons: Countdown Timer Presets */
 .jltma-widget-countdown .jltma-countdown-wrapper.jltma-countdown-skin-card,
 .jltma-widget-countdown .jltma-countdown-wrapper.jltma-countdown-skin-flip,

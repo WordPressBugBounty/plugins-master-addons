@@ -2,9 +2,8 @@
 .jltma-dual-heading-wrapper {
   text-align: center;
 }
-
-.jltma-dual-heading .jltma-dual-heading-wrapper {
-  padding: 5px;
+.jltma-dual-heading-wrapper h1, .jltma-dual-heading-wrapper h2, .jltma-dual-heading-wrapper h3, .jltma-dual-heading-wrapper h4, .jltma-dual-heading-wrapper h5, .jltma-dual-heading-wrapper h6, .jltma-dual-heading-wrapper p {
+  margin: 0;
 }
 
 .jltma-dual-heading .jltma-dual-heading-wrapper .jltma-dual-heading-description {
@@ -15,7 +14,10 @@
 }
 
 .jltma-dual-heading .jltma-dual-heading-wrapper .jltma-dual-heading-icon {
+  display: inline-flex;
+  vertical-align: top;
   font-size: 36px;
+  line-height: 1;
 }
 
 .jltma-dual-heading .jltma-dual-heading-wrapper .jltma-dual-heading-title {
@@ -53,6 +55,22 @@
   padding: 0 15px;
 }
 
+.jltma-sec-head-container .jltma-sec-head-style {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.jltma-sec-head-style .jltma-section-title {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.jltma-sec-head-style .jltma-section-description {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
 .jltma-sec-head-container .jltma-sec-head-style:after {
   content: "";
   height: 140px;
@@ -68,13 +86,12 @@
   color: #1a1a1a;
   font-size: 5.25em;
   font-weight: 900;
-  text-align: left;
+  text-align: inherit;
   text-transform: uppercase;
   line-height: 0.97em;
   -webkit-text-stroke: 0.3px;
   padding: 0;
   margin: 0;
-  float: right;
   /* margin-top: -10px; */
   /* width: 300px; */
 }
@@ -82,6 +99,10 @@
 .content-title {
   margin-top: 0;
   padding-top: 0;
+}
+
+.jltma-section-title span {
+  display: inline-block;
 }
 
 .jltma-section-title span {

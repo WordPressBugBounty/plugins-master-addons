@@ -223,6 +223,13 @@
   -webkit-appearance: none;
   appearance: none;
 }
+.jltma-search .jltma-search__input:focus, .jltma-search .jltma-search__input:focus-visible {
+  outline: none;
+  box-shadow: none;
+  border-top-width: 0;
+  border-left-width: 0;
+  border-right-width: 0;
+}
 .jltma-search__input:focus {
   outline: none;
 }

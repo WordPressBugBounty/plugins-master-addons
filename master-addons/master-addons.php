@@ -10,9 +10,11 @@
  * Domain Path: /languages
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Version: 3.2.7
- * Elementor tested up to: 4.4.0
- * Elementor Pro tested up to: 4.4.0
+ * Requires at least: 6.0
+ * Requires PHP: 7.4
+ * Version: 3.2.8
+ * Elementor tested up to: 4.4.2
+ * Elementor Pro tested up to: 4.4.2
  * Wordfence Vendor Key: qgxtflvqaabgarz4gu9nozmceloswzrg
  *
  */

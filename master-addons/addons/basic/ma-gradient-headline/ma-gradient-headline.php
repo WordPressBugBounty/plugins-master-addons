@@ -441,11 +441,11 @@ protected function register_controls()
 					],
 				],
 				'selectors' 	=> [
-					'{{WRAPPER}} .jltma-gradient-headline:hover' => '-webkit-background-clip: text; -webkit-text-fill-color: transparent; background-color: transparent; background-image: linear-gradient({{SIZE}}{{UNIT}}, {{jltma_gradient_heading_color.VALUE}} {{jltma_gradient_heading_color_stop.SIZE}}{{jltma_gradient_heading_color_stop.UNIT}}, {{jltma_gradient_heading_second_color.VALUE}} {{jltma_gradient_heading_b_stop.SIZE}}{{jltma_gradient_heading_b_stop.UNIT}})',
+					'{{WRAPPER}} .jltma-gradient-headline:hover' => '-webkit-background-clip: text; -webkit-text-fill-color: transparent; background-color: transparent; background-image: linear-gradient({{SIZE}}{{UNIT}}, {{jltma_gradient_heading_hover_color.VALUE}} {{jltma_gradient_heading_hover_color_stop.SIZE}}{{jltma_gradient_heading_hover_color_stop.UNIT}}, {{jltma_gradient_heading_hover_second_color.VALUE}} {{jltma_gradient_heading_hover_b_stop.SIZE}}{{jltma_gradient_heading_hover_b_stop.UNIT}})',
 				],
 				'condition' 	=> [
 					'jltma_gradient_heading_color_type' => ['gradient'],
-					'jltma_gradient_heading_type'       => 'linear',
+					'jltma_gradient_heading_hover_type' => 'linear',
 				],
 				'of_type' => 'gradient',
 			]
@@ -469,11 +469,11 @@ protected function register_controls()
 				],
 				'default'   => 'center center',
 				'selectors' => [
-					'{{WRAPPER}} .jltma-gradient-headline:hover' => '-webkit-background-clip: text; -webkit-text-fill-color: transparent; background-color: transparent; background-image: radial-gradient(at {{VALUE}}, {{jltma_gradient_heading_color.VALUE}} {{jltma_gradient_heading_color_stop.SIZE}}{{jltma_gradient_heading_color_stop.UNIT}}, {{jltma_gradient_heading_second_color.VALUE}} {{jltma_gradient_heading_b_stop.SIZE}}{{jltma_gradient_heading_b_stop.UNIT}})',
+					'{{WRAPPER}} .jltma-gradient-headline:hover' => '-webkit-background-clip: text; -webkit-text-fill-color: transparent; background-color: transparent; background-image: radial-gradient(at {{VALUE}}, {{jltma_gradient_heading_hover_color.VALUE}} {{jltma_gradient_heading_hover_color_stop.SIZE}}{{jltma_gradient_heading_hover_color_stop.UNIT}}, {{jltma_gradient_heading_hover_second_color.VALUE}} {{jltma_gradient_heading_hover_b_stop.SIZE}}{{jltma_gradient_heading_hover_b_stop.UNIT}})',
 				],
 				'condition' 	=> [
 					'jltma_gradient_heading_color_type' => ['gradient'],
-					'jltma_gradient_heading_type'       => 'radial',
+					'jltma_gradient_heading_hover_type' => 'radial',
 				],
 				'of_type' => 'gradient',
 			]

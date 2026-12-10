@@ -153,6 +153,21 @@
   right: 0;
   object-fit: cover;
 }
+.jltma-image-filter-gallery-wrapper .jltma-image-filter-item.jltma-ifg-load-hidden {
+  display: none;
+}
+.jltma-image-filter-gallery-wrapper .jltma-image-filter-load-more {
+  text-align: center;
+  clear: both;
+}
+.jltma-image-filter-gallery-wrapper .jltma-image-filter-load-more .jltma-image-filter-load-more-btn {
+  background-color: #111111;
+  color: #ffffff;
+  border: 0;
+  cursor: pointer;
+  font-size: 1em;
+  padding: 10px 22px;
+}
 .jltma-image-filter-gallery-wrapper .jltma-image-filter-gallery.jltma-editor-mode {
   display: flex;
   flex-wrap: wrap;
@@ -166,3 +181,16 @@
 }
 
 /* End of MA Image Filter Gallery */
+.jltma-overlay-always .jltma-image-filter-gallery-wrapper .jltma-image-filter-item .jltma-image-hover-content,
+.jltma-overlay-hide-on-hover .jltma-image-filter-gallery-wrapper .jltma-image-filter-item .jltma-image-hover-content {
+  opacity: 1;
+}
+
+.jltma-overlay-hide-on-hover .jltma-image-filter-gallery-wrapper .jltma-image-filter-item:hover .jltma-image-hover-content,
+.jltma-overlay-never .jltma-image-filter-gallery-wrapper .jltma-image-filter-item .jltma-image-hover-content {
+  opacity: 0;
+}
+
+.jltma-overlay-never .jltma-image-filter-gallery-wrapper .jltma-image-filter-item .jltma-image-hover-content {
+  visibility: hidden;
+}

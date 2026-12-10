@@ -855,6 +855,9 @@ class Team_Slider extends Master_Widget
 				'description' => __('For Vertical direction this defines the number of slides per row.', 'master-addons'),
 				'options' => ['' => __('Default', 'master-addons')] + $slides_per_column,
 				'default' => 4,
+				// Registers the tablet / mobile values on the front end, where the
+				// shared Swiper trait builds the breakpoints from them.
+				'frontend_available' => true,
 			]
 		);
 
@@ -1099,14 +1102,14 @@ class Team_Slider extends Master_Widget
 									<?php if (!empty($member['ma_el_team_carousel_facebook_link']['url'])): ?>
 										<?php $target = $member['ma_el_team_carousel_facebook_link']['is_external'] ? ' target="_blank"' : ''; ?>
 										<li>
-											<a href="<?php echo esc_url($member['ma_el_team_carousel_facebook_link']['url']); ?>" <?php echo esc_attr($target); ?>><i class="fa fa-facebook"></i></a>
+											<a href="<?php echo esc_url($member['ma_el_team_carousel_facebook_link']['url']); ?>" <?php echo $target; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal: empty or target="_blank" ?> aria-label="<?php echo esc_attr__( 'Facebook', 'master-addons' ); ?>"><?php \Elementor\Icons_Manager::render_icon( [ 'value' => 'fab fa-facebook-f', 'library' => 'fa-brands' ], [ 'aria-hidden' => 'true' ] ); ?></a>
 										</li>
 									<?php endif; ?>
 
 									<?php if (!empty($member['ma_el_team_carousel_twitter_link']['url'])): ?>
 										<?php $target = $member['ma_el_team_carousel_twitter_link']['is_external'] ? ' target="_blank"' : ''; ?>
 										<li>
-											<a href="<?php echo esc_url($member['ma_el_team_carousel_twitter_link']['url']); ?>" <?php echo esc_attr($target); ?>><i class="fa fa-twitter"></i></a>
+											<a href="<?php echo esc_url($member['ma_el_team_carousel_twitter_link']['url']); ?>" <?php echo $target; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal: empty or target="_blank" ?> aria-label="<?php echo esc_attr__( 'Twitter', 'master-addons' ); ?>"><?php \Elementor\Icons_Manager::render_icon( [ 'value' => 'fab fa-twitter', 'library' => 'fa-brands' ], [ 'aria-hidden' => 'true' ] ); ?></a>
 										</li>
 									<?php endif; ?>
 
@@ -1114,42 +1117,41 @@ class Team_Slider extends Master_Widget
 										<?php $target = $member['ma_el_team_carousel_instagram_link']['is_external'] ?
 											' target="_blank"' : ''; ?>
 										<li>
-											<a href="<?php echo esc_url($member['ma_el_team_carousel_instagram_link']['url']); ?>" <?php echo esc_attr($target); ?>><i class="fa fa-instagram"></i></a>
+											<a href="<?php echo esc_url($member['ma_el_team_carousel_instagram_link']['url']); ?>" <?php echo $target; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal: empty or target="_blank" ?> aria-label="<?php echo esc_attr__( 'Instagram', 'master-addons' ); ?>"><?php \Elementor\Icons_Manager::render_icon( [ 'value' => 'fab fa-instagram', 'library' => 'fa-brands' ], [ 'aria-hidden' => 'true' ] ); ?></a>
 										</li>
 									<?php endif; ?>
 
 									<?php if (!empty($member['ma_el_team_carousel_linkedin_link']['url'])): ?>
 										<?php $target = $member['ma_el_team_carousel_linkedin_link']['is_external'] ? ' target="_blank"' : ''; ?>
 										<li>
-											<a href="<?php echo esc_url($member['ma_el_team_carousel_linkedin_link']['url']); ?>" <?php echo esc_attr($target); ?>><i class="fa fa-linkedin"></i></a>
+											<a href="<?php echo esc_url($member['ma_el_team_carousel_linkedin_link']['url']); ?>" <?php echo $target; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal: empty or target="_blank" ?> aria-label="<?php echo esc_attr__( 'LinkedIn', 'master-addons' ); ?>"><?php \Elementor\Icons_Manager::render_icon( [ 'value' => 'fab fa-linkedin-in', 'library' => 'fa-brands' ], [ 'aria-hidden' => 'true' ] ); ?></a>
 										</li>
 									<?php endif; ?>
 
 									<?php if (!empty($member['ma_el_team_carousel_dribbble_link']['url'])): ?>
 										<?php $target = $member['ma_el_team_carousel_dribbble_link']['is_external'] ? ' target="_blank"' : ''; ?>
 										<li>
-											<a href="<?php echo esc_url($member['ma_el_team_carousel_dribbble_link']['url']); ?>" <?php echo esc_attr($target); ?>><i class="fa fa-dribbble"></i></a>
+											<a href="<?php echo esc_url($member['ma_el_team_carousel_dribbble_link']['url']); ?>" <?php echo $target; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal: empty or target="_blank" ?> aria-label="<?php echo esc_attr__( 'Dribbble', 'master-addons' ); ?>"><?php \Elementor\Icons_Manager::render_icon( [ 'value' => 'fab fa-dribbble', 'library' => 'fa-brands' ], [ 'aria-hidden' => 'true' ] ); ?></a>
 										</li>
 									<?php endif; ?>
 
 									<?php if (!empty($member['ma_el_team_carousel_tiktok_link']['url'])): ?>
 										<?php $target = $member['ma_el_team_carousel_tiktok_link']['is_external'] ? ' target="_blank"' : ''; ?>
 										<li>
-											<a href="<?php echo esc_url($member['ma_el_team_carousel_tiktok_link']['url']); ?>" <?php echo esc_attr($target); ?>><i class="fab fa-tiktok"></i></a>
+											<a href="<?php echo esc_url($member['ma_el_team_carousel_tiktok_link']['url']); ?>" <?php echo $target; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal: empty or target="_blank" ?> aria-label="<?php echo esc_attr__( 'TikTok', 'master-addons' ); ?>"><?php \Elementor\Icons_Manager::render_icon( [ 'value' => 'fab fa-tiktok', 'library' => 'fa-brands' ], [ 'aria-hidden' => 'true' ] ); ?></a>
 										</li>
 									<?php endif; ?>
 
 									<?php if (!empty($member['ma_el_team_carousel_youtube_link']['url'])): ?>
 										<?php $target = $member['ma_el_team_carousel_youtube_link']['is_external'] ? ' target="_blank"' : ''; ?>
 										<li>
-											<a href="<?php echo esc_url($member['ma_el_team_carousel_youtube_link']['url']); ?>" <?php echo esc_attr($target); ?>><i class="fa fa-youtube"></i></a>
+											<a href="<?php echo esc_url($member['ma_el_team_carousel_youtube_link']['url']); ?>" <?php echo $target; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal: empty or target="_blank" ?> aria-label="<?php echo esc_attr__( 'YouTube', 'master-addons' ); ?>"><?php \Elementor\Icons_Manager::render_icon( [ 'value' => 'fab fa-youtube', 'library' => 'fa-brands' ], [ 'aria-hidden' => 'true' ] ); ?></a>
 										</li>
 									<?php endif; ?>
 
 									<?php if (!empty($member['ma_el_team_carousel_email_link'])): ?>
 										<li>
-											<a href="mailto:<?php echo esc_attr($member['ma_el_team_carousel_email_link']); ?>"><i
-													class="fa fa-envelope"></i></a>
+											<a href="mailto:<?php echo esc_attr($member['ma_el_team_carousel_email_link']); ?>" aria-label="<?php echo esc_attr__( 'Email', 'master-addons' ); ?>"><?php \Elementor\Icons_Manager::render_icon( [ 'value' => 'fas fa-envelope', 'library' => 'fa-solid' ], [ 'aria-hidden' => 'true' ] ); ?></a>
 										</li>
 									<?php endif; ?>
 
@@ -1259,14 +1261,14 @@ class Team_Slider extends Master_Widget
 												<?php if (!empty($member['ma_el_team_carousel_facebook_link']['url'])): ?>
 													<?php $target = $member['ma_el_team_carousel_facebook_link']['is_external'] ? ' target="_blank"' : ''; ?>
 													<li>
-														<a href="<?php echo esc_url($member['ma_el_team_carousel_facebook_link']['url']); ?>" <?php echo esc_attr($target); ?>><i class="fa fa-facebook"></i></a>
+														<a href="<?php echo esc_url($member['ma_el_team_carousel_facebook_link']['url']); ?>" <?php echo $target; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal: empty or target="_blank" ?> aria-label="<?php echo esc_attr__( 'Facebook', 'master-addons' ); ?>"><?php \Elementor\Icons_Manager::render_icon( [ 'value' => 'fab fa-facebook-f', 'library' => 'fa-brands' ], [ 'aria-hidden' => 'true' ] ); ?></a>
 													</li>
 												<?php endif; ?>
 
 												<?php if (!empty($member['ma_el_team_carousel_twitter_link']['url'])): ?>
 													<?php $target = $member['ma_el_team_carousel_twitter_link']['is_external'] ? ' target="_blank"' : ''; ?>
 													<li>
-														<a href="<?php echo esc_url($member['ma_el_team_carousel_twitter_link']['url']); ?>" <?php echo esc_attr($target); ?>><i class="fa fa-twitter"></i></a>
+														<a href="<?php echo esc_url($member['ma_el_team_carousel_twitter_link']['url']); ?>" <?php echo $target; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal: empty or target="_blank" ?> aria-label="<?php echo esc_attr__( 'Twitter', 'master-addons' ); ?>"><?php \Elementor\Icons_Manager::render_icon( [ 'value' => 'fab fa-twitter', 'library' => 'fa-brands' ], [ 'aria-hidden' => 'true' ] ); ?></a>
 													</li>
 												<?php endif; ?>
 
@@ -1276,42 +1278,41 @@ class Team_Slider extends Master_Widget
 													<li>
 														<a href="<?php echo esc_url(
 															$member['ma_el_team_carousel_instagram_link']['url']
-														); ?>" <?php echo esc_attr($target); ?>><i class="fa fa-instagram"></i></a>
+														); ?>" <?php echo $target; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal: empty or target="_blank" ?> aria-label="<?php echo esc_attr__( 'Instagram', 'master-addons' ); ?>"><?php \Elementor\Icons_Manager::render_icon( [ 'value' => 'fab fa-instagram', 'library' => 'fa-brands' ], [ 'aria-hidden' => 'true' ] ); ?></a>
 													</li>
 												<?php endif; ?>
 
 												<?php if (!empty($member['ma_el_team_carousel_linkedin_link']['url'])): ?>
 													<?php $target = $member['ma_el_team_carousel_linkedin_link']['is_external'] ? ' target="_blank"' : ''; ?>
 													<li>
-														<a href="<?php echo esc_url($member['ma_el_team_carousel_linkedin_link']['url']); ?>" <?php echo esc_attr($target); ?>><i class="fa fa-linkedin"></i></a>
+														<a href="<?php echo esc_url($member['ma_el_team_carousel_linkedin_link']['url']); ?>" <?php echo $target; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal: empty or target="_blank" ?> aria-label="<?php echo esc_attr__( 'LinkedIn', 'master-addons' ); ?>"><?php \Elementor\Icons_Manager::render_icon( [ 'value' => 'fab fa-linkedin-in', 'library' => 'fa-brands' ], [ 'aria-hidden' => 'true' ] ); ?></a>
 													</li>
 												<?php endif; ?>
 
 												<?php if (!empty($member['ma_el_team_carousel_dribbble_link']['url'])): ?>
 													<?php $target = $member['ma_el_team_carousel_dribbble_link']['is_external'] ? ' target="_blank"' : ''; ?>
 													<li>
-														<a href="<?php echo esc_url($member['ma_el_team_carousel_dribbble_link']['url']); ?>" <?php echo esc_attr($target); ?>><i class="fa fa-dribbble"></i></a>
+														<a href="<?php echo esc_url($member['ma_el_team_carousel_dribbble_link']['url']); ?>" <?php echo $target; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal: empty or target="_blank" ?> aria-label="<?php echo esc_attr__( 'Dribbble', 'master-addons' ); ?>"><?php \Elementor\Icons_Manager::render_icon( [ 'value' => 'fab fa-dribbble', 'library' => 'fa-brands' ], [ 'aria-hidden' => 'true' ] ); ?></a>
 													</li>
 												<?php endif; ?>
 
 												<?php if (!empty($member['ma_el_team_carousel_tiktok_link']['url'])): ?>
 													<?php $target = $member['ma_el_team_carousel_tiktok_link']['is_external'] ? ' target="_blank"' : ''; ?>
 													<li>
-														<a href="<?php echo esc_url($member['ma_el_team_carousel_tiktok_link']['url']); ?>" <?php echo esc_attr($target); ?>><i class="fab fa-tiktok"></i></a>
+														<a href="<?php echo esc_url($member['ma_el_team_carousel_tiktok_link']['url']); ?>" <?php echo $target; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal: empty or target="_blank" ?> aria-label="<?php echo esc_attr__( 'TikTok', 'master-addons' ); ?>"><?php \Elementor\Icons_Manager::render_icon( [ 'value' => 'fab fa-tiktok', 'library' => 'fa-brands' ], [ 'aria-hidden' => 'true' ] ); ?></a>
 													</li>
 												<?php endif; ?>
 
 												<?php if (!empty($member['ma_el_team_carousel_youtube_link']['url'])): ?>
 													<?php $target = $member['ma_el_team_carousel_youtube_link']['is_external'] ? ' target="_blank"' : ''; ?>
 													<li>
-														<a href="<?php echo esc_url($member['ma_el_team_carousel_youtube_link']['url']); ?>" <?php echo esc_attr($target); ?>><i class="fa fa-youtube"></i></a>
+														<a href="<?php echo esc_url($member['ma_el_team_carousel_youtube_link']['url']); ?>" <?php echo $target; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal: empty or target="_blank" ?> aria-label="<?php echo esc_attr__( 'YouTube', 'master-addons' ); ?>"><?php \Elementor\Icons_Manager::render_icon( [ 'value' => 'fab fa-youtube', 'library' => 'fa-brands' ], [ 'aria-hidden' => 'true' ] ); ?></a>
 													</li>
 												<?php endif; ?>
 
 												<?php if (!empty($member['ma_el_team_carousel_email_link'])): ?>
 													<li>
-														<a href="mailto:<?php echo esc_attr($member['ma_el_team_carousel_email_link']); ?>"><i
-																class="fa fa-envelope"></i></a>
+														<a href="mailto:<?php echo esc_attr($member['ma_el_team_carousel_email_link']); ?>" aria-label="<?php echo esc_attr__( 'Email', 'master-addons' ); ?>"><?php \Elementor\Icons_Manager::render_icon( [ 'value' => 'fas fa-envelope', 'library' => 'fa-solid' ], [ 'aria-hidden' => 'true' ] ); ?></a>
 													</li>
 												<?php endif; ?>
 

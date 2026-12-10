@@ -42,6 +42,8 @@ if (!class_exists(__NAMESPACE__ . '\\Assets')) {
 
 		public function enqueue_preview_styles()
 		{
+			wp_enqueue_style('master-addons-editor-preview-widgets', JLTMA_ASSETS . 'css/admin/editor-preview.css', [], JLTMA_VER);
+
 			$css = '
 				.elementor-add-new-section .ma-el-add-section-btn {
 					margin-left: 5px;

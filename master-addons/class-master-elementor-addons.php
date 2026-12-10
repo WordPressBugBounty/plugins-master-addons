@@ -108,6 +108,9 @@ if (!class_exists('Master_Elementor_Addons')) {
 			// uploads/master_addons. Self-gates: never runs on the library
 			// server (see Local_Cache_Cleanup::allowed()).
 			\MasterAddons\Inc\Classes\Local_Cache_Cleanup::get_instance();
+
+			// Lets the library Refresh buttons get past the library server's page cache.
+			\MasterAddons\Inc\Classes\Library_Sync::get_instance();
 		}
 
 		/**
@@ -1269,6 +1272,13 @@ if (!class_exists('Master_Elementor_Addons')) {
 			\MasterAddons\Inc\Admin\PopupBuilder\Popup_Builder_Init::get_instance();
 			\MasterAddons\Inc\Admin\WidgetBuilder\Widget_Builder_Init::get_instance();
 			REST_API::get_instance();
+
+			// MCP server (off by default). boot() only adds hooks; the adapter
+			// loads on the MCP route alone (inc/mcp/module.php).
+			\MasterAddons\Inc\Mcp\Module::boot();
+			if (function_exists('ma_el_fs')) {
+				ma_el_fs()->add_action('after_uninstall', [\MasterAddons\Inc\Mcp\Store\Install::class, 'uninstall']);
+			}
 
 			\MasterAddons\Inc\Admin\Page_Importer::get_instance();
 

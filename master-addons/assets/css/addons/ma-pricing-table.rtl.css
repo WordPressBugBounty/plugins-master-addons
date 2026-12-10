@@ -132,7 +132,7 @@
 }
 .jltma-pricing-tables.table-left-align .jltma-price-table-details {
   margin: 2.8125rem 0;
-  padding: 0 2.8125rem;
+  padding: 0 1.875rem;
 }
 .jltma-pricing-tables.table-left-align .jltma-price-table-details li {
   justify-content: right;
@@ -182,6 +182,9 @@
 .jltma-pricing-tables.table-active-zoom .jltma-price-table-head {
   color: #fff;
   padding: 3.4rem 15px 3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 .jltma-pricing-tables.table-active-zoom .jltma-price-table-head p {
   color: #78909c;
@@ -205,11 +208,17 @@
   height: 200px;
   width: 200px;
   margin: 2rem auto 0;
-  padding-top: 3.4rem;
   text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  align-items: flex-start;
+  flex-shrink: 0;
 }
 .jltma-pricing-tables.table-active-zoom .jltma-price-amount-duration {
   display: block;
+  flex-basis: 100%;
 }
 .jltma-pricing-tables.table-active-zoom .jltma-table-price-currency {
   font-size: 1.25rem;
@@ -245,6 +254,18 @@
 }
 .jltma-pricing-tables.table-bg-image .jltma-price-table {
   border-radius: 0;
+}
+.jltma-pricing-tables.table-bg-image .jltma-table-inner {
+  position: relative;
+  isolation: isolate;
+}
+.jltma-pricing-tables.table-bg-image .jltma-table-inner:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
 }
 .jltma-pricing-tables.table-bg-image .jltma-table-inner, .jltma-pricing-tables.table-bg-pattern .jltma-table-inner {
   padding: 3.75rem;
@@ -285,7 +306,7 @@
   justify-content: center;
   font-size: 15px;
   list-style: none;
-  line-height: 25px;
+  line-height: 1.6667;
   padding: 18px 0;
   position: relative;
 }
@@ -450,48 +471,60 @@
   }
 }
 @media (max-width: 1023px) {
-  .default-table .jltma-price-table-bottom {
+  .jltma-pricing-tables.default-table .jltma-price-table-bottom {
     padding: 8px 0 2.75rem;
   }
-  .default-table .jltma-price-table-head,
-  .table-left-align .jltma-price-table-head {
+  .jltma-pricing-tables.default-table .jltma-price-table-head,
+  .jltma-pricing-tables.table-left-align .jltma-price-table-head {
     padding: 2.4rem 15px 2rem;
   }
-  .default-table .jltma-table-price-area,
-  .table-left-align .jltma-table-price-area {
+  .jltma-pricing-tables.default-table .jltma-table-price-area,
+  .jltma-pricing-tables.table-left-align .jltma-table-price-area {
     margin-top: 1.5rem;
   }
-  .default-table .jltma-price-table-details ul,
-  .default-table .jltma-price-table-details ol {
+  .jltma-pricing-tables.default-table .jltma-price-table-details ul,
+  .jltma-pricing-tables.default-table .jltma-price-table-details ol {
     padding: 1.5rem 0;
   }
-  .default-table .jltma-price-table-details li {
+  .jltma-pricing-tables.default-table .jltma-price-table-details li {
     padding: 10px 0;
   }
-  .default-table .jltma-table-price-amount,
-  .table-left-align .jltma-table-price-amount,
-  .table-active-zoom .jltma-table-price-amount {
+  .jltma-pricing-tables.default-table .jltma-table-price-amount,
+  .jltma-pricing-tables.table-left-align .jltma-table-price-amount,
+  .jltma-pricing-tables.table-active-zoom .jltma-table-price-amount {
     font-size: 3rem;
   }
-  .table-left-align .jltma-price-table-details {
+  .jltma-pricing-tables.table-left-align .jltma-price-table-details {
     margin: 1.5rem 0;
     padding: 0 15px;
   }
-  .table-left-align .jltma-price-table {
+  .jltma-pricing-tables.table-left-align .jltma-price-table {
     margin-bottom: 3.5rem;
   }
-  .table-active-zoom .jltma-price-table-head {
+  .jltma-pricing-tables.table-active-zoom .jltma-price-table-head {
     padding: 2.4rem 15px 2rem;
   }
-  .table-active-zoom .active {
+  .jltma-pricing-tables.table-active-zoom .active {
     transform: scale(1, 1.075);
   }
-  .table-active-zoom .jltma-price-table-details {
+  .jltma-pricing-tables.table-active-zoom .jltma-price-table-details {
     padding: 0 15px 2.875rem;
   }
-  .table-bg-image .jltma-table-inner,
-  .table-bg-pattern .jltma-table-inner {
+  .jltma-pricing-tables.table-bg-image .jltma-table-inner,
+  .jltma-pricing-tables.table-bg-pattern .jltma-table-inner {
     padding: 2.75rem 15px;
   }
 }
 /* MA Pricing Table End */
+.elementor-widget-ma-pricing-table:not(.jltma-pt-divider-yes) .jltma-pricing-tables .jltma-price-table-details li .jltma-tooltip-content:after {
+  display: none;
+}
+
+.jltma-pricing-tables.default-table .jltma-price-table-details ul,
+.jltma-pricing-tables.default-table .jltma-price-table-details ol,
+.jltma-pricing-tables.table-active-zoom .jltma-price-table-details ul,
+.jltma-pricing-tables.table-active-zoom .jltma-price-table-details ol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}

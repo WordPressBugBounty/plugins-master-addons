@@ -1550,6 +1550,11 @@
   justify-content: space-between;
   height: 46px;
 }
+.jltma-templates .template-library-content .content-header .template-kit-header .template-library-categories-count {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
 .jltma-templates .template-library-content .content-header .template-kit-header .template-kit-header-logo {
   position: absolute;
   left: 50%;
@@ -2428,6 +2433,7 @@
   animation: jltma-spin-in-place 1s linear infinite;
 }
 .jltma-templates .template-library-content .kit-template-grid-footer {
+  background-color: #fff;
   display: flex;
   flex-direction: row;
   justify-content: space-between;

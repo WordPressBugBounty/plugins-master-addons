@@ -646,6 +646,8 @@ class JLTMA_Template_Library {
         }
 
 
+        \MasterAddons\Inc\Classes\Library_Sync::bump();
+
         // Get cache manager and refresh
         if (class_exists('MasterAddons\Inc\Classes\Template_Library_Cache')) {
             $cache_manager = \MasterAddons\Inc\Classes\Template_Library_Cache::get_instance();

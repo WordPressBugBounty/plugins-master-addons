@@ -100,38 +100,39 @@
   position: absolute;
   top: 0;
   left: 0;
-  overflow: hidden;
   padding: 10px 0;
-  max-width: 0;
   border-bottom: 2px solid #b53a2d;
   color: #b53a2d;
   content: attr(data-hover);
-  -webkit-transition: max-width 0.5s;
-  -moz-transition: max-width 0.5s;
-  transition: max-width 0.5s;
   white-space: nowrap;
+  -webkit-clip-path: inset(0 100% 0 0);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.5s, -webkit-clip-path 0.5s;
 }
 .jltma-creative-links.jltma-cl-effect-11 a:hover::before, .jltma-creative-links.jltma-cl-effect-11 a:focus::before {
-  max-width: 100%;
+  -webkit-clip-path: inset(0 0 0 0);
+  clip-path: inset(0 0 0 0);
 }
 .jltma-creative-links.jltma-cl-effect-13 a {
   transition: color 0.3s;
 }
 .jltma-creative-links.jltma-cl-effect-13 a::before {
   position: absolute;
-  top: 100%;
-  left: 50%;
+  top: auto;
+  bottom: var(--jltma-cl-dots-y, -2px);
+  left: var(--jltma-cl-dots-x, 50%);
   color: transparent;
   content: "•";
   text-shadow: 0 0 transparent;
-  font-size: 1.2em;
+  font-size: var(--jltma-cl-dots-size, 1em);
+  line-height: 0.5;
   transition: text-shadow 0.3s, color 0.3s;
   transform: translateX(-50%);
   pointer-events: none;
 }
 .jltma-creative-links.jltma-cl-effect-13 a:hover::before, .jltma-creative-links.jltma-cl-effect-13 a:focus::before {
-  color: #fff;
-  text-shadow: 10px 0 #fff, -10px 0 #fff;
+  color: var(--jltma-cl-dots-color, currentColor);
+  text-shadow: var(--jltma-cl-dots-gap, 10px) 0 var(--jltma-cl-dots-color, currentColor), calc(var(--jltma-cl-dots-gap, 10px) * -1) 0 var(--jltma-cl-dots-color, currentColor);
 }
 .jltma-creative-links.jltma-cl-effect-13 a:hover, .jltma-creative-links.jltma-cl-effect-13 a:focus {
   color: #ba7700;
@@ -225,6 +226,17 @@
 .jltma-creative-links.jltma-cl-effect-21 a:hover::before, .jltma-creative-links.jltma-cl-effect-21 a:hover::after, .jltma-creative-links.jltma-cl-effect-21 a:focus::before, .jltma-creative-links.jltma-cl-effect-21 a:focus::after {
   opacity: 1;
   transform: translateY(0px);
+}
+
+.jltma-cl-fill-rtl .jltma-creative-links.jltma-cl-effect-11 a::before {
+  -webkit-clip-path: inset(0 0 0 100%);
+  clip-path: inset(0 0 0 100%);
+}
+
+.jltma-cl-fill-rtl .jltma-creative-links.jltma-cl-effect-11 a:hover::before,
+.jltma-cl-fill-rtl .jltma-creative-links.jltma-cl-effect-11 a:focus::before {
+  -webkit-clip-path: inset(0 0 0 0);
+  clip-path: inset(0 0 0 0);
 }
 
 /* MA Creative Links End */

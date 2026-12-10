@@ -100,7 +100,7 @@ class Tooltip extends Master_Widget
 				'fa4compatibility' => 'icon',
 				'default'          => [
 					'value'   => 'fas fa-umbrella-beach',
-					'library' => 'solid',
+					'library' => 'fa-solid',
 				],
 				'render_type' => 'template',
 				'condition'   => [
@@ -843,6 +843,12 @@ class Tooltip extends Master_Widget
 			}
 		}
 
+		// Icon/image-only triggers need an accessible name.
+		if ( $settings['ma_el_tooltip_type'] !== 'text' ) {
+			$jltma_tooltip_label = ! empty( $settings['ma_el_tooltip_text'] ) ? wp_strip_all_tags( $settings['ma_el_tooltip_text'] ) : esc_html__( 'Tooltip', 'master-addons' );
+			$this->add_render_attribute( 'jltma_tooltip_wrapper', 'aria-label', $jltma_tooltip_label );
+		}
+
 		$this->add_render_attribute('jltma_tooltips', 'class', 'jltma-tooltip-item');
 
 		// Whitelist allowed HTML tags to prevent XSS
@@ -858,7 +864,12 @@ class Tooltip extends Master_Widget
 				$migrated = isset($settings['__fa4_migrated']['ma_el_tooltip_icon_content']);
 				$is_new   = empty($settings['icon']) && Icons_Manager::is_migration_allowed();
 				if ($is_new || $migrated) {
-					Icons_Manager::render_icon($settings['ma_el_tooltip_icon_content'], ['aria-hidden' => 'true']);
+					$jltma_tooltip_icon = $settings['ma_el_tooltip_icon_content'];
+					// Old default saved library as 'solid', which Elementor can't map to inline SVG.
+					if ( isset( $jltma_tooltip_icon['library'] ) && 'solid' === $jltma_tooltip_icon['library'] ) {
+						$jltma_tooltip_icon['library'] = 'fa-solid';
+					}
+					Icons_Manager::render_icon($jltma_tooltip_icon, ['aria-hidden' => 'true']);
 				} else { ?>
 					<i class="<?php echo esc_attr($settings['icon']); ?>" aria-hidden="true"></i>
 				<?php }

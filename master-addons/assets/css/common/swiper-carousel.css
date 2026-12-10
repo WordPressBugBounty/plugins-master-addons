@@ -119,6 +119,9 @@
   align-items: flex-start;
   justify-content: center;
   top: 0;
+}
+.jltma-swiper__navigation--top-center:not(.swiper-pagination-bullets-dynamic),
+.jltma-position-top-center:not(.swiper-pagination-bullets-dynamic) {
   width: 100% !important;
 }
 
@@ -163,6 +166,9 @@
   bottom: 0;
   align-items: flex-end;
   justify-content: center;
+}
+.jltma-swiper__navigation--bottom-center:not(.swiper-pagination-bullets-dynamic),
+.jltma-position-bottom-center:not(.swiper-pagination-bullets-dynamic) {
   width: 100% !important;
 }
 
@@ -225,8 +231,299 @@
     display: none !important;
   }
 }
-@media (max-width: 639px) {
-  .jltma-visible-mobile {
-    display: none !important;
-  }
+/* ------- Navigation next to the slides -------
+ * --jltma-swiper-arrow-box: room for one arrow (default 72px: 24px icon + 1em
+ * padding each side); Hide Arrow on Mobile sets it, and
+ * --jltma-swiper-arrows-shown, to 0 below Elementor's mobile breakpoint.
+ * Every carousel but Blog prints its navigation after the clipped .swiper box,
+ * inside the .jltma-swiper-carousel wrapper (the element with data-settings).
+ * Laid out here so nothing lands outside the widget or over the next element:
+ * - centre positions: arrows on the slider edges, vertically centred on the
+ *   slides; dots / fraction centred below the slides;
+ * - corner positions: the navigation row sits below the slides (or above them,
+ *   with room reserved); arrows-only "Inside" placement overlays the corner;
+ * - offsets arrive as --jltma-swiper-* variables from the offset controls.
+ */
+.jltma-swiper-carousel {
+  --jltma-swiper-dots-height: 10px;
+  --jltma-swiper-fraction-height: 24px;
+  position: relative;
+}
+.jltma-swiper-carousel > .jltma-swiper__navigation {
+  position: relative;
+  top: auto;
+  bottom: auto;
+  left: auto;
+  right: auto;
+  width: auto;
+  height: auto;
+  transform: none;
+  z-index: 3;
+  pointer-events: none;
+}
+.jltma-swiper-carousel > .jltma-swiper__navigation .jltma-arrow,
+.jltma-swiper-carousel > .jltma-swiper__navigation .swiper-pagination,
+.jltma-swiper-carousel > .jltma-swiper__navigation .swiper-pagination-bullet {
+  pointer-events: auto;
+}
+.jltma-swiper-carousel > .jltma-swiper__navigation .jltma-arrow {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  margin: 0;
+}
+.jltma-swiper-carousel > .jltma-swiper__navigation .swiper-pagination-fraction {
+  line-height: var(--jltma-swiper-fraction-height);
+}
+.jltma-swiper-carousel > .swiper-pagination,
+.jltma-swiper-carousel > .jltma-swiper__navigation .swiper-pagination {
+  position: relative;
+  top: auto;
+  bottom: auto;
+  left: auto;
+  width: auto;
+  transform: none;
+}
+.jltma-swiper-carousel .swiper-pagination-bullets {
+  font-size: 0;
+  line-height: 0;
+}
+.jltma-swiper-carousel .swiper-pagination-bullets .swiper-pagination-bullet {
+  vertical-align: middle;
+}
+.jltma-swiper-carousel .swiper-pagination.swiper-pagination-bullets-dynamic.swiper-pagination-horizontal {
+  left: auto;
+  transform: none;
+  margin-left: auto;
+  margin-right: auto;
+}
+.jltma-swiper-carousel .swiper-pagination.swiper-pagination-bullets-dynamic.swiper-pagination-horizontal[class*=-left] {
+  margin-left: 0;
+}
+.jltma-swiper-carousel .swiper-pagination.swiper-pagination-bullets-dynamic.swiper-pagination-horizontal[class*=-right] {
+  margin-right: 0;
+}
+
+/* Arrows: centre position */
+.jltma-swiper-carousel.jltma-arrows-align-center > .jltma-swiper__navigation,
+.jltma-swiper-carousel > .jltma-swiper__pagination--both:has(> .jltma-position-center),
+.jltma-swiper-carousel > .jltma-swiper__pagination--arrows-fraction.jltma-position-center {
+  position: static;
+  display: block;
+}
+.jltma-swiper-carousel.jltma-arrows-align-center > .jltma-swiper__navigation > .jltma-carousel-both-navigation,
+.jltma-swiper-carousel > .jltma-swiper__pagination--both:has(> .jltma-position-center) > .jltma-carousel-both-navigation,
+.jltma-swiper-carousel > .jltma-swiper__pagination--arrows-fraction.jltma-position-center > .jltma-carousel-both-navigation {
+  position: static;
+  display: block;
+  width: auto;
+  transform: none;
+}
+.jltma-swiper-carousel.jltma-arrows-align-center > .jltma-swiper__navigation .jltma-arrow,
+.jltma-swiper-carousel > .jltma-swiper__pagination--both:has(> .jltma-position-center) .jltma-arrow,
+.jltma-swiper-carousel > .jltma-swiper__pagination--arrows-fraction.jltma-position-center .jltma-arrow {
+  position: absolute;
+  top: calc((100% - var(--jltma-swiper-below, 0px)) / 2);
+  transform: translateY(-50%);
+  z-index: 3;
+}
+.jltma-swiper-carousel.jltma-arrows-align-center > .jltma-swiper__navigation .jltma-arrow--prev,
+.jltma-swiper-carousel > .jltma-swiper__pagination--both:has(> .jltma-position-center) .jltma-arrow--prev,
+.jltma-swiper-carousel > .jltma-swiper__pagination--arrows-fraction.jltma-position-center .jltma-arrow--prev {
+  left: 10px;
+}
+.jltma-swiper-carousel.jltma-arrows-align-center > .jltma-swiper__navigation .jltma-arrow--next,
+.jltma-swiper-carousel > .jltma-swiper__pagination--both:has(> .jltma-position-center) .jltma-arrow--next,
+.jltma-swiper-carousel > .jltma-swiper__pagination--arrows-fraction.jltma-position-center .jltma-arrow--next {
+  right: 10px;
+}
+.jltma-swiper-carousel.jltma-arrows-align-center > .jltma-swiper__navigation .swiper-pagination,
+.jltma-swiper-carousel > .jltma-swiper__pagination--both:has(> .jltma-position-center) .swiper-pagination,
+.jltma-swiper-carousel > .jltma-swiper__pagination--arrows-fraction.jltma-position-center .swiper-pagination {
+  width: 100%;
+  text-align: center;
+}
+
+.jltma-swiper-carousel > .jltma-swiper__pagination--both:has(> .jltma-position-center) {
+  --jltma-swiper-below: calc(var(--jltma-swiper-dots-offset, 30px) + var(--jltma-swiper-dots-height));
+}
+.jltma-swiper-carousel > .jltma-swiper__pagination--both:has(> .jltma-position-center) .swiper-pagination {
+  margin-top: var(--jltma-swiper-dots-offset, 30px);
+}
+
+.jltma-swiper-carousel > .jltma-swiper__pagination--arrows-fraction.jltma-position-center {
+  --jltma-swiper-below: calc(var(--jltma-swiper-fraction-offset, 30px) + var(--jltma-swiper-fraction-height));
+}
+.jltma-swiper-carousel > .jltma-swiper__pagination--arrows-fraction.jltma-position-center .swiper-pagination {
+  margin-top: var(--jltma-swiper-fraction-offset, 30px);
+}
+
+.jltma-swiper-carousel.jltma-arrows-placement-outside.jltma-arrows-align-center:has(> .jltma-swiper__navigation) {
+  padding-left: calc((var(--jltma-swiper-arrow-box, 72px) + 20px) * var(--jltma-swiper-arrows-shown, 1));
+  padding-right: calc((var(--jltma-swiper-arrow-box, 72px) + 20px) * var(--jltma-swiper-arrows-shown, 1));
+}
+
+/* Corner positions: one row of arrows (and dots / fraction) */
+.jltma-swiper-carousel > .jltma-swiper__navigation[class*=jltma-swiper__navigation--top-],
+.jltma-swiper-carousel > .jltma-swiper__navigation[class*=jltma-swiper__navigation--bottom-],
+.jltma-swiper-carousel > .jltma-swiper__pagination--arrows-fraction:not(.jltma-position-center),
+.jltma-swiper-carousel > .jltma-swiper__navigation > .jltma-carousel-both-navigation:not(.jltma-position-center) {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+}
+.jltma-swiper-carousel > .jltma-swiper__navigation[class*=jltma-swiper__navigation--top-][class*=-left],
+.jltma-swiper-carousel > .jltma-swiper__navigation[class*=jltma-swiper__navigation--bottom-][class*=-left],
+.jltma-swiper-carousel > .jltma-swiper__pagination--arrows-fraction:not(.jltma-position-center)[class*=-left],
+.jltma-swiper-carousel > .jltma-swiper__navigation > .jltma-carousel-both-navigation:not(.jltma-position-center)[class*=-left] {
+  justify-content: flex-start;
+}
+.jltma-swiper-carousel > .jltma-swiper__navigation[class*=jltma-swiper__navigation--top-][class*=-right],
+.jltma-swiper-carousel > .jltma-swiper__navigation[class*=jltma-swiper__navigation--bottom-][class*=-right],
+.jltma-swiper-carousel > .jltma-swiper__pagination--arrows-fraction:not(.jltma-position-center)[class*=-right],
+.jltma-swiper-carousel > .jltma-swiper__navigation > .jltma-carousel-both-navigation:not(.jltma-position-center)[class*=-right] {
+  justify-content: flex-end;
+}
+.jltma-swiper-carousel > .jltma-swiper__navigation[class*=jltma-swiper__navigation--top-] .jltma-arrow--prev,
+.jltma-swiper-carousel > .jltma-swiper__navigation[class*=jltma-swiper__navigation--bottom-] .jltma-arrow--prev,
+.jltma-swiper-carousel > .jltma-swiper__pagination--arrows-fraction:not(.jltma-position-center) .jltma-arrow--prev,
+.jltma-swiper-carousel > .jltma-swiper__navigation > .jltma-carousel-both-navigation:not(.jltma-position-center) .jltma-arrow--prev {
+  margin-right: 10px;
+}
+.jltma-swiper-carousel > .jltma-swiper__navigation[class*=jltma-swiper__navigation--top-] .swiper-pagination,
+.jltma-swiper-carousel > .jltma-swiper__navigation[class*=jltma-swiper__navigation--bottom-] .swiper-pagination,
+.jltma-swiper-carousel > .jltma-swiper__pagination--arrows-fraction:not(.jltma-position-center) .swiper-pagination,
+.jltma-swiper-carousel > .jltma-swiper__navigation > .jltma-carousel-both-navigation:not(.jltma-position-center) .swiper-pagination {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0 10px;
+}
+.jltma-swiper-carousel > .jltma-swiper__pagination--both:not(:has(> .jltma-position-center)) {
+  display: block;
+}
+.jltma-swiper-carousel > .jltma-swiper__pagination--both:not(:has(> .jltma-position-center)) > .jltma-carousel-both-navigation {
+  position: relative;
+  top: auto;
+  bottom: auto;
+  left: auto;
+  right: auto;
+  width: auto;
+  transform: none;
+}
+
+.jltma-swiper-carousel[class*=jltma-arrows-dots-align-bottom-] > .jltma-swiper__navigation,
+.jltma-swiper-carousel.jltma-arrows-placement-outside[class*=jltma-arrows-align-bottom-] > .jltma-swiper__navigation {
+  margin-top: 10px;
+}
+
+.jltma-swiper-carousel[class*=jltma-arrows-dots-align-bottom-] > .jltma-swiper__pagination--arrows-fraction,
+.jltma-swiper-carousel.jltma-arrows-placement-outside[class*=jltma-arrows-align-bottom-] > .jltma-swiper__navigation {
+  margin-top: var(--jltma-swiper-nav-y, 10px);
+}
+
+.jltma-swiper-carousel.jltma-arrows-placement-outside[class*=jltma-arrows-align-bottom-] > .jltma-swiper__navigation {
+  margin-top: var(--jltma-swiper-arrows-y, 10px);
+}
+
+.jltma-swiper-carousel[class*=jltma-arrows-dots-align-top-]:has(> .jltma-swiper__navigation),
+.jltma-swiper-carousel.jltma-arrows-placement-outside[class*=jltma-arrows-align-top-]:has(> .jltma-swiper__navigation) {
+  padding-top: calc(max(var(--jltma-swiper-arrow-box, 72px), var(--jltma-swiper-fraction-height)) + 10px);
+}
+.jltma-swiper-carousel[class*=jltma-arrows-dots-align-top-]:has(> .jltma-swiper__navigation) > .jltma-swiper__navigation,
+.jltma-swiper-carousel.jltma-arrows-placement-outside[class*=jltma-arrows-align-top-]:has(> .jltma-swiper__navigation) > .jltma-swiper__navigation {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.jltma-swiper-carousel[class*=jltma-arrows-dots-align-top-]:has(> .jltma-swiper__pagination--arrows-fraction) {
+  padding-top: calc(max(var(--jltma-swiper-arrow-box, 72px), var(--jltma-swiper-fraction-height)) + var(--jltma-swiper-nav-y, 10px));
+}
+
+.jltma-swiper-carousel.jltma-arrows-placement-outside[class*=jltma-arrows-align-top-]:has(> .jltma-swiper__navigation) {
+  padding-top: calc((var(--jltma-swiper-arrow-box, 72px) + var(--jltma-swiper-arrows-y, 10px)) * var(--jltma-swiper-arrows-shown, 1));
+}
+
+.jltma-swiper-carousel.jltma-arrows-placement-outside > .jltma-swiper__navigation[class*=-left],
+.jltma-swiper-carousel > .jltma-swiper__pagination--arrows-fraction:not(.jltma-position-center)[class*=-left] {
+  padding-left: var(--jltma-swiper-arrows-x, var(--jltma-swiper-nav-x, 0px));
+}
+.jltma-swiper-carousel.jltma-arrows-placement-outside > .jltma-swiper__navigation[class*=-right],
+.jltma-swiper-carousel > .jltma-swiper__pagination--arrows-fraction:not(.jltma-position-center)[class*=-right] {
+  padding-right: var(--jltma-swiper-arrows-x, var(--jltma-swiper-nav-x, 0px));
+}
+
+.jltma-swiper-carousel.jltma-arrows-placement-inside:not(.jltma-arrows-align-center) > .jltma-swiper__navigation {
+  position: absolute;
+  left: var(--jltma-swiper-arrows-x, 10px);
+  right: var(--jltma-swiper-arrows-x, 10px);
+}
+
+.jltma-swiper-carousel.jltma-arrows-placement-inside[class*=jltma-arrows-align-top-] > .jltma-swiper__navigation {
+  top: var(--jltma-swiper-arrows-y, 10px);
+}
+
+.jltma-swiper-carousel.jltma-arrows-placement-inside[class*=jltma-arrows-align-bottom-] > .jltma-swiper__navigation {
+  top: auto !important;
+  bottom: var(--jltma-swiper-arrows-y, 10px);
+}
+
+/* Dots only */
+.jltma-swiper-carousel > .jltma-swiper__pagination--dots {
+  display: block;
+  width: auto;
+  margin-top: var(--jltma-swiper-dots-offset, 30px);
+  text-align: center;
+}
+.jltma-swiper-carousel > .jltma-swiper__pagination--dots[class*=-left] {
+  text-align: left;
+}
+.jltma-swiper-carousel > .jltma-swiper__pagination--dots[class*=-right] {
+  text-align: right;
+}
+
+.jltma-swiper-carousel[class*=jltma-dots-align-top-]:has(> .jltma-swiper__navigation) {
+  padding-top: calc(var(--jltma-swiper-dots-offset, 30px) + var(--jltma-swiper-dots-height));
+}
+.jltma-swiper-carousel[class*=jltma-dots-align-top-]:has(> .jltma-swiper__navigation) > .jltma-swiper__pagination--dots {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin-top: 0;
+}
+
+/* Progress bar */
+.jltma-swiper-carousel > .swiper-pagination-progressbar {
+  margin-top: var(--jltma-swiper-progress-offset, 15px);
+}
+
+.jltma-swiper-carousel.jltma-progress-align-top:has(> .jltma-swiper__navigation) {
+  padding-top: calc(var(--jltma-swiper-progress-offset, 15px) + 4px);
+}
+.jltma-swiper-carousel.jltma-progress-align-top:has(> .jltma-swiper__navigation) > .swiper-pagination-progressbar {
+  position: absolute;
+  top: 0;
+  margin-top: 0;
+}
+
+.swiper > .jltma-swiper__navigation--outside[class*=jltma-swiper__navigation--top-] {
+  top: 0;
+}
+.swiper > .jltma-swiper__navigation--outside[class*=jltma-swiper__navigation--bottom-] {
+  bottom: 0;
+}
+.swiper > .jltma-swiper__navigation--outside.jltma-swiper__navigation--center {
+  left: 0;
+  right: 0;
+  width: auto;
+}
+.swiper > .jltma-swiper__navigation--outside.jltma-swiper__navigation--center .jltma-arrow--prev {
+  margin-left: 0;
+}
+.swiper > .jltma-swiper__navigation--outside.jltma-swiper__navigation--center .jltma-arrow--next {
+  margin-right: 0;
 }

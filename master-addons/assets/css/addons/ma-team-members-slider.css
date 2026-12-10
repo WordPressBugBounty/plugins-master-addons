@@ -107,28 +107,34 @@
   margin-bottom: 12px;
 }
 
-.jltma-team-members-slider-section .jltma-team-member-social {
+.elementor-widget-ma-team-members-slider .jltma-team-member-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
   margin: 0;
   padding: 0;
 }
-.jltma-team-members-slider-section .jltma-team-member-social li {
-  float: left;
-  margin-right: 5px;
+.elementor-widget-ma-team-members-slider .jltma-team-member-social li {
+  margin: 0;
   list-style: none;
 }
-.jltma-team-members-slider-section .jltma-team-member-social li:last-child {
-  margin-right: 0;
-}
-.jltma-team-members-slider-section .jltma-team-member-social li a {
+.elementor-widget-ma-team-members-slider .jltma-team-member-social li a {
   background-color: #fff;
   border-radius: 50%;
   box-shadow: 0px 0 1px 0px rgba(0, 0, 0, 0.16);
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 40px;
   height: 40px;
-  line-height: 40px;
-  text-align: center;
+  font-size: 16px;
+  line-height: 1;
   transition: 0.3s ease;
+}
+.elementor-widget-ma-team-members-slider .jltma-team-member-social li a svg {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
 }
 
 .team-member-circle-animation .jltma-team-member-circle-animation .jltma-team-member-thumb {

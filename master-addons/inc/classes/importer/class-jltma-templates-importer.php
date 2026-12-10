@@ -68,6 +68,11 @@ class Templates_Importer {
             // Mark imported content
             $this->mark_imported_content($imported_pages);
 
+            // Global colours/fonts changed; drop cached CSS so every page rebuilds against them.
+            if (class_exists('\Elementor\Plugin')) {
+                \Elementor\Plugin::$instance->files_manager->clear_cache();
+            }
+
             return array(
                 'success' => true,
                 'imported_pages' => $imported_pages,

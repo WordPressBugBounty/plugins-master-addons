@@ -72,6 +72,9 @@
   fill: #fff;
   height: 20px;
   width: 20px;
+  max-width: 100%;
+  max-height: 100%;
+  flex-shrink: 0;
 }
 .jltma-timeline .jltma-timeline-post-type-icon:hover {
   animation: none;
@@ -499,6 +502,7 @@
 @media (max-width: 1024px) {
   .jltma-timeline .jltma-timeline__line {
     right: 20px;
+    right: calc(var(--jltma-timeline-point-size, 40px) / 2);
   }
   .timeline-item__meta-wrapper {
     display: none !important;
@@ -508,3 +512,8 @@
   }
 }
 /* End of MA Timeline */
+.jltma-timeline .jltma-post-btn,
+.jltma-timeline .jltma-post-btn:hover,
+.jltma-timeline .jltma-post-btn:focus {
+  text-decoration: none;
+}

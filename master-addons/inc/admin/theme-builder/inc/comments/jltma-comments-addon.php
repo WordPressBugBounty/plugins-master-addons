@@ -1207,12 +1207,10 @@ class Master_Addons_Comments extends Widget_Base
 			[
 				'label'  => esc_html__('Like/Dislike Icon Color', 'master-addons' ),
 				'type'   => Controls_Manager::COLOR,
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
-				'default'   => '#393c3f',
+				// No default: the old .fa selector never matched the far icons, so a
+				// default would recolour every existing site.
 				'selectors' => [
-					'{{WRAPPER}} .jltma-like-dislike-wrapper .fa' => 'color: {{VALUE}};'
+					'{{WRAPPER}} .jltma-like-dislike-wrapper .fa, {{WRAPPER}} .jltma-like-dislike-wrapper .jltma-liked-wrap, {{WRAPPER}} .jltma-like-dislike-wrapper .jltma-disliked-wrap' => 'color: {{VALUE}};'
 				],
 				'condition'     => [
 					'jltma_comment_ratings' => 'show'
@@ -1331,9 +1329,6 @@ class Master_Addons_Comments extends Widget_Base
 			[
 				'label'  => esc_html__('Replies Background', 'master-addons' ),
 				'type'   => Controls_Manager::COLOR,
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
 				'default'   => '',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-children.jltma-comment-list' => 'background: {{VALUE}} !important;'
@@ -1432,9 +1427,6 @@ class Master_Addons_Comments extends Widget_Base
 			[
 				'label'  => esc_html__('Reply BG Color', 'master-addons' ),
 				'type'   => Controls_Manager::COLOR,
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
 				'default'   => '',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-comment-footer .jltma-reply-button,
@@ -1516,9 +1508,6 @@ class Master_Addons_Comments extends Widget_Base
 			[
 				'label'  => esc_html__('Reply BG Color', 'master-addons' ),
 				'type'   => Controls_Manager::COLOR,
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
 				'default'   => '',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-comment-footer .jltma-reply-button:hover,
@@ -2253,9 +2242,6 @@ class Master_Addons_Comments extends Widget_Base
 			[
 				'label'  => esc_html__('BG Color', 'master-addons' ),
 				'type'   => Controls_Manager::COLOR,
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
 				'default'   => '',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-comment-pagination-wrapper.jltma-page-number li a' => 'background: {{VALUE}};'
@@ -2268,9 +2254,6 @@ class Master_Addons_Comments extends Widget_Base
 			[
 				'label'  => esc_html__('Text Color', 'master-addons' ),
 				'type'   => Controls_Manager::COLOR,
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
 				'default'   => '',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-comment-pagination-wrapper.jltma-page-number li a' => 'color: {{VALUE}};'
@@ -2323,9 +2306,6 @@ class Master_Addons_Comments extends Widget_Base
 			[
 				'label'  => esc_html__('BG Color', 'master-addons' ),
 				'type'   => Controls_Manager::COLOR,
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
 				'default'   => '',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-comment-pagination-wrapper.jltma-page-number li a:hover' => 'background: {{VALUE}};'
@@ -2338,9 +2318,6 @@ class Master_Addons_Comments extends Widget_Base
 			[
 				'label'  => esc_html__('Text Color', 'master-addons' ),
 				'type'   => Controls_Manager::COLOR,
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
 				'default'   => '',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-comment-pagination-wrapper.jltma-page-number li a:hover' => 'color: {{VALUE}};'
@@ -2393,9 +2370,6 @@ class Master_Addons_Comments extends Widget_Base
 			[
 				'label'  => esc_html__('BG Color', 'master-addons' ),
 				'type'   => Controls_Manager::COLOR,
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
 				'default'   => '',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-comment-pagination-wrapper.jltma-page-number li a.jltma-current-page' => 'background: {{VALUE}};'
@@ -2408,9 +2382,6 @@ class Master_Addons_Comments extends Widget_Base
 			[
 				'label'  => esc_html__('Text Color', 'master-addons' ),
 				'type'   => Controls_Manager::COLOR,
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
 				'default'   => '',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-comment-pagination-wrapper.jltma-page-number li a.jltma-current-page' => 'color: {{VALUE}};'

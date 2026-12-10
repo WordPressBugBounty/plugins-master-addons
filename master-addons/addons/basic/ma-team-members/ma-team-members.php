@@ -138,6 +138,7 @@ class Team_Member extends Master_Widget
 				'default'       => 'left',
 				'selectors'     => [
 					'{{WRAPPER}} .jltma-team-member-content:not(.jltma-team-member-social li a)' => 'text-align: {{VALUE}};',
+					'{{WRAPPER}} .jltma-team-member-circle, {{WRAPPER}} .jltma-team-member-circle-animation' => 'text-align: {{VALUE}};',
 				],
 			]
 		);
@@ -171,8 +172,8 @@ class Team_Member extends Master_Widget
 				'type'          	=> Controls_Manager::ICONS,
 				'fa4compatibility' 	=> 'icon',
 				'default'       	=> [
-					'value'     => 'eicon-wordpress',
-					'library'   => 'brand',
+					'value'     => 'fab fa-wordpress',
+					'library'   => 'fa-brands',
 				]
 			]
 		);
@@ -200,19 +201,19 @@ class Team_Member extends Master_Widget
 				],
 				'default' => [
 					[
-						'social' => 'eicon-facebook',
+						'social' => [ 'value' => 'fab fa-facebook-f', 'library' => 'fa-brands' ],
 						'link' 	 => '',
 					],
 					[
-						'social' => 'icon-twitter',
+						'social' => [ 'value' => 'fab fa-twitter', 'library' => 'fa-brands' ],
 						'link' 	 => '',
 					],
 					[
-						'social' => 'eicon-yoast',
+						'social' => [ 'value' => 'fab fa-linkedin-in', 'library' => 'fa-brands' ],
 						'link' 	 => '',
 					],
 					[
-						'social' => 'eicon-e-youtube',
+						'social' => [ 'value' => 'fab fa-youtube', 'library' => 'fa-brands' ],
 						'link' 	 => '',
 					],
 				],
@@ -225,12 +226,16 @@ class Team_Member extends Master_Widget
 		$this->add_control(
 			'ma_el_team_members_social_align',
 			[
-				'label'         => __('Content Alignment', 'master-addons' ),
+				'label'         => __('Icon Alignment', 'master-addons' ),
 				'type'          => Controls_Manager::CHOOSE,
 				'options'       => Helper::jltma_content_alignment(),
-				'default'       => 'left',
+				'selectors_dictionary' => [
+					'left'   => 'text-align: left; justify-content: flex-start;',
+					'center' => 'text-align: center; justify-content: center;',
+					'right'  => 'text-align: right; justify-content: flex-end;',
+				],
 				'selectors'     => [
-					'{{WRAPPER}} .jltma-team-member-social' => 'text-align: {{VALUE}};',
+					'{{WRAPPER}} .jltma-team-member-social' => '{{VALUE}}',
 				],
 			]
 		);
@@ -263,6 +268,27 @@ class Team_Member extends Master_Widget
 					'{{WRAPPER}} .jltma-team-member-circle .jltma-team-member-thumb svg.team-avatar-bg' => 'fill: {{VALUE}};',
 				],
 				'condition' => [
+					'ma_el_team_members_preset' => '-circle',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_team_members_avatar_bg_size',
+			[
+				'label'      => esc_html__('Gradient Size', 'master-addons' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px'],
+				'range'      => [
+					'px' => [
+						'min' => 100,
+						'max' => 400,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-team-member-circle .jltma-team-member-thumb' => '--jltma-tm-circle-size: {{SIZE}}{{UNIT}}; --jltma-tm-circle-scale: calc({{SIZE}} / 122);',
+				],
+				'condition'  => [
 					'ma_el_team_members_preset' => '-circle',
 				],
 			]
@@ -306,6 +332,47 @@ class Team_Member extends Master_Widget
 			]
 		);
 
+		$this->add_responsive_control(
+			'jltma_team_members_circle_padding',
+			[
+				'label'      => __('Item Padding', 'master-addons' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', 'em', '%'],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-team-member-circle, {{WRAPPER}} .jltma-team-member-circle-2' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+				'condition'  => [
+					'ma_el_team_members_preset' => ['-circle', '-circle-2'],
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Box_Shadow::get_type(),
+			[
+				'name'      => 'jltma_team_members_circle_shadow',
+				'label'     => __('Circle Box Shadow', 'master-addons' ),
+				'selector'  => '{{WRAPPER}} .jltma-team-member-circle-2',
+				'condition' => [
+					'ma_el_team_members_preset' => '-circle-2',
+				],
+			]
+		);
+
+		$this->add_control(
+			'jltma_team_members_overlay_bg',
+			[
+				'label'     => esc_html__('Overlay Background Color', 'master-addons' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} .jltma-team-member-basic-2 .jltma-team-member-content:before' => 'background-color: {{VALUE}};',
+				],
+				'condition' => [
+					'ma_el_team_members_preset' => '-basic-2',
+				],
+			]
+		);
+
 		$this->end_controls_section();
 
 		// Thumb Options
@@ -315,6 +382,54 @@ class Team_Member extends Master_Widget
 			[
 				'label' => __('Thumb', 'master-addons' ),
 				'tab' => Controls_Manager::TAB_STYLE,
+			]
+		);
+
+		$this->add_responsive_control(
+			'jltma_team_members_thumb_image_width',
+			[
+				'label'      => __('Image Width', 'master-addons' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', '%'],
+				'range'      => [
+					'px' => [
+						'min' => 20,
+						'max' => 800,
+					],
+					'%'  => [
+						'min' => 5,
+						'max' => 100,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-team-member-thumb img' => 'width: {{SIZE}}{{UNIT}}; max-width: 100%;',
+					'{{WRAPPER}} .jltma-team-member-circle-2 .jltma-team-member-thumb img' => 'height: auto;',
+				],
+				'condition'  => [
+					'ma_el_team_members_preset!' => '-circle',
+				],
+			]
+		);
+
+		// Circle Gradient: photo is absolutely positioned, so size sets width + height.
+		$this->add_responsive_control(
+			'jltma_team_members_circle_image_size',
+			[
+				'label'      => __('Image Size', 'master-addons' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px'],
+				'range'      => [
+					'px' => [
+						'min' => 40,
+						'max' => 400,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-team-member-circle .jltma-team-member-thumb img' => 'width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}};',
+				],
+				'condition'  => [
+					'ma_el_team_members_preset' => '-circle',
+				],
 			]
 		);
 
@@ -752,7 +867,7 @@ class Team_Member extends Master_Widget
 			[
 				'label' => esc_html__('Icon Color', 'master-addons' ),
 				'type' => Controls_Manager::COLOR,
-				'default' => '#999',
+				'default' => '#ffffff',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-team-member-social li a' => 'color: {{VALUE}};',
 					'{{WRAPPER}} .jltma-team-member-social li a svg' => 'fill: {{VALUE}};',
@@ -775,6 +890,18 @@ class Team_Member extends Master_Widget
 				// 'condition' => [
 				// 	'ma_el_team_members_preset' => '-social-left',
 				// ],
+			]
+		);
+
+		$this->add_responsive_control(
+			'jltma_team_member_social_border_radius',
+			[
+				'label'      => __('Border Radius', 'master-addons' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', '%'],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-team-member-social li a' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
 			]
 		);
 
@@ -814,8 +941,8 @@ class Team_Member extends Master_Widget
 					],
 				],
 				'selectors' => [
-					'{{WRAPPER}} .jltma-team-member-social li a' => 'font-size: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jltma-team-member-social li a svg' => 'height: {{SIZE}}{{UNIT}}; width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-team-member-social li a:hover' => 'font-size: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-team-member-social li a:hover svg' => 'height: {{SIZE}}{{UNIT}}; width: {{SIZE}}{{UNIT}};',
 				],
 			]
 		);
@@ -837,17 +964,28 @@ class Team_Member extends Master_Widget
 		);
 
 		$this->add_control(
+			'jltma_team_member_social_hover_bg',
+			[
+				'label' => esc_html__('Hover Background Color', 'master-addons' ),
+				'type' => Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} .jltma-team-member-social li a:hover' => 'background: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_control(
 			'ma_el_team_member_social_hover_color_1',
 			[
 				'label' => esc_html__('Hover BG Color', 'master-addons' ),
 				'type' => Controls_Manager::COLOR,
 				'default' => '#ff6d55',
 				'selectors' => [
-					'{{WRAPPER}} .jltma-team-member-social-left .jltma-team-member-social li a:hover' => 'background: {{VALUE}};',
-					'{{WRAPPER}} .jltma-team-member-social-left .jltma-team-member-social li a:hover svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jltma-team-member-social-left .jltma-team-member-social li a:hover,
+						{{WRAPPER}} .jltma-team-member-social-right .jltma-team-member-social li a:hover' => 'background: {{VALUE}};',
 				],
 				'condition' => [
-					'ma_el_team_members_preset' => '-social-left'
+					'ma_el_team_members_preset' => ['-social-left', '-social-right']
 				],
 			]
 		);
@@ -860,7 +998,6 @@ class Team_Member extends Master_Widget
 				'default' => '#ff6d55',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-team-member-rounded .jltma-team-member-social li a:hover' => 'background: {{VALUE}};',
-					'{{WRAPPER}} .jltma-team-member-rounded .jltma-team-member-social li a:hover svg' => 'fill: {{VALUE}};',
 				],
 				'condition' => [
 					'ma_el_team_members_preset' => '-rounded'
@@ -932,6 +1069,10 @@ class Team_Member extends Master_Widget
 
         $migrated = isset($settings['__fa4_migrated']['social']);
         $is_new   = empty($settings['icon']) && Icons_Manager::is_migration_allowed();
+
+		// Basic Four / Five have no room for the description, so it is never printed there.
+		$show_about = '' !== trim((string) $settings['ma_el_team_member_description'])
+			&& !in_array($settings['ma_el_team_members_preset'], ['-basic-4', '-basic-5'], true);
 
 		if ($settings['ma_el_team_members_preset'] == '-style6') { ?>
 
@@ -1005,29 +1146,34 @@ class Team_Member extends Master_Widget
 
 					</div>
 					<div class="jltma-team-member-content">
+						<?php if ( '' !== trim( (string) $settings['ma_el_team_member_name'] ) ) : ?>
 						<h2 class="jltma-team-member-name">
 							<?php echo $this->parse_text_editor($settings['ma_el_team_member_name']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor safe HTML ?>
 						</h2>
+						<?php endif; ?>
 
+						<?php if ( '' !== trim( (string) $settings['ma_el_team_member_designation'] ) ) : ?>
 						<span class="jltma-team-member-designation">
 							<?php echo $this->parse_text_editor($settings['ma_el_team_member_designation']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor safe HTML ?>
 						</span>
+						<?php endif; ?>
 
-						<p class="jltma-team-member-about">
-							<?php echo $this->parse_text_editor($settings['ma_el_team_member_description']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor safe HTML ?>
-						</p>
+						<?php if ($show_about) : ?>
+							<p class="jltma-team-member-about">
+								<?php echo $this->parse_text_editor($settings['ma_el_team_member_description']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor safe HTML ?>
+							</p>
+						<?php endif; ?>
 
 						<?php if ($settings['ma_el_team_member_enable_social_profiles'] == 'yes') { ?>
 							<ul class="list-inline jltma-team-member-social">
 								<?php foreach ($settings['ma_el_team_member_social_profile_links'] as $item) { ?>
 
-									<?php $target = $item['link']['is_external'] ? ' target="_blank"' : ''; ?>
 									<li>
-										<a href="<?php echo esc_url($item['link']['url']); ?>" <?php echo esc_attr($target); ?>>
+										<a href="<?php echo esc_url($item['link']['url']); ?>"<?php echo !empty($item['link']['is_external']) ? ' target="_blank" rel="noopener"' : ''; ?>>
 											<?php
-													if ($is_new || $migrated){
-															Icons_Manager::render_icon($item['social'], ['aria-hidden' => 'true']);
-													} else { ?>
+													if (is_array($item['social']) && !empty($item['social']['value'])) {
+															$this->render_icon($item['social'], ['aria-hidden' => 'true']);
+													} elseif (!empty($item['icon'])) { ?>
 															<i class="<?php echo esc_attr($item['icon']); ?>" aria-hidden="true"></i>
 													<?php } ?>
 										</a>
@@ -1102,8 +1248,9 @@ class Team_Member extends Master_Widget
 
 			<# } else{ #>
 
-				<div id="jltma-team-member" class="jltma-team-item">
-					<div class="jltma-team-member{{ settings.ma_el_team_members_preset }}">
+				<# var showAbout = settings.ma_el_team_member_description && '-basic-4' !== settings.ma_el_team_members_preset && '-basic-5' !== settings.ma_el_team_members_preset; #>
+				<div id="jltma-team-member" class="jltma-team-item text-center <# if ( '-rounded' === settings.ma_el_team_members_preset ) { #>rounded<# } #>">
+					<div class="jltma-team-member{{ settings.ma_el_team_members_preset }} <# if ( '-basic-4' === settings.ma_el_team_members_preset ) { #>bb<# } #>">
 						<div class="jltma-team-member-thumb">
 							<# if ( '-circle'==settings.ma_el_team_members_preset ) { #>
 								<svg xmlns="http://www.w3.org/2000/svg" class="team-avatar-bg">
@@ -1120,16 +1267,23 @@ class Team_Member extends Master_Widget
 
 						</div>
 						<div class="jltma-team-member-content">
-							<h2 class="jltma-team-member-name">{{{ settings.ma_el_team_member_name }}}</h2>
-							<span class="jltma-team-member-designation">{{{ settings.ma_el_team_member_designation }}}</span>
-							<p class="jltma-team-member-about">{{{ settings.ma_el_team_member_description }}}</p>
+							<# if ( settings.ma_el_team_member_name && settings.ma_el_team_member_name.trim() ) { #>
+								<h2 class="jltma-team-member-name">{{{ settings.ma_el_team_member_name }}}</h2>
+							<# } #>
+							<# if ( settings.ma_el_team_member_designation && settings.ma_el_team_member_designation.trim() ) { #>
+								<span class="jltma-team-member-designation">{{{ settings.ma_el_team_member_designation }}}</span>
+							<# } #>
+							<# if ( showAbout ) { #>
+								<p class="jltma-team-member-about">{{{ settings.ma_el_team_member_description }}}</p>
+							<# } #>
 							<# if ( 'yes'==settings.ma_el_team_member_enable_social_profiles ) { #>
 								<ul class="list-inline jltma-team-member-social">
 									<# _.each( settings.ma_el_team_member_social_profile_links, function( item, index ) { #>
 
 										<# var target=item.link.is_external ? ' target="_blank"' : '' #>
 											<li>
-												<a href="{{ item.link.url }}" {{{ target }}}><i class="{{ item.social.value }}"></i></a>
+												<# var iconHTML = elementor.helpers.renderIcon( view, item.social, { 'aria-hidden': true }, 'i', 'object' ); #>
+												<a href="{{ item.link.url }}" {{{ target }}}><# if ( iconHTML && iconHTML.rendered ) { #>{{{ iconHTML.value }}}<# } else if ( item.social && item.social.value ) { #><i class="{{ item.social.value }}"></i><# } #></a>
 											</li>
 
 											<# }); #>

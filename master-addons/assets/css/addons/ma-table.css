@@ -1,4 +1,7 @@
 /* MA Table */
+.jltma-table {
+  margin: 0;
+}
 .jltma-table th {
   color: #fff;
   font-weight: bold;
@@ -9,6 +12,18 @@
   padding: 10px;
   border: 1px solid #ccc;
   font-size: 18px;
+}
+
+.jltma-table td + td,
+.jltma-table th + th {
+  border-left-width: 0;
+}
+
+.jltma-table tr + tr > td,
+.jltma-table tr + tr > th,
+.jltma-table thead + tbody tr:first-child > td,
+.jltma-table thead + tbody tr:first-child > th {
+  border-top-width: 0;
 }
 
 table tbody > tr:nth-child(odd) > td,

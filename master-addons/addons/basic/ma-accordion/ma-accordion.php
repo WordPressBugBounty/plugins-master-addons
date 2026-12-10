@@ -328,16 +328,79 @@ class Advanced_Accordion extends Master_Widget
 			]
 		);
 
+		$this->add_responsive_control(
+			'accordion_item_position',
+			[
+				'label'                => esc_html__('Item Position', 'master-addons'),
+				'type'                 => Controls_Manager::CHOOSE,
+				'separator'            => 'before',
+				'default'              => 'space-between',
+				'options'              => [
+					'start' => [
+						'title' => esc_html__('Start', 'master-addons'),
+						'icon'  => 'eicon-justify-start-h',
+					],
+					'center' => [
+						'title' => esc_html__('Center', 'master-addons'),
+						'icon'  => 'eicon-justify-center-h',
+					],
+					'end' => [
+						'title' => esc_html__('End', 'master-addons'),
+						'icon'  => 'eicon-justify-end-h',
+					],
+					'space-between' => [
+						'title' => esc_html__('Space Between', 'master-addons'),
+						'icon'  => 'eicon-justify-space-between-h',
+					],
+				],
+				'selectors_dictionary' => [
+					'start'         => 'flex-start',
+					'center'        => 'center',
+					'end'           => 'flex-end',
+					'space-between' => 'space-between',
+				],
+				'selectors'            => [
+					'{{WRAPPER}} .jltma-advanced-accordion .jltma-accordion-tab-title' => 'justify-content: {{VALUE}};',
+					'{{WRAPPER}} .jltma-advanced-accordion .jltma-accordion-tab-title .jltma-accordion-title-icon, {{WRAPPER}} .jltma-advanced-accordion .jltma-accordion-tab-title .jltma-accordion-title-text' => 'width: auto;',
+					// A start icon shares the title wrapper with the text, so the wrapper fills the row and positions them.
+					'{{WRAPPER}} .ma-accordion-icon-align-left .jltma-accordion-tab-title .jltma-accordion-title-icon' => 'flex-grow: 1; justify-content: {{VALUE}};',
+				],
+			]
+		);
+
 		$this->add_control(
 			'toggle_icon_show',
 			[
 				'label' => esc_html__('Show Active/Inactive Icon?', 'master-addons'),
 				'type' => Controls_Manager::SWITCHER,
 				'default' => 'yes',
-				'separator' => 'before',
 				'label_on' => __('Show', 'master-addons'),
 				'label_off' => __('Hide', 'master-addons'),
 				'return_value' => 'yes',
+			]
+		);
+
+		$this->add_control(
+			'toggle_icon_position',
+			[
+				'label'       => __('Icon Position', 'master-addons'),
+				'type'        => Controls_Manager::CHOOSE,
+				'options'     => [
+					'left' => [
+						'title' => __('Start', 'master-addons'),
+						'icon'  => 'eicon-h-align-left',
+					],
+					'right' => [
+						'title' => __('End', 'master-addons'),
+						'icon'  => 'eicon-h-align-right',
+					],
+				],
+				'default'     => 'right',
+				'toggle'      => false,
+				'render_type' => 'template',
+				'condition'   => [
+					'toggle_icon_show' => 'yes'
+				]
 			]
 		);
 
@@ -855,35 +918,6 @@ class Advanced_Accordion extends Master_Widget
 			]
 		);
 
-		$this->add_control(
-			'toggle_icon_position',
-			array(
-				'label' => __('Icon Position', 'master-addons'),
-				'type' => Controls_Manager::CHOOSE,
-				'options' => array(
-					'left' => array(
-						'title' => __('Left', 'master-addons'),
-						'icon' => 'eicon-h-align-left',
-					),
-					'none' => array(
-						'title' => __('None', 'master-addons'),
-						'icon' => 'eicon-ban',
-					),
-					'right' => array(
-						'title' => __('Right', 'master-addons'),
-						'icon' => 'eicon-h-align-right',
-					)
-				),
-				'default' => 'right',
-				'separator' => 'after',
-				'toggle' => false,
-				'render_type' => 'template',
-				'condition' => [
-					'toggle_icon_show' => 'yes'
-				]
-			)
-		);
-
 		$this->add_responsive_control(
 			'toggle_icon_size',
 			[
@@ -903,6 +937,7 @@ class Advanced_Accordion extends Master_Widget
 				],
 				'selectors' => [
 					'{{WRAPPER}} .jltma-advanced-accordion .jltma-accordion-tab-title .jltma-accordion-toggle-icon' => 'font-size: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-advanced-accordion .jltma-accordion-tab-title .jltma-accordion-toggle-icon svg' => 'width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}};',
 				],
 				'condition' => [
 					'toggle_icon_show' => 'yes'
@@ -928,8 +963,7 @@ class Advanced_Accordion extends Master_Widget
 					]
 				],
 				'selectors' => [
-					'{{WRAPPER}} .ma-accordion-icon-align-left .jltma-accordion-tab-title .jltma-accordion-toggle-icon' => 'margin-left: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .ma-accordion-icon-align-right .jltma-accordion-tab-title .jltma-accordion-toggle-icon' => 'margin-right: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-advanced-accordion .jltma-accordion-tab-title, {{WRAPPER}} .jltma-advanced-accordion .jltma-accordion-tab-title .jltma-accordion-title-icon' => 'gap: {{SIZE}}{{UNIT}};',
 				],
 				'condition' => [
 					'toggle_icon_show' => 'yes'
@@ -1001,6 +1035,7 @@ class Advanced_Accordion extends Master_Widget
 				'default' => '#444',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-advanced-accordion .jltma-accordion-tab-title .jltma-accordion-toggle-icon' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .jltma-advanced-accordion .jltma-accordion-tab-title .jltma-accordion-toggle-icon svg' => 'fill: {{VALUE}};',
 				],
 				'condition' => [
 					'toggle_icon_show' => 'yes'
@@ -1035,6 +1070,7 @@ class Advanced_Accordion extends Master_Widget
 				'type' => Controls_Manager::COLOR,
 				'selectors' => [
 					'{{WRAPPER}} .jltma-advanced-accordion .jltma-accordion-item:hover .jltma-accordion-tab-title .jltma-accordion-toggle-icon' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .jltma-advanced-accordion .jltma-accordion-item:hover .jltma-accordion-tab-title .jltma-accordion-toggle-icon svg' => 'fill: {{VALUE}};',
 				],
 				'condition' => [
 					'toggle_icon_show' => 'yes'
@@ -1068,7 +1104,8 @@ class Advanced_Accordion extends Master_Widget
 				'label' => esc_html__('Icon Color', 'master-addons'),
 				'type' => Controls_Manager::COLOR,
 				'selectors' => [
-					'{{WRAPPER}} .jltma-advanced-accordion .jltma-accordion-tab-title.active .jltma-accordion-toggle-icon' => 'color: {{VALUE}};'
+					'{{WRAPPER}} .jltma-advanced-accordion .jltma-accordion-tab-title.active .jltma-accordion-toggle-icon' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .jltma-advanced-accordion .jltma-accordion-tab-title.active .jltma-accordion-toggle-icon svg' => 'fill: {{VALUE}};'
 				],
 				'condition' => [
 					'toggle_icon_show' => 'yes'

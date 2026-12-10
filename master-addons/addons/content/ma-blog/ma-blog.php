@@ -201,11 +201,51 @@ class Blog extends Master_Widget
 				'mobile_default' => '100%',
 				'render_type' => 'template',
 				'label_block' => true,
+				// Grid and list layouts are a CSS grid and masonry divides the row by this
+				// count (see ma-blog.scss), so every active Elementor breakpoint just sets
+				// the column count. Carousel slides keep the swiper sizing.
+				'selectors_dictionary' => [
+					'100%' => '1',
+					'50%' => '2',
+					'33.33%' => '3',
+					'25%' => '4',
+				],
 				'selectors' => [
-					// The grid items are flex children of .jltma-blog-wrapper, so their width
-					// comes from flex-basis and max-width, not from width alone. Carousel
-					// slides live in a different wrapper and keep the swiper sizing.
-					'{{WRAPPER}} .jltma-blog-wrapper > .jltma-post-outer-container' => 'flex: 0 0 {{VALUE}}; max-width: {{VALUE}}; width: {{VALUE}};'
+					'{{WRAPPER}} .jltma-blog-wrapper' => '--jltma-blog-cols: {{VALUE}};'
+				],
+			]
+		);
+
+		$this->add_control(
+			'ma_el_blog_title_meta_order',
+			[
+				'label' => __('Card Order', 'master-addons'),
+				'type' => Controls_Manager::SELECT,
+				// Keys kept from the old Title/Meta choice so saved pages keep their order.
+				'options' => [
+					'title_first'      => __('Image, Title, Meta', 'master-addons'),
+					'meta_first'       => __('Image, Meta, Title', 'master-addons'),
+					'title_image_meta' => __('Title, Image, Meta', 'master-addons'),
+					'meta_image_title' => __('Meta, Image, Title', 'master-addons'),
+					'title_meta_image' => __('Title, Meta, Image', 'master-addons'),
+					'meta_title_image' => __('Meta, Title, Image', 'master-addons'),
+				],
+				'default' => 'title_first',
+				// The prefix class lets the CSS flatten the card when the image moves.
+				'prefix_class' => 'jltma-blog-order-',
+				'selectors_dictionary' => [
+					'title_first'      => '--jltma-blog-image-order: 0; --jltma-blog-title-order: 1; --jltma-blog-meta-order: 2;',
+					'meta_first'       => '--jltma-blog-image-order: 0; --jltma-blog-title-order: 2; --jltma-blog-meta-order: 1;',
+					'title_image_meta' => '--jltma-blog-image-order: 2; --jltma-blog-title-order: 1; --jltma-blog-meta-order: 3;',
+					'meta_image_title' => '--jltma-blog-image-order: 2; --jltma-blog-title-order: 3; --jltma-blog-meta-order: 1;',
+					'title_meta_image' => '--jltma-blog-image-order: 3; --jltma-blog-title-order: 1; --jltma-blog-meta-order: 2;',
+					'meta_title_image' => '--jltma-blog-image-order: 3; --jltma-blog-title-order: 2; --jltma-blog-meta-order: 1;',
+				],
+				'selectors' => [
+					'{{WRAPPER}} .jltma-blog-post' => '{{VALUE}}',
+				],
+				'condition' => [
+					'ma_el_blog_skin' => 'classic',
 				],
 			]
 		);
@@ -215,7 +255,8 @@ class Blog extends Master_Widget
 			[
 				'label' => __('Post Meta Separator', 'master-addons'),
 				'type' => Controls_Manager::TEXT,
-				'default' => '//',
+				'default' => '',
+				'placeholder' => __('None, e.g. / or |', 'master-addons'),
 				'selectors' => [
 					"{{WRAPPER}} .jltma-post-entry-meta span:before" => "content:'{{VALUE}}';"
 				],
@@ -289,7 +330,7 @@ class Blog extends Master_Widget
 					'ma_el_post_grid_layout' => ['grid', 'list']
 				],
 				'selectors' => [
-					'{{WRAPPER}} .jltma-post-outer-container' => 'margin-bottom: {{SIZE}}{{UNIT}}'
+					'{{WRAPPER}} .jltma-blog-wrapper' => 'row-gap: {{SIZE}}{{UNIT}};'
 				]
 			]
 		);
@@ -311,7 +352,7 @@ class Blog extends Master_Widget
 					'ma_el_post_grid_layout' => ['grid', 'list']
 				],
 				'selectors' => [
-					'{{WRAPPER}} .jltma-post-outer-container' => 'padding-left: {{SIZE}}{{UNIT}}; padding-right: {{SIZE}}{{UNIT}}'
+					'{{WRAPPER}} .jltma-blog-wrapper' => 'column-gap: {{SIZE}}{{UNIT}};'
 				]
 			]
 		);
@@ -396,6 +437,40 @@ class Blog extends Master_Widget
 			]
 		);
 
+		$this->add_control(
+			'ma_el_blog_next_icon',
+			[
+				'label' => __('Next Page Icon', 'master-addons'),
+				'type' => Controls_Manager::ICONS,
+				'default' => [
+					'value' => 'fas fa-angle-right',
+					'library' => 'fa-solid',
+				],
+				'skin' => 'inline',
+				'label_block' => false,
+				'condition' => [
+					'ma_el_blog_pagination' => 'yes',
+				]
+			]
+		);
+
+		$this->add_control(
+			'ma_el_blog_prev_icon',
+			[
+				'label' => __('Previous Page Icon', 'master-addons'),
+				'type' => Controls_Manager::ICONS,
+				'default' => [
+					'value' => 'fas fa-angle-left',
+					'library' => 'fa-solid',
+				],
+				'skin' => 'inline',
+				'label_block' => false,
+				'condition' => [
+					'ma_el_blog_pagination' => 'yes',
+				]
+			]
+		);
+
 		$this->add_responsive_control(
 			'ma_el_blog_pagination_alignment',
 			[
@@ -443,6 +518,18 @@ class Blog extends Master_Widget
 			]
 		);
 		$this->jltma_swiper_navigation_controls();
+
+		// The progress bar already tracks the position; a scrollbar next to it is a
+		// second bar for the same thing.
+		$this->update_control(
+			'show_scrollbar',
+			[
+				'condition' => [
+					'navigation!' => 'progressbar',
+				],
+			]
+		);
+
 		$this->end_controls_section();
 
 		//  Global Swiper Control Settings
@@ -1203,7 +1290,7 @@ class Blog extends Master_Widget
 		$this->add_control(
 			'ma_el_blog_post_content_color',
 			[
-				'label' => __('Text Color', 'master-addons'),
+				'label' => __('Color', 'master-addons'),
 				'type' => Controls_Manager::COLOR,
 				'global' => [
 					'default' => Global_Colors::COLOR_TEXT,
@@ -1217,7 +1304,7 @@ class Blog extends Master_Widget
 		$this->add_control(
 			'ma_el_blog_post_content_bg_color',
 			[
-				'label' => __('Content Background Color', 'master-addons'),
+				'label' => __('Background', 'master-addons'),
 				'type' => Controls_Manager::COLOR,
 				'selectors' => [
 					'{{WRAPPER}} .jltma-post-content' => 'background-color: {{VALUE}};',
@@ -1233,11 +1320,95 @@ class Blog extends Master_Widget
 			]
 		);
 
+		$this->add_responsive_control(
+			'ma_el_blog_box_padding',
+			[
+				'label' => __('Padding', 'master-addons'),
+				'type' => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', 'em', '%'],
+				// Same box as Background, so the padding sits inside the colour.
+				'selectors' => [
+					'{{WRAPPER}} .jltma-post-content' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
+				]
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_blog_post_content_border_radius',
+			[
+				'label' => __('Border Radius', 'master-addons'),
+				'type' => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', 'em', '%'],
+				'selectors' => [
+					'{{WRAPPER}} .jltma-post-content' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
+				]
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_blog_title_meta_gap',
+			[
+				'label' => __('Meta Gap', 'master-addons'),
+				'separator' => 'before',
+				'type' => Controls_Manager::SLIDER,
+				'size_units' => ['px', 'em'],
+				'range' => [
+					'px' => [
+						'min' => 0,
+						'max' => 100,
+					],
+				],
+				// The gap replaces the default title/meta margins so the value is the real distance.
+				'selectors' => [
+					'{{WRAPPER}} .jltma-blog-entry-container' => 'gap: {{SIZE}}{{UNIT}};',
+					// Card Order orders that move the image flatten the card; the gap then sits on it.
+					'{{WRAPPER}} .jltma-blog-post' => '--jltma-blog-flat-gap: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-blog-entry-container > .jltma-entry-title, {{WRAPPER}} .jltma-blog-entry-container > .jltma-post-entry-meta' => 'margin-top: 0; margin-bottom: 0;',
+				],
+				'condition' => [
+					'ma_el_blog_skin' => 'classic',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_blog_content_gap',
+			[
+				'label' => __('Excerpt Gap', 'master-addons'),
+				'description' => __('Space between the title/meta block and the excerpt.', 'master-addons'),
+				'type' => Controls_Manager::SLIDER,
+				'size_units' => ['px', 'em'],
+				'range' => [
+					'px' => [
+						'min' => 0,
+						'max' => 100,
+					],
+				],
+				'selectors' => [
+					'{{WRAPPER}} .jltma-blog-inner-container' => 'margin-bottom: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-blog-entry-container > :last-child' => 'margin-bottom: 0;',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_blog_content_margin',
+			[
+				'label' => __('Excerpt Margin', 'master-addons'),
+				'type' => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', 'em', '%'],
+				'selectors' => [
+					'{{WRAPPER}} .jltma-blog-post-content-wrap' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
+				]
+			]
+		);
+
 		$this->add_control(
 			'ma_el_blog_post_content_box_color',
 			[
-				'label' => __('Box Background Color', 'master-addons'),
+				'label' => __('Box Background', 'master-addons'),
 				'type' => Controls_Manager::COLOR,
+				'separator' => 'before',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-blog-post' => 'background-color: {{VALUE}};',
 				]
@@ -1253,37 +1424,35 @@ class Blog extends Master_Widget
 		);
 
 		$this->add_responsive_control(
-			'ma_el_blog_box_padding',
-			[
-				'label' => __('Content Padding', 'master-addons'),
-				'type' => Controls_Manager::DIMENSIONS,
-				'size_units' => ['px', 'em', '%'],
-				'selectors' => [
-					'{{WRAPPER}} .jltma-blog-post-content-wrap' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
-				]
-			]
-		);
-
-		$this->add_responsive_control(
-			'ma_el_blog_content_margin',
-			[
-				'label' => __('Content Margin', 'master-addons'),
-				'type' => Controls_Manager::DIMENSIONS,
-				'size_units' => ['px', 'em', '%'],
-				'selectors' => [
-					'{{WRAPPER}} .jltma-blog-post-content-wrap' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
-				]
-			]
-		);
-
-		$this->add_responsive_control(
 			'ma_el_blog_content_box_padding',
 			[
-				'label' => __('Article Box Padding', 'master-addons'),
+				'label' => __('Box Padding', 'master-addons'),
+				'type' => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', 'em', '%'],
+				// The article box is .jltma-blog-post, the element Box Background and Box Shadow style.
+				'selectors' => [
+					'{{WRAPPER}} .jltma-blog-post' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
+				]
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Border::get_type(),
+			[
+				'name'     => 'ma_el_blog_box_border',
+				'label'    => __('Box Border', 'master-addons'),
+				'selector' => '{{WRAPPER}} .jltma-blog-post',
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_blog_box_border_radius',
+			[
+				'label' => __('Box Radius', 'master-addons'),
 				'type' => Controls_Manager::DIMENSIONS,
 				'size_units' => ['px', 'em', '%'],
 				'selectors' => [
-					'{{WRAPPER}} .jltma-blog-wrapper .jltma-post-outer-container' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
+					'{{WRAPPER}} .jltma-blog-post' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}; overflow: hidden;'
 				]
 			]
 		);
@@ -1330,6 +1499,60 @@ class Blog extends Master_Widget
 				],
 				'selectors' => [
 					'{{WRAPPER}} .jltma-blog-post-content-wrap .jltma-post-btn:hover' => 'color: {{VALUE}};',
+				]
+			]
+		);
+
+		$this->add_control(
+			'ma_el_excerpt_read_more_hover_bg_color',
+			[
+				'label' => __('Hover Background Color', 'master-addons'),
+				'type' => Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} .jltma-blog-post-content-wrap .jltma-post-btn:hover' => 'background-color: {{VALUE}};',
+				]
+			]
+		);
+
+		$this->add_control(
+			'ma_el_excerpt_read_more_hover_border_color',
+			[
+				'label' => __('Hover Border Color', 'master-addons'),
+				'type' => Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} .jltma-blog-post-content-wrap .jltma-post-btn:hover' => 'border-color: {{VALUE}};',
+				]
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_excerpt_read_more_gap',
+			[
+				'label' => __('Gap From Excerpt', 'master-addons'),
+				'type' => Controls_Manager::SLIDER,
+				'size_units' => ['px', 'em'],
+				'range' => [
+					'px' => [
+						'min' => 0,
+						'max' => 100,
+					],
+				],
+				// The excerpt paragraph's own bottom margin is dropped so the gap is the real distance.
+				'selectors' => [
+					'{{WRAPPER}} .jltma-blog-post-content-wrap .jltma-post-btn' => 'margin-top: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-blog-post-content-wrap p:last-of-type' => 'margin-bottom: 0;',
+				]
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_excerpt_read_more_border_radius',
+			[
+				'label' => __('Border Radius', 'master-addons'),
+				'type' => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', 'em', '%'],
+				'selectors' => [
+					'{{WRAPPER}} .jltma-blog-post-content-wrap .jltma-post-btn' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
 				]
 			]
 		);
@@ -1480,7 +1703,7 @@ class Blog extends Master_Widget
 				'size_units' => ['px', "em"],
 				'label_block' => true,
 				'selectors' => [
-					'{{WRAPPER}} .jltma-blog-format-link i' => 'font-size: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-blog-format-link i, {{WRAPPER}} .jltma-blog-format-link svg' => 'font-size: {{SIZE}}{{UNIT}};',
 				]
 			]
 		);
@@ -1496,6 +1719,7 @@ class Blog extends Master_Widget
 				'default' => '#4b00e7',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-blog-format-link i' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .jltma-blog-format-link svg' => 'fill: {{VALUE}};',
 				]
 			]
 		);
@@ -1520,7 +1744,7 @@ class Blog extends Master_Widget
 					'ma_el_blog_p_f_trans_icon' => 'yes',
 				],
 				'selectors' => [
-					'{{WRAPPER}} .jltma-blog-format-link i' => 'position: absolute;z-index:0;top: {{TOP}}{{UNIT}}; right: {{RIGHT}}{{UNIT}}; bottom: {{BOTTOM}}{{UNIT}}; left:{{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-blog-format-link i, {{WRAPPER}} .jltma-blog-format-link svg' => 'position: absolute;z-index:0;top: {{TOP}}{{UNIT}}; right: {{RIGHT}}{{UNIT}}; bottom: {{BOTTOM}}{{UNIT}}; left:{{LEFT}}{{UNIT}};',
 				],
 			]
 		);
@@ -1544,7 +1768,7 @@ class Blog extends Master_Widget
 					'ma_el_blog_p_f_trans_icon' => 'yes'
 				],
 				'selectors' => [
-					'{{WRAPPER}} .jltma-blog-format-link i' => 'transform: rotateZ({{SIZE}}{{UNIT}});'
+					'{{WRAPPER}} .jltma-blog-format-link i, {{WRAPPER}} .jltma-blog-format-link svg' => 'transform: rotateZ({{SIZE}}{{UNIT}});'
 				]
 
 			]
@@ -1731,6 +1955,51 @@ class Blog extends Master_Widget
 				'size_units' => ['px', 'em', '%'],
 				'selectors' => [
 					'{{WRAPPER}} .jltma-blog-pagination' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
+				]
+			]
+		);
+
+		$this->add_control(
+			'ma_el_blog_pagination_nav_icon_heading',
+			[
+				'label' => __('Next / Previous Icon', 'master-addons'),
+				'type' => Controls_Manager::HEADING,
+				'separator' => 'before',
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_blog_pagination_nav_icon_size',
+			[
+				'label' => __('Icon Size', 'master-addons'),
+				'type' => Controls_Manager::SLIDER,
+				'size_units' => ['px', 'em'],
+				'range' => [
+					'px' => [
+						'min' => 6,
+						'max' => 60,
+					],
+				],
+				'selectors' => [
+					'{{WRAPPER}} .jltma-blog-pagination .jltma-blog-pagination-icon' => 'font-size: {{SIZE}}{{UNIT}};',
+				]
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_blog_pagination_nav_icon_gap',
+			[
+				'label' => __('Icon Gap', 'master-addons'),
+				'type' => Controls_Manager::SLIDER,
+				'size_units' => ['px', 'em'],
+				'range' => [
+					'px' => [
+						'min' => 0,
+						'max' => 50,
+					],
+				],
+				'selectors' => [
+					'{{WRAPPER}} .jltma-blog-pagination .prev, {{WRAPPER}} .jltma-blog-pagination .next' => 'gap: {{SIZE}}{{UNIT}};',
 				]
 			]
 		);
@@ -1995,6 +2264,26 @@ class Blog extends Master_Widget
 		// Global Navigation Style Controls
 		$this->jltma_swiper_navigation_style_controls('blog-carousel');
 
+		$this->add_responsive_control(
+			'ma_el_blog_carousel_nav_gap',
+			[
+				'label' => __('Navigation Gap', 'master-addons'),
+				'description' => __('Space between the posts and the scrollbar below them.', 'master-addons'),
+				'type' => Controls_Manager::SLIDER,
+				'size_units' => ['px'],
+				'range' => [
+					'px' => [
+						'min' => 0,
+						'max' => 100,
+					],
+				],
+				'selectors' => [
+					'{{WRAPPER}}' => '--jltma-blog-nav-gap: {{SIZE}}px;',
+				],
+				'separator' => 'before',
+			]
+		);
+
 		$this->add_group_control(
 			JLTMA_Transition::get_type(),
 			[
@@ -2020,32 +2309,36 @@ class Blog extends Master_Widget
 
 		switch ($post_format) {
 			case 'aside':
-				$post_format = 'file-text-o';
+				$post_format = 'far fa-file-alt';
 				break;
 			case 'audio':
-				$post_format = 'music';
+				$post_format = 'fas fa-music';
 				break;
 			case 'gallery':
-				$post_format = 'file-image-o';
+				$post_format = 'far fa-file-image';
 				break;
 			case 'image':
-				$post_format = 'picture-o';
+				$post_format = 'far fa-image';
 				break;
 			case 'link':
-				$post_format = 'link';
+				$post_format = 'fas fa-link';
 				break;
 			case 'quote':
-				$post_format = 'quote-left';
+				$post_format = 'fas fa-quote-left';
 				break;
 			case 'video':
-				$post_format = 'video-camera';
+				$post_format = 'fas fa-video';
 				break;
 			default:
-				$post_format = 'thumb-tack';
+				$post_format = 'fas fa-thumbtack';
 		}
-		?>
-		<i class="jltma-blog-post-format-icon fa fa-<?php echo esc_attr($post_format); ?>"></i>
-		<?php
+		$this->render_icon(
+			[
+				'value'   => $post_format,
+				'library' => 0 === strpos($post_format, 'far ') ? 'fa-regular' : 'fa-solid',
+			],
+			['aria-hidden' => 'true', 'class' => 'jltma-blog-post-format-icon']
+		);
 	}
 
 	/*
@@ -2087,8 +2380,18 @@ class Blog extends Master_Widget
 		$excerpt_text = $settings['ma_el_post_grid_excerpt_text'];
 		$excerpt_src = $settings['ma_el_post_grid_excerpt_content'];
 		$read_more_link = $settings['ma_el_post_grid_show_read_more'];
+		// "Show Read More?" off: drop the link but keep the plain excerpt.
+		if ('yes' !== $read_more_link && 'read_more_link' === $excerpt_type) {
+			$excerpt_type = '';
+		}
 		// $excerpt_icon  = ($settings['ma_el_blog_read_more_icon'])?$settings['ma_el_blog_read_more_icon']:"";
 		// $excerpt_icon_align  = $settings['ma_el_blog_read_more_icon_alignment'];
+
+		// "Show Content?" off: print no wrapper at all, so its padding and margins
+		// do not leave an empty box behind. The excerpt switch sits under it.
+		if ('yes' !== $settings['ma_el_blog_show_content']) {
+			return;
+		}
 
 		?>
 		<div class="jltma-blog-post-content-wrap" style="<?php if (
@@ -2266,6 +2569,32 @@ class Blog extends Master_Widget
 		];
 	}
 
+	/**
+	 * Next / previous pagination label: the chosen icon (before the text for "prev",
+	 * after it for "next") plus the escaped text.
+	 */
+	protected function jltma_el_blog_pagination_nav_text($text, $icon, $direction)
+	{
+		// No <span> wrappers: the pagination style controls target "li span" for the
+		// page number boxes, and would restyle a span nested in the link.
+		$text_html = esc_html($text);
+
+		ob_start();
+		$this->render_icon(is_array($icon) ? $icon : [], ['aria-hidden' => 'true', 'class' => 'jltma-blog-pagination-icon']);
+		$icon_html = ob_get_clean();
+
+		// render_icon() can print the icon font stylesheet first; print it before the
+		// pagination instead of inside the link label.
+		if (preg_match_all('#<link\b[^>]*>|<style\b[^>]*>.*?</style>#is', $icon_html, $styles)) {
+			echo implode('', $styles[0]); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WordPress-generated stylesheet tags from wp_print_styles()
+			$icon_html = str_replace($styles[0], '', $icon_html);
+		}
+
+		$icon_html = trim($icon_html);
+
+		return 'prev' === $direction ? $icon_html . $text_html : $text_html . $icon_html;
+	}
+
 	protected function jltma_el_get_post_terms_links($taxonomy, $separator)
 	{
 		$terms = get_the_terms(get_the_ID(), $taxonomy);
@@ -2344,7 +2673,7 @@ class Blog extends Master_Widget
 				<?php if ($settings['ma_el_post_grid_post_author_meta'] === 'yes'): ?>
 					<span class="jltma-post-author">
 						<?php if ($settings['ma_el_blog_post_meta_icon'] === 'yes') { ?>
-							<i class="fa fa-user fa-fw"></i>
+							<?php $this->render_icon(['value' => 'fas fa-user', 'library' => 'fa-solid'], ['aria-hidden' => 'true', 'class' => 'fa-fw']); ?>
 						<?php } ?>
 						<?php echo wp_kses_post($this->jltma_el_get_post_author_link()); ?>
 					</span>
@@ -2353,7 +2682,7 @@ class Blog extends Master_Widget
 				<?php if ($settings['ma_el_post_grid_post_date_meta'] === 'yes'): ?>
 					<span class="jltma-post-date">
 						<?php if ($settings['ma_el_blog_post_meta_icon'] === 'yes') { ?>
-							<i class="fa fa-calendar fa-fw"></i>
+							<?php $this->render_icon(['value' => 'fas fa-calendar', 'library' => 'fa-solid'], ['aria-hidden' => 'true', 'class' => 'fa-fw']); ?>
 						<?php } ?>
 
 						<?php
@@ -2375,7 +2704,7 @@ class Blog extends Master_Widget
 				<?php if ($settings['ma_el_post_grid_categories_meta'] === 'yes'): ?>
 					<span class="jltma-post-categories">
 						<?php if ($settings['ma_el_blog_post_meta_icon'] === 'yes') { ?>
-							<i class="fa fa-tags fa-fw"></i>
+							<?php $this->render_icon(['value' => 'fas fa-tags', 'library' => 'fa-solid'], ['aria-hidden' => 'true', 'class' => 'fa-fw']); ?>
 						<?php } ?>
 						<?php echo wp_kses_post($this->jltma_el_get_post_terms_links('category', ', ')); ?>
 					</span>
@@ -2384,7 +2713,7 @@ class Blog extends Master_Widget
 				<?php if ($settings['ma_el_post_grid_comments_meta'] === 'yes'): ?>
 					<span class="jltma-post-comments">
 						<?php if ($settings['ma_el_blog_post_meta_icon'] === 'yes') { ?>
-							<i class="fa fa-comments-o fa-fw"></i>
+							<?php $this->render_icon(['value' => 'far fa-comments', 'library' => 'fa-regular'], ['aria-hidden' => 'true', 'class' => 'fa-fw']); ?>
 						<?php } ?>
 						<a href="<?php the_permalink(); ?>" target="<?php echo esc_attr($link_target); ?>">
 							<?php comments_number('0 Comment', '1 Comment', '% Comments'); ?>
@@ -2419,7 +2748,7 @@ class Blog extends Master_Widget
 					<?php if ($settings['ma_el_post_grid_post_author_meta'] === 'yes'): ?>
 						<span class="jltma-post-author">
 							<?php if ($settings['ma_el_blog_post_meta_icon'] === 'yes') { ?>
-								<i class="fa fa-user fa-fw"></i>
+								<?php $this->render_icon(['value' => 'fas fa-user', 'library' => 'fa-solid'], ['aria-hidden' => 'true', 'class' => 'fa-fw']); ?>
 							<?php } ?>
 							<?php echo wp_kses_post($this->jltma_el_get_post_author_link()); ?>
 						</span>
@@ -2428,7 +2757,7 @@ class Blog extends Master_Widget
 					<?php if ($settings['ma_el_post_grid_post_date_meta'] === 'yes'): ?>
 						<span class="jltma-post-date">
 							<?php if ($settings['ma_el_blog_post_meta_icon'] === 'yes') { ?>
-								<i class="fa fa-calendar fa-fw"></i>
+								<?php $this->render_icon(['value' => 'fas fa-calendar', 'library' => 'fa-solid'], ['aria-hidden' => 'true', 'class' => 'fa-fw']); ?>
 							<?php } ?>
 							<a href="<?php echo esc_url($this->jltma_el_get_post_date_link()); ?>"
 								target="<?php echo esc_attr($link_target); ?>"><?php the_time($date_format); ?></a></span>
@@ -2437,7 +2766,7 @@ class Blog extends Master_Widget
 					<?php if ($settings['ma_el_post_grid_categories_meta'] === 'yes'): ?>
 						<span class="jltma-post-categories">
 							<?php if ($settings['ma_el_blog_post_meta_icon'] === 'yes') { ?>
-								<i class="fa fa-tags fa-fw"></i>
+								<?php $this->render_icon(['value' => 'fas fa-tags', 'library' => 'fa-solid'], ['aria-hidden' => 'true', 'class' => 'fa-fw']); ?>
 							<?php } ?>
 							<?php echo wp_kses_post($this->jltma_el_get_post_terms_links('category', ', ')); ?>
 						</span>
@@ -2446,7 +2775,7 @@ class Blog extends Master_Widget
 					<?php if ($settings['ma_el_post_grid_comments_meta'] === 'yes'): ?>
 						<span class="jltma-post-comments">
 							<?php if ($settings['ma_el_blog_post_meta_icon'] === 'yes') { ?>
-								<i class="fa fa-comments-o fa-fw"></i>
+								<?php $this->render_icon(['value' => 'far fa-comments', 'library' => 'fa-regular'], ['aria-hidden' => 'true', 'class' => 'fa-fw']); ?>
 							<?php } ?>
 							<a href="<?php the_permalink(); ?>" target="<?php echo esc_attr($link_target);
 								?>"><?php comments_number('0 Comment', '1 Comment', '% Comments'); ?> </a></span>
@@ -2466,6 +2795,11 @@ class Blog extends Master_Widget
 	{
 
 		$settings = $this->get_settings();
+
+		// Cards Layout belongs to the Cards skin; a value left over from it would restyle Classic.
+		if ('cards' !== $settings['ma_el_blog_skin']) {
+			$settings['ma_el_blog_cards_skin'] = 'default';
+		}
 
 		switch ($settings['ma_el_blog_cols']) {
 			case '100%':
@@ -2528,7 +2862,8 @@ class Blog extends Master_Widget
 			$skin,
 		]);
 
-		$thumb = (!has_post_thumbnail()) ? 'empty-thumb' : '';
+		// A thumbnail ID whose attachment was deleted renders no image either.
+		$thumb = (!get_the_post_thumbnail_url()) ? 'empty-thumb' : '';
 
 		if ('yes' === $settings['ma_el_blog_cat_tabs'] && 'yes' !== $settings['ma_el_blog_carousel']) {
 
@@ -2723,7 +3058,7 @@ class Blog extends Master_Widget
 															<span class="jltma-blog-post-tags">
 
 																<?php if ($settings['ma_el_blog_post_meta_icon'] === 'yes') { ?>
-																	<i class="fa fa-tags fa-fw"></i>
+																	<?php $this->render_icon(['value' => 'fas fa-tags', 'library' => 'fa-solid'], ['aria-hidden' => 'true', 'class' => 'fa-fw']); ?>
 																<?php } ?>
 
 																<?php echo ' ' . wp_kses_post($jltma_post_grid_tag_links); ?>
@@ -2763,6 +3098,9 @@ class Blog extends Master_Widget
 	protected function jltma_render_thumbnails()
 	{
 		$settings = $this->get_settings_for_display();
+		if ('cards' !== $settings['ma_el_blog_skin']) {
+			$settings['ma_el_blog_cards_skin'] = 'default';
+		}
 		$image_effect = $settings['ma_el_blog_hover_color_effect'];
 		if ($settings['ma_el_blog_new_tab'] == 'yes') {
 			$target = '_blank';
@@ -2796,6 +3134,25 @@ class Blog extends Master_Widget
 					<?php } ?>
 
 				<?php }
+
+	/**
+	 * Carousel mode: slides per view come from Number of Columns, for every
+	 * breakpoint (see the shared Swiper trait).
+	 */
+	protected function jltma_swiper_columns_control()
+	{
+		return 'ma_el_blog_cols';
+	}
+
+	/**
+	 * Number of Columns stores a width ('25%'); Swiper wants a count (4).
+	 */
+	public function jltma_swiper_columns_value($value)
+	{
+		$width = (float) $value;
+
+		return $width > 0 ? (int) round(100 / $width) : null;
+	}
 
 	protected function render()
 	{
@@ -2941,27 +3298,28 @@ class Blog extends Master_Widget
 											echo '</div>';
 										}
 									}
-									if ($carousel) { ?>
-										</div>
+								}
 
-										<?php $this->render_swiper_navigation(); ?>
-
-										<?php if ('yes' === $settings['show_scrollbar']) { ?>
-											<div class="swiper-scrollbar"></div>
-										<?php } ?>
+								// Carousel: close .swiper-wrapper; the scrollbar stays inside .swiper.
+								if ($carousel) { ?>
 									</div>
 
+									<?php if ('yes' === $settings['show_scrollbar']) { ?>
+										<div class="swiper-scrollbar"></div>
+									<?php } ?>
 								<?php } ?>
 
-							</div>
+							</div><!-- ma_el_blog -->
 
-							<?php if ($carousel) { ?>
-							</div>
-						<?php } ?>
+						</div><!-- .jltma-blog -->
 
-					</div>
+						<?php if ($carousel) { ?>
+							<?php // Next to the clipped .swiper box, so offsets outside the posts stay visible. ?>
+							<?php $this->render_swiper_navigation(); ?>
+						</div><!-- .jltma-blog-carousel-slider -->
+					<?php } ?>
 
-					<?php if ($settings['ma_el_blog_pagination'] === 'yes') { ?>
+					<?php if (count($posts) && $settings['ma_el_blog_pagination'] === 'yes') { ?>
 
 						<div class="jltma-blog-pagination">
 							<?php
@@ -2976,8 +3334,8 @@ class Blog extends Master_Widget
 										'current' => max(1, $paged),
 										'total' => $page_tot,
 										'prev_next' => true,
-										'prev_text' => sprintf("&lsaquo; %s", $settings['ma_el_blog_prev_text']),
-										'next_text' => sprintf("%s &rsaquo;", $settings['ma_el_blog_next_text']),
+										'prev_text' => $this->jltma_el_blog_pagination_nav_text($settings['ma_el_blog_prev_text'], $settings['ma_el_blog_prev_icon'], 'prev'),
+										'next_text' => $this->jltma_el_blog_pagination_nav_text($settings['ma_el_blog_next_text'], $settings['ma_el_blog_next_icon'], 'next'),
 										'end_size' => 1,
 										'mid_size' => 2,
 										'type' => 'list'
@@ -2988,6 +3346,5 @@ class Blog extends Master_Widget
 						</div>
 					<?php }
 					wp_reset_postdata();
-								}
 	}
 }

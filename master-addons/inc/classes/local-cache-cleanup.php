@@ -48,11 +48,13 @@ class Local_Cache_Cleanup
      * JS for this site's own pages, which is regenerated -- into post meta now
      * that the directory is not created -- so it goes as well: the plugin
      * leaves no folders on a client site.
+     *
+     * purchased_kits is deliberately absent: it holds kits the site owner
+     * uploaded by hand, which no API can hand back.
      */
     const MIRROR_DIRS = [
         'templates-library',
         'templates_kits',
-        'purchased_kits',
         'templates_kit',
         'assets_cache',
     ];

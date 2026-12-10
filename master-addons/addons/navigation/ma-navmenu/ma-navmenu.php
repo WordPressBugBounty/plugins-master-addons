@@ -658,12 +658,26 @@ class Nav_Menu extends Master_Widget
     {
     }
 
+    /**
+     * Editor-only notice for a widget with no menu to show; the front end
+     * stays empty.
+     */
+    private function render_empty_menu_placeholder()
+    {
+        echo $this->render_placeholder( array( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_placeholder escapes its output
+            'body' => __( 'No menu to display. Pick a menu that has items under General > Select Menu, or create one on the Appearance > Menus screen.', 'master-addons' ),
+        ) );
+    }
+
     protected function render()
     {
 
         // Get available menus
         $available_menus          = $this->get_available_menus();
-        if ( empty($available_menus) ) return;
+        if ( empty($available_menus) ) {
+            $this->render_empty_menu_placeholder();
+            return;
+        }
 
         // Extension Settings
         $jltma_extensions_setting = Settings::get_extensions();
@@ -703,7 +717,10 @@ class Nav_Menu extends Master_Widget
         // on every other nav menu rendered later on the page.
         remove_filter('walker_nav_menu_start_el', array($this, 'set_menu_dropdown_icon'), 10);
 
-        if( empty($menu_html) ) return;
+        if( empty($menu_html) ) {
+            $this->render_empty_menu_placeholder();
+            return;
+        }
 
         $layouts = $this->get_device_layouts();
 

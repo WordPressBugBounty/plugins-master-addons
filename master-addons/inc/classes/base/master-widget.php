@@ -69,11 +69,23 @@ abstract class Master_Widget extends Widget_Base {
             // FA4 outline icons (-o suffix) map to FA5 "regular" style
             if ( substr( $icon_name, -2 ) === '-o' ) {
                 $icon['value']   = 'far fa-' . substr( $icon_name, 0, -2 );
-                $icon['library'] = 'regular';
+                $icon['library'] = 'fa-regular';
             } else {
                 $icon['value']   = 'fas fa-' . $icon_name;
-                $icon['library'] = 'solid';
+                $icon['library'] = 'fa-solid';
             }
+        }
+
+        // Elementor only inlines Font Awesome as SVG for its own library
+        // names (fa-solid, ...). Older defaults here say solid/regular/brands,
+        // which fall back to an <i> that needs the icon font.
+        $legacy_libraries = [
+            'solid'   => 'fa-solid',
+            'regular' => 'fa-regular',
+            'brands'  => 'fa-brands',
+        ];
+        if ( ! empty( $icon['library'] ) && isset( $legacy_libraries[ $icon['library'] ] ) ) {
+            $icon['library'] = $legacy_libraries[ $icon['library'] ];
         }
 
         return $icon;

@@ -644,6 +644,20 @@ class Dynamic_Table extends Master_Widget
                 'name' => 'ma_el_table_border',
                 'label' => __('Border', 'master-addons'),
                 'selector' => '{{WRAPPER}} .jltma-table td,{{WRAPPER}} .jltma-table th',
+                // With border-collapse: separate (set by Border Radius) two neighbouring
+                // cells both draw the side they share. Drop a cell's left/top only when
+                // the neighbour already draws its right/bottom: min(1, N) is 1 when that
+                // side is set and 0 when it is not, so one-sided borders (column or row
+                // dividers) are left untouched.
+                'fields_options' => [
+                    'width' => [
+                        'selectors' => [
+                            '{{SELECTOR}}' => 'border-width: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+                            '{{WRAPPER}} .jltma-table td + td, {{WRAPPER}} .jltma-table th + th' => 'border-left-width: calc({{LEFT}}{{UNIT}} * (1 - min(1, {{RIGHT}} * 1000)));',
+                            '{{WRAPPER}} .jltma-table tr + tr > td, {{WRAPPER}} .jltma-table tr + tr > th, {{WRAPPER}} .jltma-table thead + tbody tr:first-child > td, {{WRAPPER}} .jltma-table thead + tbody tr:first-child > th' => 'border-top-width: calc({{TOP}}{{UNIT}} * (1 - min(1, {{BOTTOM}} * 1000)));',
+                        ],
+                    ],
+                ],
             ]
         );
 
@@ -991,7 +1005,8 @@ class Dynamic_Table extends Master_Widget
                         $this->add_render_attribute($table_body_key, 'class', 'elementor-repeater-item-' . esc_attr($tbody['_id']));
                         $this->add_inline_editing_attributes($table_body_key);
 
-                        if ($tbody['body_row'] == 'yes') {
+                        // Skip the break on the first cell, or it emits an empty leading <tr>.
+                        if ($tbody['body_row'] == 'yes' && $index > 0) {
                             echo '</tr><tr>';
                             $counter = 0;
                         }

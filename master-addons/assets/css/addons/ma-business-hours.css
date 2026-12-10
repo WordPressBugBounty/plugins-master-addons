@@ -13,7 +13,7 @@
   color: #78909c;
   font-size: 15px;
   font-weight: 500;
-  margin: 1px 0px;
+  margin: 0;
   float: left;
   list-style: none;
   line-height: 24px;
@@ -52,23 +52,66 @@
   margin: 0 auto;
   max-width: 500px;
 }
+.jltma-business-hour.style-default li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 .jltma-business-hour.style-default li span {
   padding: 0 3px;
 }
+.jltma-business-hour.style-default li > span {
+  flex: 1 1 0;
+  white-space: nowrap;
+}
+.jltma-business-hour.style-default .jltma-business-duration {
+  text-align: right;
+}
+.jltma-business-hour.style-default .jltma-business-day-name {
+  order: 0;
+}
+.jltma-business-hour.style-default .jltma-business-duration {
+  order: 2;
+}
 .jltma-business-hour.style-default li:before {
   content: "";
-  border: 1px dotted #78909c;
-  height: 1px;
+  order: 1;
+  flex: 0 1 auto;
   width: 100px;
-  left: 50%;
-  top: 50%;
-  margin: -0.5px 0 0 -50px;
-  position: absolute;
-  z-index: -1;
+  min-width: 0;
+  height: 0;
+  margin: 0 auto;
+  border: 0;
+  border-top: 1px dotted #78909c;
 }
-.jltma-business-hour.solid-bg-color .jltma-business-hour-content {
+.jltma-business-hour.style-default li:after {
+  order: 3;
+}
+@media (max-width: 480px) {
+  .jltma-business-hour.style-default li:before {
+    display: none;
+  }
+}
+.jltma-business-hour.solid-bg-color {
+  background-color: #fff;
+  border-radius: 5px;
   box-shadow: 0 0 20px 0 rgba(0, 0, 0, 0.1);
   padding: 3rem 2.5rem;
+  position: relative;
+  isolation: isolate;
+}
+.jltma-business-hour.solid-bg-color::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+}
+@media (max-width: 767px) {
+  .jltma-business-hour.solid-bg-color {
+    padding: 2rem 1.25rem;
+  }
 }
 .jltma-business-hour.solid-bg-color li {
   border-bottom: 2px solid #eceff1;
@@ -90,6 +133,15 @@
   align-items: center;
   padding: 3rem 15px 4rem;
   flex-direction: column;
+  position: relative;
+  isolation: isolate;
+}
+.jltma-business-hour.content-bg-image .jltma-business-hour-content::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
 }
 .jltma-business-hour.content-bg-image li {
   text-align: center;
@@ -106,12 +158,34 @@
 .jltma-business-hour.content-corner-btn .jltma-row {
   margin: 0;
 }
+@media (min-width: 768px) {
+  .jltma-business-hour.content-corner-btn .jltma-row > [class*=jltma-col-]:first-child img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+  }
+}
 .jltma-business-hour.content-corner-btn .jltma-business-hour-content {
+  --jltma-bh-box-pad-right: 2.8125rem;
+  --jltma-bh-box-pad-bottom: 3.75rem;
   background: #fff;
   box-shadow: 0 0 20px 0 rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
   height: 100%;
   padding: 3.75rem 2.8125rem;
   position: relative;
+}
+@media (max-width: 767px) {
+  .jltma-business-hour.content-corner-btn .jltma-business-hour-content {
+    --jltma-bh-box-pad-right: 1.25rem;
+    --jltma-bh-box-pad-bottom: 2.5rem;
+    padding: 2.5rem 1.25rem;
+  }
 }
 .jltma-business-hour.content-corner-btn .jltma-business-hour-title {
   text-align: left;
@@ -125,16 +199,13 @@
   color: #4b00e7;
   font-size: 18px;
   font-weight: 700;
-  left: 0;
-  bottom: 0;
-  padding-left: 2.8125rem;
-  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  margin: auto calc(-1 * var(--jltma-bh-box-pad-right)) calc(-1 * var(--jltma-bh-box-pad-bottom)) 0;
+  padding-top: 1.5rem;
 }
 .jltma-business-hour.content-corner-btn .jltma-business-hour-content-bottom span {
   padding-top: 13px;
-}
-.jltma-business-hour.content-corner-btn .jltma-business-hour-content-details {
-  padding: 10px;
 }
 .jltma-business-hour.content-corner-btn .jltma-business-hour-btn {
   background: #4b00e7;

@@ -1,4 +1,8 @@
 /* Jltma Progress Bar */
+.jltma-progress-bar .jltma-progress-bar-title {
+  margin: 0 0 10px 0;
+}
+
 [class*=jltma-progress-bar-] {
   width: 100%;
   display: inline-block;
@@ -28,9 +32,6 @@
 
 [class*=jltma-progress-bar-].line {
   position: relative;
-}
-[class*=jltma-progress-bar-].line .jltma-progress-bar-title {
-  margin: 0;
 }
 [class*=jltma-progress-bar-].line .ldBar-label {
   position: absolute;

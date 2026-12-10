@@ -2,9 +2,9 @@
 Contributors: pixarlabs, jwthemeltd, litonice13, masteraddons
 Tags: elementor addons, elementor widgets, mega menu builder, popup builder, template kits
 Requires at least: 6.0
-Tested up to: 7.1
-Requires PHP: 7.0
-Stable tag: 3.2.7
+Tested up to: 7.2
+Requires PHP: 7.4
+Stable tag: 3.2.8
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -369,6 +369,120 @@ This plugin connects to a few external services from inside the WordPress admin.
 
 
 == Changelog ==
+= Master Elementor Addons v3.2.8 (10-12-2026) =
+* New: Video Playlist widget. One player with a list of YouTube, Vimeo or self-hosted videos, the list on the right, left or bottom, with thumbnails, numbers and durations.
+* New: Slider widget. Image slides with sub title, title, description and button; slide or fade, autoplay, pause on hover, arrows and dots.
+* New: WooCommerce widgets: WC Products, WC Product Carousel, WC Products Tab, WC Product Table, WC Single Product, WC Add to Cart and WC Products Gallery.
+* New: Pros and Cons, Site Logo and Product Review widgets are now available.
+* New: Tabs Layout control per device, so tabs can switch to an accordion on tablet or mobile.
+* New: Tab ID field in Tabs, so a link to #your-id opens that tab.
+* New: Filterable Gallery Load More button, columns per device and a working masonry layout.
+* New: Dual Button widget. Two buttons side by side with an optional line, text, icon or image divider, shared styling, and Button 1 / Button 2 tabs for per-button colours, padding, border, radius and shadow.
+* New: Call to Action Soft Card and Stack style presets.
+* New: Product Review Criteria Layout option with Inline Bars and Circles, and a Circle Score Layout.
+* New: Product Review now arrives ready to use when dropped in: sample criteria, pros and cons with a finished layout, so only the text and colours need editing.
+* New: Comparison Table Clean and Soft Cards layouts, each with a ready-made colour palette.
+* Added: Restrict Content Modern style for new widgets, plus Border, Box Shadow and Border Radius controls. Existing widgets keep the Classic look.
+* Added: Countdown Timer Label Position (top, bottom, left or right) and responsive Vertical Alignment.
+* Added: Filterable Gallery Tooltip, Load More, Category and Title & Subtitle style controls, and Gap Between Buttons.
+* Added: Off-Canvas Entrance Animation now offers every Master Addons entrance animation.
+* Added: Advanced Accordion Item Position and Icon Position controls.
+* Added: Team Member gradient and image size controls in Design Variations.
+* Added: Business Hours box style controls for the Booking Reservation preset, separator controls for the default preset, and an overlay for the Solid Background preset.
+* Added: Info Box Icon Spacing in Variation Five and Read More alignment in Variation Six.
+* Added: Dual Heading heading style controls for Style Presets 1 and 2.
+* Added: Creative Links controls for Three Dots, Text Fill and Bottom Line Slide.
+* Added: Domain Search Input Field style controls (typography, height, padding, colours, background, border, radius, shadow, focus state) and Gap Between Input & Button.
+* Added: Search popup style controls (overlay, input, underline, form width, description, close button) plus search icon Border Radius and placeholder colour.
+* Added: Featured Product Image Spacing Bottom control, and Price Spacing Bottom now works on every design (was Design 2 only) with em units.
+* Added: Product Review style controls for the box (padding, margin, border, radius, shadow), score, title and description, criteria bars, and pros and cons.
+* Added: Product Review Score Label field (was fixed to "Expert Score"), Pros and Cons Icon controls, score Position (left, top, right) and Alignment, ring colours for circles, and Positive / Negative item divider, column divider and box styling.
+* Added: Call to Action box Padding, Border, Border Radius and Box Shadow, title and button Gap, and Center Style Content Width controls.
+* Added: Blockquote quote mark colour, opacity, size and position controls.
+* Added: Progress Bars title spacing control.
+* Added: News Ticker Highlight Words styling: colour, background, typography, padding and radius.
+* Added: Advanced Tabs Icon Position, and Navigation Width and Spacing for vertical tabs.
+* Added: Ctrl+S / Cmd+S saves the Addons and Extensions settings pages.
+* Added: Cards border control.
+* Added: Pricing Table title/sub title gap, features gap, features width in px/em, Table Inner padding, radius and image overlay for the BG Image layout.
+* Improved: Template Kits shows the total number of kits beside the category filter.
+* Changed: Dual Heading uses H2 as its default heading tag instead of H1.
+* Updated: Tested up to WordPress 7.2.
+* Improved: Timeline Points Size and Icon Size now take px, em or rem; Size goes up to 300px.
+* Fixed: Timeline line stayed off-centre from the points on tablet and mobile when Points Size was changed.
+* Fixed: Timeline Points Icon Size had no effect on SVG icons (the stylesheet pinned them at 20px).
+* Fixed: Toggle Content stylesheet set width: 1em on every SVG on the page; the rule is now scoped to its own icons.
+* Fixed: Timeline Style > Dates controls only styled one layout each: Typography, Padding, Margin, Text Shadow and Colors now style the date in Custom (vertical and horizontal) and Posts timelines, and each layout shows only the Typography control that applies to it.
+* Fixed: Timeline Read More button was underlined by theme link styles.
+* Fixed: MA Comments presets rendered unstyled: the widget never loaded its stylesheet and script, so like/dislike, Show/Hide Replies and pagination did not work either.
+* Fixed: MA Comments reply thread, reply button and pagination backgrounds defaulted to the text colour, making replies unreadable.
+* Fixed: MA Comments layout polish: square avatars, avatar beside the comment in Facebook style, icon and count aligned in one row, a voted icon that no longer turns invisible, and no stray dot before the Facebook-style date.
+* Fixed: MA Comments Like/Dislike Icon Color had no effect (it targeted .fa; the icons use far).
+* Fixed: Filterable Gallery Hover Overlay Color had no effect (old class name), and Overlay Type Always, Never and Hide on Hover all behaved like On Hover.
+* Fixed: Filterable Gallery Scale Value did not zoom images on hover (it targeted an old class name).
+* Fixed: Table of Contents Style > Index did nothing (it styled an old list); removed it, since Style > Content covers the list, and added a Background option under Container.
+* Fixed: Table of Contents showed a Style > Button section for a button the widget does not have; removed.
+* Fixed: Advanced Tabs Title Color and Title Typography had nothing to style; each tab now has an optional Content Title they apply to.
+* Fixed: Off-Canvas Width 100% and Height 100vh stopped at 90% of the screen.
+* Fixed: Filterable Gallery columns wrapped early when items had a margin; image ratio, rounded corners, tooltips, hover icon and Button One styles.
+* Fixed: Image Hotspot default styles, icons for visitors, per-item colours and tooltip style controls.
+* Fixed: Image Comparison orientation icons; the handle background colour now colours the pulse glow.
+* Fixed: Countdown Timer circle skin with the label on the left or right.
+* Fixed: Toggle Content indicator blink, fit and default icons.
+* Fixed: Blog card layouts, Classic layout and Card Order options.
+* Fixed: Team Member social icons and circle and rounded styles across Design Variations.
+* Fixed: Business Hours separator line overlapped the text.
+* Fixed: Creative Links effect styles, and colour controls showing for effects they do not change.
+* Fixed: Progress Bars title added a default margin.
+* Fixed: Animated Headline picked up the theme's heading margin.
+* Fixed: Domain Search icon button showed no icon, and an empty results area added a gap before the first search.
+* Fixed: Search popup input showed a white focus box from the theme.
+* Fixed: Product Review pros and cons icons showed as empty squares on the frontend.
+* Fixed: Product Review Score Value was ignored, so a review without criteria always showed 0.
+* Fixed: Pricing Table features now line up with the title on every layout and screen size, tablet and mobile spacing was ignored, the Skew divider drifted onto the next feature at larger font sizes, the Divider switch did not turn the line off, and Rounded layout price centring and colour.
+* Fixed: Comparison Table buttons were underlined by the theme.
+* Fixed: Comparison Table Style 2 and 4 drew doubled lines between rows, Box Radius missed the features column, and the alignment buttons showed no icons.
+* Fixed: Dynamic Table drew doubled inner borders with Border Radius, and picked up the theme's table margin.
+* Fixed: Nav Menu styles did not load, and the Elementor Icons stylesheet URL.
+* Fixed: Template Library kit card footer background.
+* Fixed: Templates Library Refresh failed with a server error (500).
+* Fixed: Carousel dots were invisible for visitors, and Hide Arrow on Mobile also hid the dots.
+* Fixed: Carousel navigation overlapped the content below, arrow offsets made pages scroll sideways, and tablet/mobile column settings were ignored.
+* Fixed: Blog carousel broke later carousels on the page; grid columns, spacing, box padding and pagination gaps.
+* Fixed: Business Hours preset card styles never applied; title markup, divider and row styles.
+* Fixed: News Ticker Highlight Words, Pause on Hover, Animation Speed and Fade did nothing; Horizontal Scroll ignored Autoplay; RSS feed and vertical overlap.
+* Fixed: Info Box icon alignment and size in several presets.
+* Fixed: Team Member social icons showed bullets and broke "open in new tab" links; variation styles.
+* Fixed: Advanced Tabs layout controls showed on every preset and added negative margins.
+* Fixed: Tooltip changes appeared in the editor only after a reload.
+* Fixed: Nav Menu hamburger icon and other eicons were invisible for visitors.
+* Fixed: Creative Links Move Up overlap and Slide In text position.
+* Fixed: Gradient Headline hover gradient used the wrong colours.
+* Fixed: Font Awesome icons rendered as empty boxes for visitors in Tooltip, Off-Canvas, Team Members Slider, Cards, Comments, Domain Checker, Featured Product, Comparison Table and Call to Action.
+* Fixed: Icon colour, size and background controls had no effect on SVG icons in Call to Action, Search, Data Table and Dropdown Button.
+* Fixed: Table added an empty first row.
+* Fixed: Blog Post meta icons were missing for visitors, Show Read More was ignored, and excerpt paragraphs had no spacing.
+* Fixed: Timeline numbered every point 1, letters stopped after Z, SVG point icons were stripped, and Post Timeline numbering carried over between widgets.
+* Fixed: Accordion icons and title spacing.
+* Fixed: Team Members Slider social icons were different sizes, and "open in new tab" produced a broken link.
+* Fixed: Carousel arrows showed empty circles for visitors because their icon font was not loaded.
+* Fixed: Comparison Table yes/no marks now render, and their colour settings apply.
+* Fixed: Filterable Gallery stopped a kit import with a fatal error when an image had no attachment ID, and the default demo items showed no image.
+* Fixed: Dual Button raised PHP notices when an icon switch was off.
+* Fixed: Global colours and fonts did not update after importing a template kit or demo until Elementor's CSS was regenerated.
+* Fixed: Blog, Call to Action and Tabs made pages scroll sideways on phones.
+* Fixed: Nav Menu, Gallery Slider and Restrict Content showed a blank widget in the editor when empty; they now explain what is missing.
+* Fixed: Cards editor preview link and arrow icon.
+* Fixed: Countdown "Months" label.
+* Fixed: Uploading a template kit zip reported success but the kit never appeared in Template Kits, and an uploaded kit was removed again a few minutes later.
+* Fixed: Envato Elements template kits now import all of their templates and show a thumbnail.
+* Fixed: Dual Heading Style 1 ignored the Alignment control for the title, and Sub Heading margin and padding had no effect.
+* Fixed: Refresh in Template Library, Template Kits, Widgets Library and Popup Templates now fetches the library server's latest templates and kits instead of a copy cached on the server. Popup Templates gains a Refresh button.
+* New: Magic Copy extension is now free for everyone. No Pro licence needed.
+* New: MA Paste now pastes designs copied with the Live Copy button on Master Addons demo pages, and imports their images into your media library.
+* Fixed: Fatal error "Cannot redeclare class Copy_Paste_Ajax" when both the free and Pro plugin folders contained the Magic Copy module.
+* Fixed: MA Copy and MA Paste showed "Something went wrong!" on sites without the Site Importer plugin.
+
 = Master Elementor Addons v3.2.7 (30-11-2026) =
 * Fixed: Fatal error when an older Master Addons Pro version was active.
 
@@ -478,8 +592,3 @@ This plugin connects to a few external services from inside the WordPress admin.
 * Fixed: Removed an empty duplicate Patterns section from the Advanced tab.
 
 [Full Changelog →](https://master-addons.com/changelogs/?utm_source=wordpressorg&utm_medium=readme&utm_campaign=master-addons)
-
-== Upgrade Notice ==
-
-= 3.2.0 =
-Security update. Updating is recommended for all users.

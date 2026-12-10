@@ -141,7 +141,40 @@ trait Widget_Assets_Trait
             }
         }
 
+        // Elementor only loads the eicons font for logged-in editors, so an
+        // eicon chosen in (or defaulted by) a widget is blank for visitors.
+        // Widget type instances (used to enqueue every widget's styles in the
+        // editor) have no settings, and get_settings() fatals on them.
+        if (!$this->is_type_instance() && $this->settings_use_eicons($this->get_settings())) {
+            $styles[] = 'elementor-icons';
+        }
+
         return $styles;
+    }
+
+    /**
+     * Whether any icon setting, repeater items included, uses Elementor's eicons.
+     *
+     * @param mixed $settings
+     * @return bool
+     */
+    private function settings_use_eicons($settings)
+    {
+        if (!is_array($settings)) {
+            return false;
+        }
+
+        if (isset($settings['value'], $settings['library']) && is_string($settings['value']) && 0 === strpos($settings['value'], 'eicon-')) {
+            return true;
+        }
+
+        foreach ($settings as $value) {
+            if (is_array($value) && $this->settings_use_eicons($value)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

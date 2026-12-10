@@ -1450,7 +1450,9 @@ class Helper {
 			$the_excerpt = ( $excerpt_src ) ? $the_post->post_content : $the_post->post_excerpt;
 		}
 
-		$the_excerpt = wp_strip_all_tags( strip_shortcodes( $the_excerpt ) );
+		// Keep a space where block-level tags end, so stripping them doesn't glue paragraphs together.
+		$the_excerpt = preg_replace( '#(</(?:p|div|h[1-6]|li|blockquote|figcaption|pre|td|th)>|<br\s*/?>)#i', '$1 ', (string) $the_excerpt );
+		$the_excerpt = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( strip_shortcodes( $the_excerpt ) ) ) );
 
 		$words = explode( ' ', $the_excerpt, $excerpt_length + 1 );
 
@@ -2655,7 +2657,7 @@ class Helper {
 	// Get Template Part
 	public static function jltma_get_template_part( $jltma_template, $jltma_data = array() ) {
 		extract( $jltma_data );
-		include JLTMA_PATH . 'inc/post-templates/' . $jltma_template . '.php';
+		include JLTMA_PATH . 'inc/views/post-templates/' . $jltma_template . '.php';
 	}
 
 	// Get Featured Image URL

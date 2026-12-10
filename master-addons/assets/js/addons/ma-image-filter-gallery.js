@@ -93,29 +93,70 @@ function isEditMode() {
 (function($, elementor) {
 	"use strict";
 	var JLTMA_ImageFilterGallery = function($scope, $) {
-		getElementSettings($scope);
+		var elementSettings = getElementSettings($scope);
 		getUniqueLoopScopeId($scope);
 		var $galleryWrapper = $scope.find(".jltma-image-filter-gallery");
 		if (!$galleryWrapper.length) return;
 		var isEditorMode = $galleryWrapper.hasClass("jltma-editor-mode");
-		var $filterButtons = $scope.find(".jltma-image-filter-nav li"), $galleryItems = $galleryWrapper.find(".jltma-image-filter-item"), $isotope = null;
+		var $filterButtons = $scope.find(".jltma-image-filter-nav li"), $galleryItems = $galleryWrapper.find(".jltma-image-filter-item"), $loadMoreBtn = $scope.find(".jltma-image-filter-load-more-btn"), isMasonry = elementSettings.ma_el_image_gallery_masonry === "yes", isLoadMore = elementSettings.ma_el_image_gallery_load_more === "yes", perLoad = Math.max(1, parseInt(elementSettings.ma_el_image_gallery_load_more_count, 10) || 6), visibleLimit = perLoad, currentFilter = "*", $isotope = null;
+		var getVisibleItems = function() {
+			var $matching = !currentFilter || currentFilter === "*" ? $galleryItems : $galleryItems.filter(currentFilter);
+			if (isLoadMore) {
+				$loadMoreBtn.closest(".jltma-image-filter-load-more").toggle($matching.length > visibleLimit);
+				return $matching.slice(0, visibleLimit);
+			}
+			return $matching;
+		};
+		var applyFilter = function() {
+			var $visible = getVisibleItems();
+			if (!isLoadMore) {
+				if ($isotope) $isotope.isotope({ filter: currentFilter });
+				else if (!currentFilter || currentFilter === "*") $galleryItems.show();
+				else $galleryItems.hide().filter(currentFilter).show();
+				return;
+			}
+			$galleryItems.removeClass("jltma-ifg-visible");
+			$visible.addClass("jltma-ifg-visible");
+			if ($isotope) $isotope.isotope({ filter: ".jltma-ifg-visible" });
+			else {
+				$galleryItems.hide();
+				$visible.show();
+			}
+		};
+		if (isLoadMore) {
+			$galleryItems.removeClass("jltma-ifg-load-hidden jltma-ifg-visible");
+			getVisibleItems().addClass("jltma-ifg-visible");
+		}
 		if (!isEditorMode) {
 			$isotope = $galleryWrapper.isotope({
 				itemSelector: ".jltma-image-filter-item",
-				layoutMode: "fitRows",
-				percentPosition: true
+				layoutMode: isMasonry ? "masonry" : "fitRows",
+				percentPosition: true,
+				filter: isLoadMore ? ".jltma-ifg-visible" : "*"
 			});
 			$galleryWrapper.imagesLoaded(function() {
 				$isotope.isotope("layout");
 			});
-		}
+		} else if (isLoadMore) applyFilter();
 		$filterButtons.off("click.jltmaFilter").on("click.jltmaFilter", function() {
-			var $this = $(this), filterValue = $this.attr("data-filter");
+			var $this = $(this);
 			$filterButtons.removeClass("active");
 			$this.addClass("active");
-			if ($isotope) $isotope.isotope({ filter: filterValue });
-			else if (!filterValue || filterValue === "*") $galleryItems.show();
-			else $galleryItems.hide().filter(filterValue).show();
+			currentFilter = $this.attr("data-filter");
+			visibleLimit = perLoad;
+			applyFilter();
+		});
+		$loadMoreBtn.off("click.jltmaLoadMore").on("click.jltmaLoadMore", function() {
+			visibleLimit += perLoad;
+			applyFilter();
+		});
+		if (elementSettings.ma_el_image_gallery_tooltip === "yes" && typeof tippy === "function") $scope.find(".jltma-image-filter-tooltip").each(function() {
+			if (this._tippy) this._tippy.destroy();
+			tippy(this, {
+				allowHTML: false,
+				theme: "jltma-image-filter-tippy-" + $scope.data("id"),
+				appendTo: document.body
+			});
 		});
 		if ($.isFunction($.fn.fancybox)) $scope.find("[data-fancybox]").fancybox({});
 	};

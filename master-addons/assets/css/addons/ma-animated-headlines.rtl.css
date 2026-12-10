@@ -2,6 +2,7 @@
 .jltma-animated-headline {
   display: flex;
   flex-wrap: wrap;
+  margin: 0;
 }
 .jltma-animated-headline .jltma-words-wrapper {
   display: inline-block;

@@ -515,228 +515,6 @@ class Table_of_Contents extends Master_Widget
 		$this->end_controls_section();
 	}
 
-	protected function jltma_toc_section_collapsible_style()
-	{
-
-		/*
-		* Style Tab
-		*/
-
-		$this->start_controls_section(
-			'ma_el_toc_section_style_ofc_btn',
-			[
-				'label'     => __('Button', 'master-addons' ),
-				'tab'       => Controls_Manager::TAB_STYLE,
-			]
-		);
-
-		$this->start_controls_tabs('ma_el_toc_tabs_ofc_btn_style');
-
-		$this->start_controls_tab(
-			'ma_el_toc_tab_ofc_btn_normal',
-			[
-				'label' => __('Normal', 'master-addons' ),
-			]
-		);
-
-		$this->add_control(
-			'ma_el_toc_button_background',
-			[
-				'label'     => __('Background', 'master-addons' ),
-				'type'      => Controls_Manager::COLOR,
-				'selectors' => [
-					'{{WRAPPER}} .ma-el-toggle-button' => 'background-color: {{VALUE}};',
-				],
-			]
-		);
-
-		$this->add_control(
-			'ma_el_toc_button_color',
-			[
-				'label'     => __('Text/Icon Color', 'master-addons' ),
-				'type'      => Controls_Manager::COLOR,
-				'selectors' => [
-					'{{WRAPPER}} .ma-el-toggle-button' => 'color: {{VALUE}};',
-				],
-			]
-		);
-
-		$this->add_group_control(
-			Group_Control_Box_Shadow::get_type(),
-			[
-				'name'     => 'ma_el_toc_button_shadow',
-				'selector' => '{{WRAPPER}} .ma-el-toggle-button-wrapper a.ma-el-toggle-button'
-			]
-		);
-
-		$this->add_responsive_control(
-			'ma_el_toc_button_padding',
-			[
-				'label'      => __('Padding', 'master-addons' ),
-				'type'       => Controls_Manager::DIMENSIONS,
-				'size_units' => ['px', 'em', '%'],
-				'selectors'  => [
-					'{{WRAPPER}} .ma-el-toggle-button-wrapper a.ma-el-toggle-button' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-				],
-			]
-		);
-
-		$this->add_group_control(
-			Group_Control_Border::get_type(),
-			[
-				'name'        => 'ma_el_toc_button_border',
-				'placeholder' => '1px',
-				'default'     => '1px',
-				'selector'    => '{{WRAPPER}} .ma-el-toggle-button-wrapper a.ma-el-toggle-button'
-			]
-		);
-
-		$this->add_control(
-			'ma_el_toc_button_radius',
-			[
-				'label'      => __('Radius', 'master-addons' ),
-				'type'       => Controls_Manager::DIMENSIONS,
-				'size_units' => ['px', '%'],
-				'selectors'  => [
-					'{{WRAPPER}} .ma-el-toggle-button-wrapper a.ma-el-toggle-button' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}; overflow: hidden;',
-				],
-			]
-		);
-
-		$this->add_group_control(
-			Group_Control_Typography::get_type(),
-			[
-				'name'     => 'ma_el_toc_button_typography',
-				'selector' => '{{WRAPPER}} .ma-el-toggle-button-wrapper a.ma-el-toggle-button',
-			]
-		);
-
-		$this->end_controls_tab();
-
-		$this->start_controls_tab(
-			'ma_el_toc_tab_ofc_btn_hover',
-			[
-				'label' => __('Hover', 'master-addons' ),
-			]
-		);
-
-		$this->add_control(
-			'ma_el_toc_ofc_btn_hover_color',
-			[
-				'label'     => __('Text/Icon Color', 'master-addons' ),
-				'type'      => Controls_Manager::COLOR,
-				'selectors' => [
-					'{{WRAPPER}} .ma-el-toggle-button:hover' => 'color: {{VALUE}};',
-				],
-			]
-		);
-
-		$this->add_control(
-			'ma_el_toc_ofc_btn_hover_bg',
-			[
-				'label'     => __('Background', 'master-addons' ),
-				'type'      => Controls_Manager::COLOR,
-				'selectors' => [
-					'{{WRAPPER}} .ma-el-toggle-button:hover' => 'background-color: {{VALUE}};',
-				],
-			]
-		);
-
-		// $this->add_control(
-		// 	'ma_el_toc_ofc_btn_hover_border_color',
-		// 	[
-		// 		'label'     => __('Border Color', 'master-addons' ),
-		// 		'type'      => Controls_Manager::COLOR,
-		// 		'condition' => [
-		// 			'ofc_btn_border_border!' => '',
-		// 		],
-		// 		'selectors' => [
-		// 			'{{WRAPPER}} .ma-el-toggle-button-wrapper a.ma-el-toggle-button:hover' => 'border-color: {{VALUE}};',
-		// 		],
-		// 	]
-		// );
-
-		$this->end_controls_tab();
-
-		$this->end_controls_tabs();
-
-		$this->end_controls_section();
-	}
-
-	protected function jltma_toc_section_offcanvas_style()
-	{
-
-		// Off Canvas
-		$this->start_controls_section(
-			'ma_el_toc_section_style_offcanvas',
-			[
-				'label' => __('Index', 'master-addons' ),
-				'tab'   => Controls_Manager::TAB_STYLE,
-			]
-		);
-
-		$this->add_control(
-			'ma_el_toc_index_background',
-			[
-				'label'     => __('Background', 'master-addons' ),
-				'type'      => Controls_Manager::COLOR,
-				'default'   => "#4b00e7",
-				'selectors' => [
-					//						'#ma-el-toc-{{ID}} .ma-el-offcanvas-bar' => 'background-color: {{VALUE}};',
-					'{{WRAPPER}} .ma-el-table-of-content'    => 'background-color: {{VALUE}};',
-				],
-			]
-		);
-
-		$this->add_control(
-			'ma_el_toc_title_color',
-			[
-				'label'     => __('Title Color', 'master-addons' ),
-				'type'      => Controls_Manager::COLOR,
-				'default'   => "#8c8c8c",
-				'selectors' => [
-					'#ma-el-toc-{{ID}} .toc-list li' => 'color: {{VALUE}};',
-					'{{WRAPPER}} .toc-list li'    => 'color: {{VALUE}};',
-				],
-			]
-		);
-
-		$this->add_control(
-			'title_active_color',
-			[
-				'label'     => __('Active Title Color', 'master-addons' ),
-				'type'      => Controls_Manager::COLOR,
-				'default'   => "#54BC4B",
-				'selectors' => [
-					'#ma-el-toc-{{ID}} .toc-list .is-active-link' => 'color: {{VALUE}};',
-					'{{WRAPPER}} .toc-list-item .is-active-link'    => 'color: {{VALUE}};',
-				],
-			]
-		);
-
-		$this->add_control(
-			'title_active_border_color',
-			[
-				'label'     => __('Active Border Color', 'master-addons' ),
-				'type'      => Controls_Manager::COLOR,
-				'default'   => "#54BC4B",
-				'selectors' => [
-					'#ma-el-toc-{{ID}} .is-active-link::before' => 'background-color: {{VALUE}};',
-				],
-			]
-		);
-
-		$this->add_group_control(
-			Group_Control_Typography::get_type(),
-			[
-				'name'     => 'ma_el_toc_index_typography',
-				'selector' => '#ma-el-toc-{{ID}} .toc-list li, {{WRAPPER}} .toc-list li',
-			]
-		);
-
-		$this->end_controls_section();
-	}
-
 	protected function jltma_toc_section_container_style()
 	{
 		$this->start_controls_section(
@@ -762,6 +540,17 @@ class Table_of_Contents extends Master_Widget
 				),
 				'selectors'  => array(
 					'{{WRAPPER}} .jltma-toc-wrapper' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				),
+			)
+		);
+
+		$this->add_control(
+			'jltma_toc_container_background',
+			array(
+				'label'     => __('Background', 'master-addons' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => array(
+					'{{WRAPPER}} .jltma-toc-wrapper' => 'background-color: {{VALUE}};',
 				),
 			)
 		);
@@ -1081,8 +870,6 @@ class Table_of_Contents extends Master_Widget
 		$this->jltma_toc_section_separator_style();
 		$this->jltma_toc_section_content_style();
 
-		$this->jltma_toc_section_collapsible_style();
-		$this->jltma_toc_section_offcanvas_style();
 	}
 
 	public function render_separator($settings)

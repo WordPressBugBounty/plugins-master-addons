@@ -1,3 +1,8 @@
+@charset "UTF-8";
+/* Hallmark · component: call-to-action presets · genre: modern-minimal · deal: manual · theme: project palette (control defaults: ink #393c3f, muted #78909c, accent #4b00e7) · presets: style-08 Soft Card, style-09 Stack · signature: the one action set apart from the copy */
+/* critique: colours come from the widget's own control defaults, which Elementor prints above preset CSS; the presets change surface, scale and layout only, so every colour, typography, box and gap control still wins. */
+/* waive 48: legacy presets (style-01 to style-07) keep their literal colours untouched; new presets declare their tokens on their own preset class, not :root, so they stay scoped to the widget. */
+/* waive 24b 40: legacy padding and the legacy green hover stay as shipped for saved widgets; the control default hover colour replaces it on screen. */
 /* Jltma Call To Actions */
 .jltma-call-action-content {
   padding: 70px 0;
@@ -7,6 +12,7 @@
 }
 .jltma-call-action-content .jltma-call-action-title {
   font-size: 1.75rem;
+  margin: 0;
   margin-bottom: 1.125rem;
 }
 .jltma-call-action-content .jltma-call-action-description {
@@ -93,5 +99,133 @@
   color: #fff;
   font-size: 4rem;
 }
+.style-07 .jltma-call-action-content svg {
+  fill: #fff;
+  width: 4rem;
+  height: 4rem;
+}
 
 /* Jltma Call To Actions */
+.elementor-widget-ma-call-to-action {
+  overflow-x: clip;
+}
+
+.style-08,
+.style-09 {
+  --jltma-cta-surface: #f5f3fa;
+  --jltma-cta-line: #e4e0ee;
+  --jltma-cta-focus: #4b00e7;
+  --jltma-cta-radius: 16px;
+  --jltma-cta-btn-radius: 10px;
+  --jltma-cta-gap: 32px;
+}
+.style-08 .jltma-call-action-title,
+.style-09 .jltma-call-action-title {
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  line-height: 1.2;
+  margin: 0 0 12px;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.style-08 .jltma-call-action-description,
+.style-09 .jltma-call-action-description {
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 0;
+  max-width: 60ch;
+}
+.style-08 .jltma-call-action-btn,
+.style-09 .jltma-call-action-btn {
+  border-radius: var(--jltma-cta-btn-radius);
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 16px 28px;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  white-space: nowrap;
+}
+.style-08 .jltma-call-action-btn:hover,
+.style-09 .jltma-call-action-btn:hover {
+  transform: translateY(-1px);
+}
+.style-08 .jltma-call-action-btn:active,
+.style-09 .jltma-call-action-btn:active {
+  transform: translateY(0);
+}
+.style-08 .jltma-call-action-btn:focus-visible,
+.style-09 .jltma-call-action-btn:focus-visible {
+  outline: 2px solid var(--jltma-cta-focus);
+  outline-offset: 3px;
+  transition: none;
+}
+.style-08 .jltma-row,
+.style-09 .jltma-row {
+  align-items: center;
+  column-gap: var(--jltma-cta-gap);
+  flex-wrap: nowrap;
+  margin: 0;
+  row-gap: 24px;
+}
+.style-08 [class*=jltma-col-],
+.style-09 [class*=jltma-col-] {
+  flex: 1 1 auto;
+  max-width: none;
+  min-width: 0;
+  padding: 0;
+  width: auto;
+}
+.style-08 .jltma-col-3,
+.style-09 .jltma-col-3 {
+  flex: 0 0 auto;
+}
+@media (max-width: 767px) {
+  .style-08 [class*=jltma-col-],
+  .style-09 [class*=jltma-col-] {
+    width: 100%;
+  }
+}
+@media (max-width: 767px) {
+  .style-08 .jltma-row,
+  .style-09 .jltma-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .style-08 .jltma-col-3,
+  .style-09 .jltma-col-3 {
+    text-align: right !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .style-08 .jltma-call-action-btn,
+  .style-09 .jltma-call-action-btn {
+    transition: none;
+  }
+  .style-08 .jltma-call-action-btn:hover, .style-08 .jltma-call-action-btn:active,
+  .style-09 .jltma-call-action-btn:hover,
+  .style-09 .jltma-call-action-btn:active {
+    transform: none;
+  }
+}
+
+.style-08 .jltma-call-action-content {
+  background-color: var(--jltma-cta-surface);
+  border-radius: var(--jltma-cta-radius);
+  padding: 48px 56px;
+}
+@media (max-width: 767px) {
+  .style-08 .jltma-call-action-content {
+    padding: 32px 24px;
+  }
+}
+
+.style-09 .jltma-call-action-content {
+  border-bottom: 1px solid var(--jltma-cta-line);
+  border-top: 1px solid var(--jltma-cta-line);
+  padding: 48px 0;
+}
+.style-09 .jltma-call-action-content .jltma-row {
+  align-items: flex-start;
+  flex-direction: column;
+}
+.style-09 .jltma-call-action-content .jltma-col-3 {
+  text-align: right !important;
+}

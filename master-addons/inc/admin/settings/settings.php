@@ -410,6 +410,7 @@ class Settings
                 'free_vs_pro'   => 'jltma_wl_plugin_tab_free_vs_pro',
                 'white_label'   => 'jltma_wl_plugin_tab_white_label',
                 'template_kits' => 'jltma_wl_plugin_tab_template_kits',
+                'mcp'           => 'jltma_wl_plugin_tab_mcp',
             ];
             foreach ($tab_keys as $menu_id => $db_key) {
                 $hidden_menus[$menu_id] = !empty($white_label_settings[$db_key]) ? true : false;

@@ -43,15 +43,21 @@ ul.slick-dots li.slick-active {
 .jltma-blog-pagination {
   display: inline-block;
   width: 100%;
+  margin-top: 30px;
 }
 .jltma-blog-pagination .page-numbers {
-  display: inline-block;
-  padding-left: 0;
-  margin: 20px 0;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  list-style: none;
+  padding: 0;
+  margin: 0;
   border-radius: 4px;
 }
 .jltma-blog-pagination .page-numbers li {
-  display: inline-block;
+  display: block;
+  margin: 0;
+  padding: 0;
 }
 .jltma-blog-pagination .page-numbers li span,
 .jltma-blog-pagination .page-numbers li a {
@@ -71,6 +77,17 @@ ul.slick-dots li.slick-active {
   background: #4b00e7;
   color: #fff;
 }
+.jltma-blog-pagination .page-numbers li .prev,
+.jltma-blog-pagination .page-numbers li .next {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.jltma-blog-pagination svg.jltma-blog-pagination-icon {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+}
 
 .jltma-blog-format-container {
   display: flex;
@@ -87,6 +104,12 @@ ul.slick-dots li.slick-active {
 
 .jltma-blog-format-link i {
   color: #4b00e7;
+}
+
+.jltma-blog-format-link svg {
+  width: 1em;
+  height: 1em;
+  fill: #4b00e7;
 }
 
 .jltma-blog-author-thumbnail {
@@ -106,20 +129,147 @@ ul.slick-dots li.slick-active {
 
 .jltma-blog-post {
   float: left;
-  margin-bottom: 3em;
   position: relative;
   width: 100%;
+}
+
+.jltma-blog-wrapper.jltma-blog-grid,
+.jltma-blog-wrapper.jltma-blog-list {
+  display: grid;
+  grid-template-columns: repeat(var(--jltma-blog-cols, 4), minmax(0, 1fr));
+  column-gap: 30px;
+  row-gap: 30px;
+  margin-left: 0;
+  margin-right: 0;
+}
+.jltma-blog-wrapper.jltma-blog-grid > .jltma-post-outer-container,
+.jltma-blog-wrapper.jltma-blog-grid > [class*=jltma-col-],
+.jltma-blog-wrapper.jltma-blog-list > .jltma-post-outer-container,
+.jltma-blog-wrapper.jltma-blog-list > [class*=jltma-col-] {
+  flex: none;
+  max-width: none;
+  width: auto;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.jltma-blog-wrapper.jltma-blog-masonry > .jltma-post-outer-container {
+  flex: 0 0 calc(100% / var(--jltma-blog-cols, 4));
+  max-width: calc(100% / var(--jltma-blog-cols, 4));
+  width: calc(100% / var(--jltma-blog-cols, 4));
+  margin-bottom: 30px;
+}
+
+.jltma-default-post .jltma-blog-entry-container,
+.jltma-blog-list-default .jltma-blog-entry-container,
+.jltma-blog-list-meta-bg .jltma-blog-entry-container,
+.jltma-blog-list-button-right .jltma-blog-entry-container,
+.jltma-blog-list-content-slide .jltma-blog-entry-container {
+  display: flex;
+  flex-direction: column;
+}
+.jltma-default-post .jltma-blog-entry-container > .jltma-entry-title,
+.jltma-blog-list-default .jltma-blog-entry-container > .jltma-entry-title,
+.jltma-blog-list-meta-bg .jltma-blog-entry-container > .jltma-entry-title,
+.jltma-blog-list-button-right .jltma-blog-entry-container > .jltma-entry-title,
+.jltma-blog-list-content-slide .jltma-blog-entry-container > .jltma-entry-title {
+  order: var(--jltma-blog-title-order, 0);
+}
+.jltma-default-post .jltma-blog-entry-container > .jltma-post-entry-meta,
+.jltma-blog-list-default .jltma-blog-entry-container > .jltma-post-entry-meta,
+.jltma-blog-list-meta-bg .jltma-blog-entry-container > .jltma-post-entry-meta,
+.jltma-blog-list-button-right .jltma-blog-entry-container > .jltma-post-entry-meta,
+.jltma-blog-list-content-slide .jltma-blog-entry-container > .jltma-post-entry-meta {
+  order: var(--jltma-blog-meta-order, 0);
+}
+
+:is(.jltma-blog-order-title_image_meta,
+.jltma-blog-order-meta_image_title,
+.jltma-blog-order-title_meta_image,
+.jltma-blog-order-meta_title_image) .jltma-blog-post:not([class*=jltma-blog-list], .jltma-post-half-row) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jltma-blog-flat-gap, 15px);
+}
+:is(.jltma-blog-order-title_image_meta,
+.jltma-blog-order-meta_image_title,
+.jltma-blog-order-title_meta_image,
+.jltma-blog-order-meta_title_image) .jltma-blog-post:not([class*=jltma-blog-list], .jltma-post-half-row) .jltma-post-content,
+:is(.jltma-blog-order-title_image_meta,
+.jltma-blog-order-meta_image_title,
+.jltma-blog-order-title_meta_image,
+.jltma-blog-order-meta_title_image) .jltma-blog-post:not([class*=jltma-blog-list], .jltma-post-half-row) .jltma-blog-inner-container,
+:is(.jltma-blog-order-title_image_meta,
+.jltma-blog-order-meta_image_title,
+.jltma-blog-order-title_meta_image,
+.jltma-blog-order-meta_title_image) .jltma-blog-post:not([class*=jltma-blog-list], .jltma-post-half-row) .jltma-blog-entry-container {
+  display: contents;
+}
+:is(.jltma-blog-order-title_image_meta,
+.jltma-blog-order-meta_image_title,
+.jltma-blog-order-title_meta_image,
+.jltma-blog-order-meta_title_image) .jltma-blog-post:not([class*=jltma-blog-list], .jltma-post-half-row) > .jltma-blog-effect-container {
+  display: none;
+}
+:is(.jltma-blog-order-title_image_meta,
+.jltma-blog-order-meta_image_title,
+.jltma-blog-order-title_meta_image,
+.jltma-blog-order-meta_title_image) .jltma-blog-post:not([class*=jltma-blog-list], .jltma-post-half-row) > *,
+:is(.jltma-blog-order-title_image_meta,
+.jltma-blog-order-meta_image_title,
+.jltma-blog-order-title_meta_image,
+.jltma-blog-order-meta_title_image) .jltma-blog-post:not([class*=jltma-blog-list], .jltma-post-half-row) .jltma-post-content > *,
+:is(.jltma-blog-order-title_image_meta,
+.jltma-blog-order-meta_image_title,
+.jltma-blog-order-title_meta_image,
+.jltma-blog-order-meta_title_image) .jltma-blog-post:not([class*=jltma-blog-list], .jltma-post-half-row) .jltma-blog-entry-container > * {
+  order: 10;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+:is(.jltma-blog-order-title_image_meta,
+.jltma-blog-order-meta_image_title,
+.jltma-blog-order-title_meta_image,
+.jltma-blog-order-meta_title_image) .jltma-blog-post:not([class*=jltma-blog-list], .jltma-post-half-row) > :first-child {
+  order: var(--jltma-blog-image-order);
+}
+:is(.jltma-blog-order-title_image_meta,
+.jltma-blog-order-meta_image_title,
+.jltma-blog-order-title_meta_image,
+.jltma-blog-order-meta_title_image) .jltma-blog-post:not([class*=jltma-blog-list], .jltma-post-half-row) > :first-child:not(:has(img)) {
+  display: none;
+}
+:is(.jltma-blog-order-title_image_meta,
+.jltma-blog-order-meta_image_title,
+.jltma-blog-order-title_meta_image,
+.jltma-blog-order-meta_title_image) .jltma-blog-post:not([class*=jltma-blog-list], .jltma-post-half-row) .jltma-blog-entry-container > .jltma-entry-title {
+  order: var(--jltma-blog-title-order);
+}
+:is(.jltma-blog-order-title_image_meta,
+.jltma-blog-order-meta_image_title,
+.jltma-blog-order-title_meta_image,
+.jltma-blog-order-meta_title_image) .jltma-blog-post:not([class*=jltma-blog-list], .jltma-post-half-row) .jltma-blog-entry-container > .jltma-post-entry-meta {
+  order: var(--jltma-blog-meta-order);
 }
 
 .jltma-post-thumbnail {
   line-height: 1;
 }
+.jltma-post-thumbnail > a {
+  display: block;
+}
 .jltma-post-thumbnail img {
+  display: block;
+  width: 100%;
   border-radius: 5px;
 }
 
-.jltma-post-content {
-  margin-top: 26px;
+:where(.jltma-blog-grid, .jltma-blog-masonry) :where(.jltma-blog-post:not(.jltma-post-half-row, .jltma-post-absolute-bottom-content, .jltma-post-absolute-bottom-content-02)) > .jltma-post-content:where(:not(.empty-thumb)) {
+  margin-top: 20px;
+}
+
+.jltma-blog .jltma-blog-post a, .jltma-blog .jltma-blog-post a:hover, .jltma-blog .jltma-blog-post a:focus {
+  text-decoration: none;
 }
 
 .jltma-entry-title {
@@ -137,7 +287,6 @@ ul.slick-dots li.slick-active {
   display: inline-block;
   font-size: 15px;
   line-height: 23px;
-  margin: 8px 0;
   width: 100%;
 }
 .jltma-post-content p {
@@ -153,7 +302,17 @@ ul.slick-dots li.slick-active {
   padding-right: 5px;
 }
 
+.jltma-post-entry-meta svg,
+.jltma-blog-post-tags svg {
+  width: 1.25em;
+  height: 1em;
+  padding-right: 5px;
+  fill: currentColor;
+  vertical-align: -0.125em;
+}
+
 .jltma-post-btn {
+  display: inline-block;
   color: #4b00e7;
   font-size: 13px;
   font-weight: 600;
@@ -255,6 +414,20 @@ ul.slick-dots li.slick-active {
   color: #fff;
 }
 
+.jltma-post-absolute-bottom-content,
+.jltma-post-absolute-bottom-content-02 {
+  display: grid;
+}
+.jltma-post-absolute-bottom-content > *,
+.jltma-post-absolute-bottom-content-02 > * {
+  grid-area: 1/1;
+}
+.jltma-post-absolute-bottom-content > .jltma-post-content,
+.jltma-post-absolute-bottom-content-02 > .jltma-post-content {
+  align-self: end;
+  position: relative;
+}
+
 .jltma-post-absolute-bottom-content-02 .jltma-post-entry-meta,
 .jltma-post-content-gradient-bg-02 .jltma-post-entry-meta {
   background: #fff;
@@ -291,6 +464,9 @@ ul.slick-dots li.slick-active {
   width: initial;
   transform: translateY(-3rem);
 }
+.jltma-post-content-right .jltma-post-content.empty-thumb {
+  transform: none;
+}
 
 .jltma-post-meta-icon-with-details .jltma-entry-title {
   font-size: 18px;
@@ -303,7 +479,11 @@ ul.slick-dots li.slick-active {
   box-shadow: 0 0 30px 0 rgba(0, 0, 0, 0.1);
   margin: 0 1.875rem 1.875rem 1.875rem;
   padding: 1.75rem;
-  transform: translateY(-50%);
+  transform: translateY(max(-50%, -6rem));
+}
+.jltma-post-meta-with-icon .jltma-post-content.empty-thumb,
+.jltma-post-meta-icon-with-details .jltma-post-content.empty-thumb {
+  transform: none;
 }
 
 .jltma-post-meta-with-icon .jltma-post-entry-meta span,
@@ -352,6 +532,21 @@ ul.slick-dots li.slick-active {
 .jltma-post-content-gradient-bg .jltma-post-entry-meta,
 .jltma-post-content-gradient-bg .jltma-post-entry-meta a {
   color: #fff;
+}
+
+.jltma-post-content-gradient-bg {
+  display: grid;
+}
+.jltma-post-content-gradient-bg > * {
+  grid-area: 1/1;
+}
+.jltma-post-content-gradient-bg > .jltma-post-content {
+  display: block;
+  align-self: center;
+  position: relative;
+  inset: auto;
+  margin: 1.875rem;
+  transform: none;
 }
 
 .jltma-post-content-gradient-bg-02 .jltma-post-thumbnail {
@@ -610,7 +805,9 @@ ul.slick-dots li.slick-active {
   word-break: break-word;
 }
 .jltma-blog-list-thumbnail-hover .jltma-post-entry-meta i,
-.jltma-blog-list-thumbnail-bg .jltma-post-entry-meta i {
+.jltma-blog-list-thumbnail-hover .jltma-post-entry-meta svg,
+.jltma-blog-list-thumbnail-bg .jltma-post-entry-meta i,
+.jltma-blog-list-thumbnail-bg .jltma-post-entry-meta svg {
   display: none;
 }
 .jltma-blog-list-thumbnail-hover .jltma-post-entry-meta .jltma-post-date span,
@@ -784,10 +981,6 @@ ul.slick-dots li.slick-active {
   width: 100%;
 }
 
-.swiper-pagination-bullet {
-  margin: 0 3px;
-}
-
 .cards.jltma-post-absolute-bottom-content .jltma-post-content, .cards.jltma-post-absolute-bottom-content-02 .jltma-post-content {
   background-color: rgba(0, 0, 0, 0.5);
 }
@@ -837,6 +1030,22 @@ ul.slick-dots li.slick-active {
     position: absolute;
     transform: translateY(-50%);
   }
+  .jltma-post-corner-content {
+    display: grid;
+  }
+  .jltma-post-corner-content > * {
+    grid-area: 1/1;
+  }
+  .jltma-post-corner-content > .jltma-container {
+    align-self: center;
+  }
+  .jltma-post-corner-content .jltma-post-content {
+    display: block;
+    margin-left: auto;
+    position: relative;
+    inset: auto;
+    transform: none;
+  }
 }
 @media (max-width: 767px) {
   .jltma-blog-list-meta-bg {
@@ -880,4 +1089,46 @@ ul.slick-dots li.slick-active {
   .jltma-post-corner-content .jltma-post-entry-meta span {
     padding-right: 3px;
   }
+}
+.elementor-widget-ma-blog-post {
+  overflow-x: clip;
+}
+
+/* ------- Carousel navigation ------- */
+.elementor-widget-ma-blog-post .jltma-blog-carousel-slider {
+  --jltma-blog-nav-gap-value: var(--jltma-blog-nav-gap, 20px);
+  --jltma-swiper-dots-height: 10px;
+}
+.elementor-widget-ma-blog-post .jltma-blog-carousel-slider .swiper-pagination-bullet {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin: 0 3px;
+  border-radius: 50%;
+  background: #c4c4c4;
+  opacity: 1;
+  cursor: pointer;
+}
+.elementor-widget-ma-blog-post .jltma-blog-carousel-slider .swiper-pagination-bullet-active {
+  background: #4b00e7;
+}
+.elementor-widget-ma-blog-post .jltma-blog-carousel-slider .swiper-pagination-progressbar {
+  background: rgba(0, 0, 0, 0.1);
+}
+.elementor-widget-ma-blog-post .jltma-blog-carousel-slider .swiper > .swiper-scrollbar {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  width: 100%;
+  height: 4px;
+  margin-top: var(--jltma-blog-nav-gap-value);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.1);
+  opacity: 1;
+}
+.elementor-widget-ma-blog-post .jltma-blog-carousel-slider .swiper > .swiper-scrollbar .swiper-scrollbar-drag {
+  position: relative;
+  height: 100%;
+  border-radius: 10px;
+  background: #4b00e7;
 }

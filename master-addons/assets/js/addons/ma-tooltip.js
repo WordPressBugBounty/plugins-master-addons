@@ -92,7 +92,6 @@ function isEditMode() {
 */
 (function($, elementor) {
 	"use strict";
-	var activeTooltipWidgets = {};
 	var initTooltip = function($scope, editorSettings) {
 		if (!$scope || !$scope.length) return;
 		if (typeof tippy === "undefined") {
@@ -146,36 +145,21 @@ function isEditMode() {
 		tippy(currentTooltipElement, tooltipConfig);
 	};
 	var JLTMA_Tooltip = function($scope, $) {
-		var scopeId = $scope.data("id");
-		if (scopeId) activeTooltipWidgets[scopeId] = $scope;
 		initTooltip($scope);
-	};
-	var editorHandlerRetries = 0;
-	var setupEditorHandler = function() {
-		if (typeof elementor === "undefined" || !elementor.channels || !elementor.channels.editor) {
-			if (editorHandlerRetries < 10) {
-				editorHandlerRetries++;
-				setTimeout(setupEditorHandler, 500);
-			}
-			return;
-		}
-		elementor.channels.editor.on("change", function(view) {
-			var model = view.model;
-			if (model.get("widgetType") !== "ma-tooltip") return;
-			var $scope = activeTooltipWidgets[model.get("id")];
-			if ($scope && $scope.length) {
-				var settings = model.get("settings");
-				var liveSettings = settings ? settings.toJSON() : {};
-				clearTimeout($scope.data("tooltip-update-timer"));
-				$scope.data("tooltip-update-timer", setTimeout(function() {
-					initTooltip($scope, liveSettings);
-				}, 100));
-			}
+		var modelCID = $scope.data("model-cid");
+		if (typeof elementorFrontend === "undefined" || !elementorFrontend.isEditMode() || !modelCID) return;
+		var model = elementorFrontend.config.elements.data[modelCID];
+		if (!model || $scope.data("ma-tooltip-bound")) return;
+		$scope.data("ma-tooltip-bound", true);
+		model.on("change", function() {
+			clearTimeout($scope.data("tooltip-update-timer"));
+			$scope.data("tooltip-update-timer", setTimeout(function() {
+				initTooltip($scope);
+			}, 100));
 		});
 	};
 	$(window).on("elementor/frontend/init", function() {
 		elementorFrontend.hooks.addAction("frontend/element_ready/ma-tooltip.default", JLTMA_Tooltip);
-		if (typeof elementorFrontend !== "undefined" && elementorFrontend.isEditMode()) setupEditorHandler();
 	});
 })(jQuery, window.elementorFrontend);
 /**

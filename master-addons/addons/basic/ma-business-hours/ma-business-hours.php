@@ -848,6 +848,22 @@ class Business_Hours extends Master_Widget
 			]
 		);
 
+		$this->add_control(
+			'row_even_icon_color',
+			[
+				'label'             => __('Icon Color', 'master-addons' ),
+				'type'              => Controls_Manager::COLOR,
+				'default'           => '',
+				'selectors'         => [
+					'{{WRAPPER}} .jltma-business-hour .jltma-business-hour-item:nth-child(even) i' => 'color: {{VALUE}}',
+					'{{WRAPPER}} .jltma-business-hour .jltma-business-hour-item:nth-child(even) svg' => 'fill: {{VALUE}}',
+				],
+				'condition'         => [
+					'stripes' => 'yes',
+				],
+			]
+		);
+
 		$this->end_controls_tab();
 
 		$this->start_controls_tab(
@@ -890,6 +906,22 @@ class Business_Hours extends Master_Widget
 			]
 		);
 
+		$this->add_control(
+			'row_odd_icon_color',
+			[
+				'label'             => __('Icon Color', 'master-addons' ),
+				'type'              => Controls_Manager::COLOR,
+				'default'           => '',
+				'selectors'         => [
+					'{{WRAPPER}} .jltma-business-hour .jltma-business-hour-item:nth-child(odd) i' => 'color: {{VALUE}}',
+					'{{WRAPPER}} .jltma-business-hour .jltma-business-hour-item:nth-child(odd) svg' => 'fill: {{VALUE}}',
+				],
+				'condition'         => [
+					'stripes' => 'yes',
+				],
+			]
+		);
+
 		$this->end_controls_tab();
 
 		$this->end_controls_tabs();
@@ -912,6 +944,18 @@ class Business_Hours extends Master_Widget
 					'{{WRAPPER}} .jltma-business-hour .jltma-business-hour-item' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
 				],
 				'separator'         => 'before',
+			]
+		);
+
+		$this->add_responsive_control(
+			'rows_border_radius',
+			[
+				'label'             => __('Border Radius', 'master-addons' ),
+				'type'              => Controls_Manager::DIMENSIONS,
+				'size_units'        => ['px', '%'],
+				'selectors'         => [
+					'{{WRAPPER}} .jltma-business-hour .jltma-business-hour-item' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
 			]
 		);
 
@@ -990,12 +1034,14 @@ class Business_Hours extends Master_Widget
 		$this->add_control(
 			'closed_row_icon_color',
 			[
-				'label'             => __('Icon Color', 'master-addons' ),
+				'label'             => __('Closed Row Icon Color', 'master-addons' ),
 				'type'              => Controls_Manager::COLOR,
 				'default'           => '',
 				'selectors'         => [
 					'{{WRAPPER}} .jltma-business-hour .jltma-business-hour-item.jltma-bh-closed i' =>
 					'color: {{VALUE}}',
+					'{{WRAPPER}} .jltma-business-hour .jltma-business-hour-item.jltma-bh-closed svg' =>
+					'fill: {{VALUE}}',
 				],
 			]
 		);
@@ -1014,7 +1060,435 @@ class Business_Hours extends Master_Widget
 			[
 				'name' => 'border',
 				'label' => __('Divider', 'master-addons' ),
-				'selector' => '{{WRAPPER}} .jltma-business-hour li:before',
+				'selector' => '{{WRAPPER}} .jltma-business-hour .jltma-business-hour-item:not(:last-child)',
+			]
+		);
+
+		// Default preset - the line between the day and the hours (li:before)
+		$this->add_control(
+			'ma_el_bh_connector_heading',
+			[
+				'label'             => __('Day & Hour Separator', 'master-addons' ),
+				'type'              => Controls_Manager::HEADING,
+				'separator'         => 'before',
+				'condition'         => [
+					'ma_el_business_hours_style' => 'style-default',
+				],
+			]
+		);
+
+		$this->add_control(
+			'ma_el_bh_connector_hide',
+			[
+				'label'             => __('Hide Line', 'master-addons' ),
+				'type'              => Controls_Manager::SWITCHER,
+				'return_value'      => 'none',
+				'selectors'         => [
+					'{{WRAPPER}} .jltma-business-hour.style-default li:before' => 'display: {{VALUE}};',
+				],
+				'condition'         => [
+					'ma_el_business_hours_style' => 'style-default',
+				],
+			]
+		);
+
+		$cond_shown = [
+			'ma_el_business_hours_style' => 'style-default',
+			'ma_el_bh_connector_hide!'   => 'none',
+		];
+
+		$this->add_control(
+			'ma_el_bh_connector_style',
+			[
+				'label'             => __('Line Style', 'master-addons' ),
+				'type'              => Controls_Manager::SELECT,
+				'options'           => [
+					''       => __('Default', 'master-addons' ),
+					'solid'  => __('Solid', 'master-addons' ),
+					'dotted' => __('Dotted', 'master-addons' ),
+					'dashed' => __('Dashed', 'master-addons' ),
+					'double' => __('Double', 'master-addons' ),
+				],
+				'selectors'         => [
+					'{{WRAPPER}} .jltma-business-hour.style-default li:before' => 'border-top-style: {{VALUE}};',
+				],
+				'condition'         => $cond_shown,
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_bh_connector_width',
+			[
+				'label'             => __('Line Width', 'master-addons' ),
+				'type'              => Controls_Manager::SLIDER,
+				'size_units'        => ['px', '%'],
+				'range'             => [
+					'px' => [
+						'min' => 0,
+						'max' => 500,
+					],
+					'%'  => [
+						'min' => 0,
+						'max' => 100,
+					],
+				],
+				// maximum length: the line shrinks to fit between the day and the hours
+				'selectors'         => [
+					'{{WRAPPER}} .jltma-business-hour.style-default li:before' => 'width: {{SIZE}}{{UNIT}};',
+				],
+				'condition'         => $cond_shown,
+			]
+		);
+
+		$this->add_control(
+			'ma_el_bh_connector_thickness',
+			[
+				'label'             => __('Line Thickness', 'master-addons' ),
+				'type'              => Controls_Manager::SLIDER,
+				'size_units'        => ['px'],
+				'range'             => [
+					'px' => [
+						'min' => 1,
+						'max' => 20,
+					],
+				],
+				'selectors'         => [
+					'{{WRAPPER}} .jltma-business-hour.style-default li:before' => 'border-top-width: {{SIZE}}{{UNIT}};',
+				],
+				'condition'         => $cond_shown,
+			]
+		);
+
+		$this->add_control(
+			'ma_el_bh_connector_color',
+			[
+				'label'             => __('Line Color', 'master-addons' ),
+				'type'              => Controls_Manager::COLOR,
+				'selectors'         => [
+					'{{WRAPPER}} .jltma-business-hour.style-default li:before' => 'border-top-color: {{VALUE}};',
+				],
+				'condition'         => $cond_shown,
+			]
+		);
+
+		$this->end_controls_section();
+
+		/**
+		 * Style Tab: Title & Sub Title
+		 */
+		$this->start_controls_section(
+			'ma_el_bh_title_style_section',
+			[
+				'label'             => __('Title & Sub Title', 'master-addons' ),
+				'tab'               => Controls_Manager::TAB_STYLE,
+				'conditions'        => [
+					'relation' => 'or',
+					'terms'    => [
+						['name' => 'ma_el_bh_show_title', 'operator' => '===', 'value' => 'yes'],
+						['name' => 'ma_el_bh_show_subtitle', 'operator' => '===', 'value' => 'yes'],
+					],
+				],
+			]
+		);
+
+		$this->add_control(
+			'ma_el_bh_title_style_heading',
+			[
+				'label'             => __('Title', 'master-addons' ),
+				'type'              => Controls_Manager::HEADING,
+				'condition'         => [
+					'ma_el_bh_show_title' => 'yes',
+				],
+			]
+		);
+
+		$this->add_control(
+			'ma_el_bh_title_color',
+			[
+				'label'             => __('Color', 'master-addons' ),
+				'type'              => Controls_Manager::COLOR,
+				'selectors'         => [
+					'{{WRAPPER}} .jltma-business-hour .jltma-business-hour-content-details .jltma-bh-table-title' => 'color: {{VALUE}};',
+				],
+				'condition'         => [
+					'ma_el_bh_show_title' => 'yes',
+				],
+			]
+		);
+
+		$this->add_control(
+			'ma_el_bh_title_bg_color',
+			[
+				'label'             => __('Background Color', 'master-addons' ),
+				'type'              => Controls_Manager::COLOR,
+				'selectors'         => [
+					'{{WRAPPER}} .jltma-business-hour .jltma-business-hour-content-details .jltma-bh-table-title' => 'background-color: {{VALUE}};',
+				],
+				'condition'         => [
+					'ma_el_bh_show_title' => 'yes',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Typography::get_type(),
+			[
+				'name'              => 'ma_el_bh_title_typography',
+				'selector'          => '{{WRAPPER}} .jltma-business-hour .jltma-business-hour-content-details .jltma-bh-table-title',
+				'condition'         => [
+					'ma_el_bh_show_title' => 'yes',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_bh_title_align',
+			[
+				'label'             => __('Alignment', 'master-addons' ),
+				'type'              => Controls_Manager::CHOOSE,
+				'options'           => Helper::jltma_content_alignment(),
+				'selectors'         => [
+					'{{WRAPPER}} .jltma-business-hour .jltma-business-hour-content-details .jltma-bh-table-title' => 'text-align: {{VALUE}};',
+				],
+				'condition'         => [
+					'ma_el_bh_show_title' => 'yes',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_bh_title_padding',
+			[
+				'label'             => __('Padding', 'master-addons' ),
+				'type'              => Controls_Manager::DIMENSIONS,
+				'size_units'        => ['px', 'em', '%'],
+				'selectors'         => [
+					'{{WRAPPER}} .jltma-business-hour .jltma-business-hour-content-details .jltma-bh-table-title' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+				'condition'         => [
+					'ma_el_bh_show_title' => 'yes',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_bh_title_margin',
+			[
+				'label'             => __('Margin', 'master-addons' ),
+				'type'              => Controls_Manager::DIMENSIONS,
+				'size_units'        => ['px', 'em', '%'],
+				'selectors'         => [
+					'{{WRAPPER}} .jltma-business-hour .jltma-business-hour-content-details .jltma-bh-table-title' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+				'condition'         => [
+					'ma_el_bh_show_title' => 'yes',
+				],
+			]
+		);
+
+		$this->add_control(
+			'ma_el_bh_subtitle_style_heading',
+			[
+				'label'             => __('Sub Title', 'master-addons' ),
+				'type'              => Controls_Manager::HEADING,
+				'separator'         => 'before',
+				'condition'         => [
+					'ma_el_bh_show_subtitle' => 'yes',
+				],
+			]
+		);
+
+		$this->add_control(
+			'ma_el_bh_subtitle_color',
+			[
+				'label'             => __('Color', 'master-addons' ),
+				'type'              => Controls_Manager::COLOR,
+				'selectors'         => [
+					'{{WRAPPER}} .jltma-business-hour .jltma-business-hour-content-details .jltma-bh-table-subtitle' => 'color: {{VALUE}};',
+				],
+				'condition'         => [
+					'ma_el_bh_show_subtitle' => 'yes',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Typography::get_type(),
+			[
+				'name'              => 'ma_el_bh_subtitle_typography',
+				'selector'          => '{{WRAPPER}} .jltma-business-hour .jltma-business-hour-content-details .jltma-bh-table-subtitle',
+				'condition'         => [
+					'ma_el_bh_show_subtitle' => 'yes',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_bh_subtitle_align',
+			[
+				'label'             => __('Alignment', 'master-addons' ),
+				'type'              => Controls_Manager::CHOOSE,
+				'options'           => Helper::jltma_content_alignment(),
+				'selectors'         => [
+					'{{WRAPPER}} .jltma-business-hour .jltma-business-hour-content-details .jltma-bh-table-subtitle' => 'text-align: {{VALUE}};',
+				],
+				'condition'         => [
+					'ma_el_bh_show_subtitle' => 'yes',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_bh_subtitle_margin',
+			[
+				'label'             => __('Margin', 'master-addons' ),
+				'type'              => Controls_Manager::DIMENSIONS,
+				'size_units'        => ['px', 'em', '%'],
+				'selectors'         => [
+					'{{WRAPPER}} .jltma-business-hour .jltma-business-hour-content-details .jltma-bh-table-subtitle' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+				'condition'         => [
+					'ma_el_bh_show_subtitle' => 'yes',
+				],
+			]
+		);
+
+		$this->end_controls_section();
+
+		/**
+		 * Style Tab: Box (Solid Background / Short Details presets)
+		 */
+		$this->start_controls_section(
+			'ma_el_bh_box_style_section',
+			[
+				'label'             => __('Box', 'master-addons' ),
+				'tab'               => Controls_Manager::TAB_STYLE,
+				'condition'         => [
+					'ma_el_business_hours_style' => ['solid-bg-color', 'content-bg-image', 'content-corner-btn'],
+				],
+			]
+		);
+
+		// Solid Background: the outer card. Booking Reservation One: the white content card.
+		$this->add_group_control(
+			Group_Control_Background::get_type(),
+			[
+				'name'              => 'ma_el_bh_box_bg',
+				'types'             => ['classic', 'gradient'],
+				'selector'          => '{{WRAPPER}} .jltma-business-hour.solid-bg-color, {{WRAPPER}} .jltma-business-hour.content-corner-btn .jltma-business-hour-content',
+				'condition'         => [
+					'ma_el_business_hours_style' => ['solid-bg-color', 'content-corner-btn'],
+				],
+			]
+		);
+
+		// Solid Background - overlay over the Box background image (shown only when an image is set)
+		$this->add_control(
+			'ma_el_bh_box_solid_overlay_heading',
+			[
+				'label'             => __('Overlay Color', 'master-addons' ),
+				'type'              => Controls_Manager::HEADING,
+				'separator'         => 'before',
+				'condition'         => [
+					'ma_el_business_hours_style'  => 'solid-bg-color',
+					'ma_el_bh_box_bg_background'  => 'classic',
+					'ma_el_bh_box_bg_image[url]!' => '',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Background::get_type(),
+			[
+				'name'              => 'ma_el_bh_box_solid_overlay',
+				'types'             => ['classic'],
+				'exclude'           => ['image'],
+				'selector'          => '{{WRAPPER}} .jltma-business-hour.solid-bg-color::before',
+				'condition'         => [
+					'ma_el_business_hours_style'  => 'solid-bg-color',
+					'ma_el_bh_box_bg_background'  => 'classic',
+					'ma_el_bh_box_bg_image[url]!' => '',
+				],
+			]
+		);
+
+		$this->add_control(
+			'ma_el_bh_box_solid_overlay_opacity',
+			[
+				'label'             => __('Opacity', 'master-addons' ),
+				'type'              => Controls_Manager::SLIDER,
+				'default'           => [
+					'size' => 0.5,
+				],
+				'range'             => [
+					'px' => [
+						'min'  => 0,
+						'max'  => 1,
+						'step' => 0.01,
+					],
+				],
+				'selectors'         => [
+					'{{WRAPPER}} .jltma-business-hour.solid-bg-color::before' => 'opacity: {{SIZE}};',
+				],
+				'condition'         => [
+					'ma_el_business_hours_style'            => 'solid-bg-color',
+					'ma_el_bh_box_bg_background'            => 'classic',
+					'ma_el_bh_box_bg_image[url]!'           => '',
+					'ma_el_bh_box_solid_overlay_background' => 'classic',
+				],
+			]
+		);
+
+		$this->add_control(
+			'ma_el_bh_box_overlay_heading',
+			[
+				'label'             => __('Background Overlay', 'master-addons' ),
+				'type'              => Controls_Manager::HEADING,
+				'condition'         => [
+					'ma_el_business_hours_style' => 'content-bg-image',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Background::get_type(),
+			[
+				'name'              => 'ma_el_bh_box_overlay',
+				'types'             => ['classic', 'gradient'],
+				'exclude'           => ['image'],
+				'selector'          => '{{WRAPPER}} .jltma-business-hour.content-bg-image .jltma-business-hour-content::before',
+				'condition'         => [
+					'ma_el_business_hours_style' => 'content-bg-image',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_bh_box_padding',
+			[
+				'label'             => __('Padding', 'master-addons' ),
+				'type'              => Controls_Manager::DIMENSIONS,
+				'size_units'        => ['px', 'em', '%'],
+				'separator'         => 'before',
+				'selectors'         => [
+					'{{WRAPPER}} .jltma-business-hour.solid-bg-color' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-business-hour.content-bg-image .jltma-business-hour-content' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-business-hour.content-corner-btn .jltma-business-hour-content' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}; --jltma-bh-box-pad-right: {{RIGHT}}{{UNIT}}; --jltma-bh-box-pad-bottom: {{BOTTOM}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_bh_box_border_radius',
+			[
+				'label'             => __('Border Radius', 'master-addons' ),
+				'type'              => Controls_Manager::DIMENSIONS,
+				'size_units'        => ['px', '%'],
+				'selectors'         => [
+					'{{WRAPPER}} .jltma-business-hour.solid-bg-color' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-business-hour.content-bg-image .jltma-business-hour-content' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-business-hour.content-corner-btn .jltma-business-hour-content' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
 			]
 		);
 
@@ -1110,10 +1584,12 @@ class Business_Hours extends Master_Widget
 			'icons_color',
 			[
 				'label'             => __('Icon Color', 'master-addons' ),
+				'description'       => __('Overrides the Icon Color set in Rows Style.', 'master-addons' ),
 				'type'              => Controls_Manager::COLOR,
 				'default'           => '',
 				'selectors'         => [
 					'{{WRAPPER}} .jltma-business-hour .jltma-business-hour-item i' => 'color: {{VALUE}}',
+					'{{WRAPPER}} .jltma-business-hour .jltma-business-hour-item svg' => 'fill: {{VALUE}}',
 				],
 			]
 		);
@@ -1182,6 +1658,14 @@ class Business_Hours extends Master_Widget
 			]
 		);
 
+		$this->add_group_control(
+			Group_Control_Typography::get_type(),
+			[
+				'name'              => 'ma_el_business_hours_button_typography',
+				'selector'          => '{{WRAPPER}} .jltma-business-hour a.jltma-business-hour-btn',
+			]
+		);
+
 		$this->add_control(
 			'ma_el_business_hours_button_color',
 			[
@@ -1231,8 +1715,20 @@ class Business_Hours extends Master_Widget
 			Group_Control_Border::get_type(),
 			[
 				'name' => 'ma_el_business_hours_btn_border',
-				'label' => __('Divider', 'master-addons' ),
+				'label' => __('Border', 'master-addons' ),
 				'selector' => '{{WRAPPER}} .jltma-business-hour .jltma-business-hour-btn',
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_business_hours_button_border_radius',
+			[
+				'label'             => __('Border Radius', 'master-addons' ),
+				'type'              => Controls_Manager::DIMENSIONS,
+				'size_units'        => ['px', '%'],
+				'selectors'         => [
+					'{{WRAPPER}} .jltma-business-hour a.jltma-business-hour-btn' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
 			]
 		);
 		$this->end_controls_section();
@@ -1248,23 +1744,6 @@ class Business_Hours extends Master_Widget
 	{
 		$settings = $this->get_settings();
 		$i = 1; ?>
-
-		<?php if ($settings['ma_el_bh_show_title'] == 'yes') { ?>
-			<?php if ($settings['ma_el_business_hours_style'] == 'table-reservation') { ?>
-				<h2 class="jltma-business-reservation-title">
-				<?php } else { ?>
-					<h2 class="jltma-business-hour-title">
-					<?php } ?>
-
-					<?php echo $this->parse_text_editor($settings['ma_el_bh_table_title']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML content returned by parse_text_editor() ?>
-					</h2>
-				<?php } ?>
-
-				<?php if ($settings['ma_el_bh_show_subtitle'] == 'yes') { ?>
-						<h2 class="jltma-business-hour-title">
-							<?php echo $this->parse_text_editor($settings['ma_el_bh_table_subtitle']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML content returned by parse_text_editor() ?>
-						</h2>
-				<?php } ?>
 
 				<?php foreach ($settings['jltma_el_business_hours'] as $index => $item) : ?>
 					<?php
@@ -1335,72 +1814,19 @@ class Business_Hours extends Master_Widget
 				<?php
 			}
 
-			public function jltma_el_minimal_business_hours()
+			/**
+			 * Title and subtitle sit before the list (headings are not valid <ul> children).
+			 */
+			private function render_titles($settings)
 			{
+				if ($settings['ma_el_bh_show_title'] == 'yes') {
+					$title_class = ($settings['ma_el_business_hours_style'] == 'table-reservation') ? 'jltma-business-reservation-title' : 'jltma-business-hour-title'; ?>
+					<h2 class="<?php echo esc_attr($title_class); ?> jltma-bh-table-title"><?php echo wp_kses_post($this->parse_text_editor($settings['ma_el_bh_table_title'])); ?></h2>
+				<?php }
 
-				$settings = $this->get_settings();
-
-				foreach ($settings['jltma_el_business_hours'] as $index => $item) :
-
-					$this->add_render_attribute('jltma-row', 'class', 'jltma-business-hour-item clearfix elementor-repeater-item-' . esc_attr($item['_id']));
-				?>
-
-					<li <?php echo $this->get_render_attribute_string('jltma-row' . (int) $i); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor's get_render_attribute_string() returns safely escaped HTML attributes ?>>
-						<span class="jltma-business-day-name float-left">
-							<?php if ($settings['ma_el_bh_show_day_icon'] == "yes") {
-
-                                $migrated = isset($settings['__fa4_migrated']['ma_el_bh_day_icon']);
-                                $is_new   = empty($settings['icon']) && \Elementor\Icons_Manager::is_migration_allowed();
-
-                                if ($is_new || $migrated){
-                                    \Elementor\Icons_Manager::render_icon($settings['ma_el_bh_day_icon'], ['aria-hidden' => 'true']);
-                                } else { ?>
-                                    <i class="<?php echo esc_attr($settings['icon']); ?>" aria-hidden="true"></i>
-                                <?php }
-
-							} ?>
-
-							<?php
-							if ($settings['ma_el_days_format'] == 'full') {
-								echo esc_html( ucwords( $item['ma_el_bh_day'] ) );
-							} else {
-								echo esc_html( ucwords( substr( $item['ma_el_bh_day'], 0, 3 ) ) );
-							}
-							?>
-						</span>
-
-						<span class="jltma-business-duration float-right">
-							<?php if ($item['ma_el_bh_closed'] == 'no') { ?>
-								<time class="jltma-opening-hours">
-									<?php
-									if ($settings['ma_el_bh_hours_format'] == 'yes') {
-										echo $this->parse_text_editor($item['ma_el_opening_hours']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML content returned by parse_text_editor()
-									} else {
-										echo esc_attr(wp_date("g:i A", strtotime($item['ma_el_opening_hours'])));
-									}
-									?>
-								</time>
-								<time class="jltma-closing-hours">
-									<?php
-									if ($settings['ma_el_bh_hours_format'] == 'yes') {
-										echo $this->parse_text_editor($item['ma_el_closing_hours']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML content returned by parse_text_editor()
-									} else {
-										echo esc_attr(wp_date("g:i A", strtotime($item['ma_el_closing_hours'])));
-									}
-									?>
-								</time>
-							<?php
-							} else {
-								if ($item['ma_el_bh_closed_text']) {
-									echo '<span class="closed">' . esc_html($this->parse_text_editor($item['ma_el_bh_closed_text'])) . '</span>';
-								} else {
-									echo '<span class="closed">' . esc_html('Closed', 'master-addons' ) . '</span>';
-								}
-							} ?>
-						</span>
-					</li>
-					<?php $i++;
-				endforeach;
+				if ($settings['ma_el_bh_show_subtitle'] == 'yes') { ?>
+					<h3 class="jltma-business-hour-title jltma-bh-table-subtitle"><?php echo wp_kses_post($this->parse_text_editor($settings['ma_el_bh_table_subtitle'])); ?></h3>
+				<?php }
 			}
 
 			private function render_image($image_id, $settings)
@@ -1427,23 +1853,7 @@ class Business_Hours extends Master_Widget
 				$settings = $this->get_settings();
 				$i = 1;
 
-				if ($settings['ma_el_bh_show_title'] == "yes") {
-					if ($settings['ma_el_business_hours_style'] == 'table-reservation') { ?>
-						<h2 class="jltma-business-reservation-title">
-						<?php } else { ?>
-							<h2 class="jltma-business-hour-title">
-							<?php }
-						echo esc_attr($settings['ma_el_bh_table_title']); ?>
-							</h2>
-						<?php } ?>
-
-						<?php if ($settings['ma_el_bh_show_subtitle'] == 'yes') { ?>
-
-								<h3 class="jltma-business-hour-title">
-									<?php echo esc_attr($settings['ma_el_bh_table_subtitle']); ?>
-								</h3>
-							<?php } ?>
-
+				?>
 						<?php foreach ($settings['ma_el_business_custom_hours'] as $index => $item) : ?>
 							<?php
 							$this->add_render_attribute('jltma-row' . $i, 'class', 'jltma-business-hour-item clearfix elementor-repeater-item-' . esc_attr($item['_id']));
@@ -1521,13 +1931,14 @@ class Business_Hours extends Master_Widget
 					    ? $ma_el_business_bg_image_url_src
 							: $jltma_business_bg_image;
 
+					// Every preset styles its card through .jltma-business-hour-content.
+					$this->add_render_attribute('jltma_business_hours_image', 'class', 'jltma-business-hour-content');
+
 					if ($settings['ma_el_business_hours_style'] == 'content-bg-image') {
 						$this->add_render_attribute(
 							'jltma_business_hours_image',
-							[
-								'class' => 'jltma-business-hour-content',
-								'style' => 'background: url("' . $jltma_background_image_url . '") no-repeat center; background-size: cover;',
-							]
+							'style',
+							'background: url("' . $jltma_background_image_url . '") no-repeat center; background-size: cover;'
 						);
 					}
 
@@ -1557,14 +1968,13 @@ class Business_Hours extends Master_Widget
 
 									<div <?php echo $this->get_render_attribute_string('jltma_business_hours_image'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor's get_render_attribute_string() returns safely escaped HTML attributes ?>>
 										<div class="jltma-business-hour-content-details">
+											<?php $this->render_titles($settings); ?>
 											<ul class="jltma-business-hour-list">
 												<?php
 												if ($settings['ma_el_business_timings'] == 'default') {
 													$this->jltma_el_business_hours();
 												} elseif ($settings['ma_el_business_timings'] == 'custom') {
 													$this->jltma_el_custom_business_hours();
-												} elseif ($settings['ma_el_business_hours_style'] == 'content-bg-image') {
-													$this->jltma_el_minimal_business_hours();
 												}
 												?>
 											</ul>

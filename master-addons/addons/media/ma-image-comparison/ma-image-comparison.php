@@ -184,11 +184,11 @@ class Image_Comparison extends Master_Widget
 				'options' => [
 					'horizontal' => [
 						'title' => esc_html__('Horizontal', 'master-addons'),
-						'icon' => 'fa fa-arrows-h',
+						'icon' => 'eicon-h-align-stretch',
 					],
 					'vertical' => [
 						'title' => esc_html__('Vertical', 'master-addons'),
-						'icon' => 'fa fa-arrows-v',
+						'icon' => 'eicon-v-align-stretch',
 					],
 				],
 				'default' => 'horizontal',
@@ -526,6 +526,13 @@ class Image_Comparison extends Master_Widget
 				'name' => 'jltma_image_comparison_handle_background',
 				'types' => ['classic', 'gradient'],
 				'selector' => '{{WRAPPER}} .jltma-image-comparison .twentytwenty-handle',
+				'fields_options' => [
+					'color' => [
+						'selectors' => [
+							'{{SELECTOR}}' => 'background-color: {{VALUE}}; --jltma-image-comparison-pulse-color: {{VALUE}};',
+						],
+					],
+				],
 			]
 		);
 
@@ -589,6 +596,13 @@ class Image_Comparison extends Master_Widget
 				'name' => 'jltma_image_comparison_handle_background_hover',
 				'types' => ['classic', 'gradient'],
 				'selector' => '{{WRAPPER}} .jltma-image-comparison .twentytwenty-handle:hover',
+				'fields_options' => [
+					'color' => [
+						'selectors' => [
+							'{{SELECTOR}}' => 'background-color: {{VALUE}}; --jltma-image-comparison-pulse-color: {{VALUE}};',
+						],
+					],
+				],
 			]
 		);
 

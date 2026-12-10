@@ -256,6 +256,190 @@ class Blockquote extends Master_Widget
 		);
 
 		$this->add_control(
+			'quote_marks_heading',
+			[
+				'label'     => __('Quote Marks', 'master-addons' ),
+				'type'      => Controls_Manager::HEADING,
+				'conditions' => [
+					'relation' => 'or',
+					'terms'    => [
+						['name' => 'quote_symbol', 'operator' => '===', 'value' => 'yes'],
+						['name' => 'quote_symbol_end', 'operator' => '===', 'value' => 'yes'],
+					],
+				],
+			]
+		);
+
+		$this->add_control(
+			'quote_marks_color',
+			[
+				'label'     => __('Color', 'master-addons' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} blockquote.jltma-blockquote.jltma-show-start-symbol::before, {{WRAPPER}} blockquote.jltma-blockquote.jltma-show-end-symbol::after' => 'color: {{VALUE}};',
+				],
+				'conditions' => [
+					'relation' => 'or',
+					'terms'    => [
+						['name' => 'quote_symbol', 'operator' => '===', 'value' => 'yes'],
+						['name' => 'quote_symbol_end', 'operator' => '===', 'value' => 'yes'],
+					],
+				],
+			]
+		);
+
+		$this->add_control(
+			'quote_marks_opacity',
+			[
+				'label'     => __('Opacity', 'master-addons' ),
+				'type'      => Controls_Manager::SLIDER,
+				'range'     => [
+					'px' => [
+						'min'  => 0,
+						'max'  => 1,
+						'step' => 0.05,
+					],
+				],
+				'selectors' => [
+					'{{WRAPPER}} blockquote.jltma-blockquote.jltma-show-start-symbol::before, {{WRAPPER}} blockquote.jltma-blockquote.jltma-show-end-symbol::after' => 'opacity: {{SIZE}};',
+				],
+				'conditions' => [
+					'relation' => 'or',
+					'terms'    => [
+						['name' => 'quote_symbol', 'operator' => '===', 'value' => 'yes'],
+						['name' => 'quote_symbol_end', 'operator' => '===', 'value' => 'yes'],
+					],
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'quote_start_mark_size',
+			[
+				'label'      => __('Opening Mark Size', 'master-addons' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', '%'],
+				'range'      => [
+					'px' => [
+						'min' => 10,
+						'max' => 300,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} blockquote.jltma-blockquote.jltma-show-start-symbol::before' => 'font-size: {{SIZE}}{{UNIT}};',
+				],
+				'condition'  => [
+					'quote_symbol' => 'yes',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'quote_start_mark_top',
+			[
+				'label'      => __('Opening Mark Top', 'master-addons' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', '%'],
+				'range'      => [
+					'px' => [
+						'min' => -100,
+						'max' => 300,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} blockquote.jltma-blockquote.jltma-show-start-symbol::before' => 'top: {{SIZE}}{{UNIT}};',
+				],
+				'condition'  => [
+					'quote_symbol' => 'yes',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'quote_start_mark_left',
+			[
+				'label'      => __('Opening Mark Left', 'master-addons' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', '%'],
+				'range'      => [
+					'px' => [
+						'min' => -100,
+						'max' => 600,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} blockquote.jltma-blockquote.jltma-show-start-symbol::before' => 'left: {{SIZE}}{{UNIT}};',
+				],
+				'condition'  => [
+					'quote_symbol' => 'yes',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'quote_end_mark_size',
+			[
+				'label'      => __('Closing Mark Size', 'master-addons' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', '%'],
+				'range'      => [
+					'px' => [
+						'min' => 10,
+						'max' => 300,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} blockquote.jltma-blockquote.jltma-show-end-symbol::after' => 'font-size: {{SIZE}}{{UNIT}};',
+				],
+				'condition'  => [
+					'quote_symbol_end' => 'yes',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'quote_end_mark_bottom',
+			[
+				'label'      => __('Closing Mark Bottom', 'master-addons' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', '%'],
+				'range'      => [
+					'px' => [
+						'min' => -100,
+						'max' => 300,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} blockquote.jltma-blockquote.jltma-show-end-symbol::after' => 'bottom: {{SIZE}}{{UNIT}};',
+				],
+				'condition'  => [
+					'quote_symbol_end' => 'yes',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'quote_end_mark_right',
+			[
+				'label'      => __('Closing Mark Right', 'master-addons' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', '%'],
+				'range'      => [
+					'px' => [
+						'min' => -100,
+						'max' => 600,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} blockquote.jltma-blockquote.jltma-show-end-symbol::after' => 'right: {{SIZE}}{{UNIT}};',
+				],
+				'condition'  => [
+					'quote_symbol_end' => 'yes',
+				],
+			]
+		);
+
+		$this->add_control(
 			'quote_symbol_color',
 			[
 				'label'     => __('Author Symbol Color', 'master-addons' ),

@@ -1549,6 +1549,11 @@ class Demo_Importer {
         update_option('elementor_active_kit', $kit_id);
         update_option('jltma_demo_kit_imported', $kit_id);
 
+        // Page CSS built against the old kit is stale; let Elementor rebuild it.
+        if (class_exists('\Elementor\Plugin')) {
+            \Elementor\Plugin::$instance->files_manager->clear_cache();
+        }
+
         return true;
     }
 

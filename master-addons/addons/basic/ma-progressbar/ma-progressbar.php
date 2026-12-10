@@ -153,6 +153,33 @@ class Progress_Bar extends Master_Widget
 			]
 		);
 
+		$this->add_responsive_control(
+			'jltma_progress_bar_title_gap',
+			[
+				'label'      => __('Title Gap', 'master-addons' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', 'em', '%'],
+				'range'      => [
+					'px' => [
+						'min' => 0,
+						'max' => 100,
+					],
+					'em' => [
+						'min'  => 0,
+						'max'  => 10,
+						'step' => 0.1,
+					],
+					'%' => [
+						'min' => 0,
+						'max' => 100,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-progress-bar-title' => 'margin-bottom: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
 		$this->end_controls_section();
 
 		$this->start_controls_section(

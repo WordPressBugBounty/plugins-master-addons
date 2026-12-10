@@ -90,7 +90,8 @@ class Dual_Heading extends Master_Widget
 				],
 				'default'   => 'center',
 				'selectors' => [
-					'{{WRAPPER}} .jltma-dual-heading .jltma-dual-heading-wrapper, {{WRAPPER}} .jltma-sec-head-style' => 'text-align: {{VALUE}};',
+					'{{WRAPPER}} .jltma-dual-heading .jltma-dual-heading-wrapper' => 'text-align: {{VALUE}};',
+					'{{WRAPPER}} .jltma-sec-head-style' => 'text-align: {{VALUE}}; justify-content: {{VALUE}};',
 				],
 			]
 		);
@@ -161,7 +162,7 @@ class Dual_Heading extends Master_Widget
 				'fa4compatibility' => 'icon',
 				'default'          => [
 					'value'   => 'fab fa-elementor',
-					'library' => 'brand',
+					'library' => 'fa-brands',
 				],
 				'render_type' => 'template',
 				'condition'   => [
@@ -177,7 +178,7 @@ class Dual_Heading extends Master_Widget
 				'label'   => __('Heading Tag', 'master-addons' ),
 				'type'    => Controls_Manager::CHOOSE,
 				'options' => Helper::jltma_heading_tags(),
-				'default' => 'h1',
+				'default' => 'h2',
 			]
 		);
 
@@ -285,6 +286,32 @@ class Dual_Heading extends Master_Widget
 			]
 		);
 
+		$this->add_group_control(
+			Group_Control_Border::get_type(),
+			[
+				'name'      => 'ma_el_dual_first_heading_border',
+				'selector'  => '{{WRAPPER}} .jltma-dual-heading .jltma-dual-heading-wrapper .jltma-dual-heading-title .jltma-first-heading',
+				'condition' => [
+					'ma_el_dual_heading_styles_preset' => '-style2',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_dual_first_heading_border_radius',
+			[
+				'label'      => __('Border Radius', 'master-addons' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', 'em', '%'],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-dual-heading .jltma-dual-heading-wrapper .jltma-dual-heading-title .jltma-first-heading' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+				'condition'  => [
+					'ma_el_dual_heading_styles_preset' => '-style2',
+				],
+			]
+		);
+
 		$this->end_controls_section();
 
 		/*
@@ -363,6 +390,32 @@ class Dual_Heading extends Master_Widget
 				'selectors'     => [
 					'{{WRAPPER}} .jltma-dual-heading .jltma-second-heading,
 						{{WRAPPER}} .jltma-section-description' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Border::get_type(),
+			[
+				'name'      => 'ma_el_dual_second_heading_border',
+				'selector'  => '{{WRAPPER}} .jltma-dual-heading .jltma-dual-heading-wrapper .jltma-dual-heading-title .jltma-second-heading',
+				'condition' => [
+					'ma_el_dual_heading_styles_preset' => '-style2',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'ma_el_dual_second_heading_border_radius',
+			[
+				'label'      => __('Border Radius', 'master-addons' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', 'em', '%'],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-dual-heading .jltma-dual-heading-wrapper .jltma-dual-heading-title .jltma-second-heading' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+				'condition'  => [
+					'ma_el_dual_heading_styles_preset' => '-style2',
 				],
 			]
 		);
@@ -496,6 +549,33 @@ class Dual_Heading extends Master_Widget
 			]
 		);
 
+		$this->add_responsive_control(
+			'ma_el_dual_heading_icon_bottom_gap',
+			[
+				'label'      => __('Bottom Gap', 'master-addons' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', 'em'],
+				'default'    => [
+					'unit' => 'px',
+					'size' => 12,
+				],
+				'range'      => [
+					'px' => [
+						'min' => 0,
+						'max' => 200,
+					],
+					'em' => [
+						'min'  => 0,
+						'max'  => 10,
+						'step' => 0.1,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-dual-heading .jltma-dual-heading-wrapper .jltma-dual-heading-icon' => 'margin-bottom: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
 		$this->start_controls_tabs('ma_el_dual_heading_icon_style_tabs');
 
 		$this->start_controls_tab('normal', ['label' => esc_html__('Normal', 'master-addons' )]);
@@ -508,7 +588,7 @@ class Dual_Heading extends Master_Widget
 				'default'   => '#8c8c8c',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-dual-heading-icon i' => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jltma-dual-heading-icon svg path' => 'color: {{VALUE}};'
+					'{{WRAPPER}} .jltma-dual-heading-icon svg' => 'fill: {{VALUE}};'
 				],
 			]
 		);
@@ -538,6 +618,7 @@ class Dual_Heading extends Master_Widget
 				],
 				'selectors' => [
 					'{{WRAPPER}} .jltma-dual-heading-icon i:hover' => 'font-size: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jltma-dual-heading-icon svg:hover' => 'width: {{SIZE}}{{UNIT}};',
 				],
 			]
 		);
@@ -549,7 +630,8 @@ class Dual_Heading extends Master_Widget
 				'type'      => Controls_Manager::COLOR,
 				'default'   => '#8c8c8c',
 				'selectors' => [
-					'{{WRAPPER}} .jltma-dual-heading-icon i:hover'                               => 'color: {{VALUE}};'
+					'{{WRAPPER}} .jltma-dual-heading-icon i:hover'                               => 'color: {{VALUE}};',
+					'{{WRAPPER}} .jltma-dual-heading-icon svg:hover'                             => 'fill: {{VALUE}};'
 				],
 			]
 		);

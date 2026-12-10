@@ -12,4 +12,8 @@
   justify-content: flex-end;
 }
 
+.jltma-tooltip svg {
+  fill: currentColor;
+}
+
 /* Jltma Tooltips */

@@ -237,6 +237,163 @@
 			});
 		}
 		jltmaProWidgetPromotionHandler();
+		var jltmaProductReviewSeed = function() {
+			var uid = function() {
+				return elementorCommon.helpers.getUniqueId();
+			};
+			var criteria = function(title, num) {
+				return {
+					_id: uid(),
+					jltma_pr_review_criteria_title: title,
+					jltma_pr_review_criteria_num: num
+				};
+			};
+			var pro = function(title) {
+				return {
+					_id: uid(),
+					jltma_pr_review_pros_positive_title: title
+				};
+			};
+			var con = function(title) {
+				return {
+					_id: uid(),
+					jltma_pr_review_cons_repeater_title: title
+				};
+			};
+			return {
+				jltma_pr_review_title: "Wireless Headphones",
+				jltma_pr_review_description: "A short summary of what stood out, who it suits, and what could be better.",
+				jltma_pr_review_score_layout: "circle",
+				jltma_pr_review_criteria_layout: "inline",
+				jltma_pr_review_criterias: [
+					criteria("Design", 9),
+					criteria("Sound", 8.5),
+					criteria("Battery life", 7.5),
+					criteria("Value", 8)
+				],
+				jltma_pr_review_pros_title: "Pros",
+				jltma_pr_review_pros: [
+					pro("Comfortable for long sessions"),
+					pro("Clear, balanced sound"),
+					pro("Pairs in seconds")
+				],
+				jltma_pr_review_cons_title: "Cons",
+				jltma_pr_review_cons: [con("Case feels bulky"), con("No wired option")],
+				jltma_pr_style_score_position: "left",
+				jltma_pr_style_score_align: "center",
+				jltma_pr_style_score_gap: {
+					unit: "px",
+					size: 32,
+					sizes: []
+				},
+				jltma_pr_style_pc_divider_style: "solid",
+				jltma_pr_style_pc_col_divider_style: "solid"
+			};
+		};
+		var jltmaComparisonPalettes = {
+			"style-5": {
+				jltma_cmpt_odd_color: "#FFFFFF",
+				jltma_cmpt_even_color: "#FFFFFF",
+				table_border_border: "solid",
+				table_border_width: {
+					unit: "px",
+					top: "0",
+					right: "0",
+					bottom: "1",
+					left: "0",
+					isLinked: false
+				},
+				table_border_color: "#ECEAF2",
+				jltma_cmpt_features_text_align: "left",
+				jltma_cmpt_features_heading_color: "#14121F",
+				feature_heading_bg_color: "#FFFFFF",
+				jltma_cmpt_feature_text_color: "#5B5870",
+				jltma_cmpt_feature_text_bg_color: "#FFFFFF",
+				jltma_cmpt_feature_even_color: "#FFFFFF",
+				jltma_cmpt_heading_text_color: "#14121F",
+				jltma_cmpt_heading_text_bg_color: "#FFFFFF",
+				jltma_cmpt_product_price_text_color: "#14121F",
+				jltma_cmpt_product_features_text_color: "#14121F",
+				jltma_cmpt_features_check_color: "#12A150",
+				jltma_cmpt_features_close_color: "#D93A3A",
+				jltma_cmpt_button_color: "#FFFFFF",
+				jltma_cmpt_btn_background_color: "#14121F",
+				jltma_cmpt_button_color_hover: "#FFFFFF",
+				jltma_cmpt_btn_background_color_hover: "#3A3650",
+				jltma_cmpt_btn_clm_background_color: "#FFFFFF",
+				jltma_cmpt_button_heading_bg_color: "#FFFFFF"
+			},
+			"style-6": {
+				jltma_cmpt_odd_color: "#F7F5FC",
+				jltma_cmpt_even_color: "#FFFFFF",
+				table_border_border: "solid",
+				table_border_width: {
+					unit: "px",
+					top: "0",
+					right: "0",
+					bottom: "0",
+					left: "0",
+					isLinked: true
+				},
+				table_border_color: "#FFFFFF",
+				jltma_cmpt_box_radius_spacing: {
+					unit: "px",
+					size: 16,
+					sizes: []
+				},
+				jltma_cmpt_box_column_spacing: {
+					unit: "px",
+					size: 16,
+					sizes: []
+				},
+				jltma_cmpt_features_heading_color: "#14121F",
+				feature_heading_bg_color: "#FFFFFF",
+				jltma_cmpt_feature_text_color: "#5B5870",
+				jltma_cmpt_feature_text_bg_color: "#FFFFFF",
+				jltma_cmpt_feature_even_color: "#F7F5FC",
+				jltma_cmpt_heading_text_color: "#14121F",
+				jltma_cmpt_heading_text_bg_color: "#FFFFFF",
+				jltma_cmpt_product_price_text_color: "#620ACC",
+				jltma_cmpt_product_price_bg_color: "#F1EBFD",
+				jltma_cmpt_product_price_column_color: "#FFFFFF",
+				jltma_cmpt_product_features_text_color: "#14121F",
+				jltma_cmpt_features_check_color: "#12A150",
+				jltma_cmpt_features_close_color: "#D93A3A",
+				jltma_cmpt_button_color: "#FFFFFF",
+				jltma_cmpt_btn_background_color: "#620ACC",
+				jltma_cmpt_button_color_hover: "#FFFFFF",
+				jltma_cmpt_btn_background_color_hover: "#4E08A3",
+				jltma_cmpt_btn_clm_background_color: "#FFFFFF",
+				jltma_cmpt_button_heading_bg_color: "#FFFFFF"
+			}
+		};
+		var jltmaRcStyleHooked = false;
+		var jltmaHookRestrictContentStyle = function() {
+			if (jltmaRcStyleHooked || !window.$e || !$e.commands || typeof $e.commands.on !== "function") return;
+			jltmaRcStyleHooked = true;
+			$e.commands.on("run:before", function(component, command, args) {
+				var model = args && args.model;
+				if ("document/elements/create" !== command || !model) return;
+				if (model.settings) return;
+				if ("ma-el-restrict-content" === model.widgetType) model.settings = { jltma_restrict_content_style: "modern" };
+				if ("jltma-product-review" === model.widgetType) model.settings = jltmaProductReviewSeed();
+			});
+			$e.commands.on("run:after", function(component, command, args) {
+				var skin = args && args.settings && args.settings.jltma_cmpt_skin;
+				var palette = skin && jltmaComparisonPalettes[skin];
+				if ("document/elements/settings" !== command || !palette) return;
+				(args.containers || (args.container ? [args.container] : [])).forEach(function(container) {
+					if ("jltma-comparison-table" !== container.model.get("widgetType")) return;
+					$e.run("document/elements/settings", {
+						container,
+						settings: palette,
+						options: { external: true }
+					});
+				});
+			});
+		};
+		jltmaHookRestrictContentStyle();
+		elementor.on("preview:loaded", jltmaHookRestrictContentStyle);
 	});
 })(jQuery, window, document);
 //#endregion

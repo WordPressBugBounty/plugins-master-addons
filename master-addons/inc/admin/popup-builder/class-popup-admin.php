@@ -328,8 +328,11 @@ class Popup_Admin {
                                 <input type="text" id="jltma-popup-template-search" placeholder="<?php echo esc_attr__('Search templates...', 'master-addons'); ?>">
                                 <span class="dashicons dashicons-search"></span>
                             </div>
-                            <div class="jltma-pop-close">
-                                <button class="close-btn" data-dismiss="modal"><span class="dashicons dashicons-no-alt"></span></button>
+                            <div class="jltma-pop-actions">
+                                <button type="button" class="refresh-btn" id="jltma-popup-templates-refresh" title="<?php echo esc_attr__('Refresh Templates from Server', 'master-addons'); ?>" aria-label="<?php echo esc_attr__('Refresh Templates from Server', 'master-addons'); ?>"><span class="dashicons dashicons-update"></span></button>
+                                <div class="jltma-pop-close">
+                                    <button class="close-btn" data-dismiss="modal"><span class="dashicons dashicons-no-alt"></span></button>
+                                </div>
                             </div>
                         </div>
                         <div class="jltma-templates-categories" id="jltma-popup-template-categories"></div>
@@ -387,9 +390,14 @@ class Popup_Admin {
         }
         $per_page = min($per_page, 50);
 
+        $force_refresh = isset($_POST['force_refresh']) && 'true' === $_POST['force_refresh'];
+        if ($force_refresh) {
+            \MasterAddons\Inc\Classes\Library_Sync::bump();
+        }
+
         $cache = Template_Library_Cache::get_instance();
-        $templates = $cache->get_cached_templates('master_popups', false, $per_page);
-        $categories = $cache->get_cached_categories('master_popups');
+        $templates = $cache->get_cached_templates('master_popups', $force_refresh, $per_page);
+        $categories = $cache->get_cached_categories('master_popups', $force_refresh);
 
         if ($templates === false) {
             $templates = [];

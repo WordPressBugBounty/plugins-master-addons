@@ -7,6 +7,7 @@ use Elementor\Icons_Manager;
 use Elementor\Controls_Manager;
 use Elementor\Group_Control_Border;
 use Elementor\Group_Control_Typography;
+use Elementor\Group_Control_Background;
 use Elementor\Core\Kits\Documents\Tabs\Global_Typography;
 
 use MasterAddons\Inc\Controls\JLTMA_Visual_Select;
@@ -126,8 +127,8 @@ class Search extends Master_Widget
                 'type'             => Controls_Manager::ICONS,
                 'fa4compatibility' => 'icon',
                 'default'          => [
-                    'value'   => 'dashicons dashicons-search',
-                    'library' => 'dashicons',
+                    'value'   => 'fas fa-search',
+                    'library' => 'fa-solid',
                 ],
                 'conditions'   => array(
                     'relation' => 'or',
@@ -292,6 +293,18 @@ class Search extends Master_Widget
         );
 
         $this->add_responsive_control(
+            'jltma_search_icon_border_radius',
+            array(
+                'label'      => __('Border Radius', 'master-addons' ),
+                'type'       => Controls_Manager::DIMENSIONS,
+                'size_units' => array('px', '%', 'em'),
+                'selectors'  => array(
+                    '{{WRAPPER}} .jltma-search-form .jltma-search-submit, {{WRAPPER}} .jltma-btn--search' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+                )
+            )
+        );
+
+        $this->add_responsive_control(
             'jltma_search_icon_padding',
             array(
                 'label'      => __('Icon Padding', 'master-addons' ),
@@ -311,6 +324,266 @@ class Search extends Master_Widget
                 'size_units' => array('px', '%'),
                 'selectors'  => array(
                     '{{WRAPPER}} .jltma-btn--search i, {{WRAPPER}} .jltma-search-form .jltma-search-submit' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+                )
+            )
+        );
+
+        $this->end_controls_section();
+
+        /*  Popup Style Section (Type: Icon Popup)
+            /*-------------------------------------*/
+        $this->start_controls_section(
+            'jltma_search_popup_style_section',
+            array(
+                'label'     => __('Popup', 'master-addons' ),
+                'tab'       => Controls_Manager::TAB_STYLE,
+                'condition' => array(
+                    'jltma_search_type' => 'icon',
+                ),
+            )
+        );
+
+        // Overlay
+        $this->add_control(
+            'jltma_search_popup_overlay_heading',
+            array(
+                'label' => __('Overlay', 'master-addons' ),
+                'type'  => Controls_Manager::HEADING,
+            )
+        );
+
+        $this->add_group_control(
+            Group_Control_Background::get_type(),
+            array(
+                'name'     => 'jltma_search_popup_overlay_background',
+                'label'    => __('Background', 'master-addons' ),
+                'types'    => array('classic', 'gradient'),
+                'exclude'  => array('image'),
+                'selector' => '{{WRAPPER}} .jltma-search::before',
+            )
+        );
+
+        // Input
+        $this->add_control(
+            'jltma_search_popup_input_heading',
+            array(
+                'label'     => __('Input', 'master-addons' ),
+                'type'      => Controls_Manager::HEADING,
+                'separator' => 'before',
+            )
+        );
+
+        $this->add_group_control(
+            Group_Control_Typography::get_type(),
+            array(
+                'name'     => 'jltma_search_popup_input_typography',
+                'selector' => '{{WRAPPER}} .jltma-search .jltma-search__input',
+            )
+        );
+
+        $this->add_control(
+            'jltma_search_popup_input_color',
+            array(
+                'label'     => __('Text Color', 'master-addons' ),
+                'type'      => Controls_Manager::COLOR,
+                'selectors' => array(
+                    '{{WRAPPER}} .jltma-search .jltma-search__input' => 'color: {{VALUE}};',
+                )
+            )
+        );
+
+        $this->add_control(
+            'jltma_search_popup_input_placeholder_color',
+            array(
+                'label'     => __('Placeholder Color', 'master-addons' ),
+                'type'      => Controls_Manager::COLOR,
+                'selectors' => array(
+                    '{{WRAPPER}} .jltma-search .jltma-search__input::placeholder' => 'color: {{VALUE}}; opacity: 1;',
+                )
+            )
+        );
+
+        $this->add_control(
+            'jltma_search_popup_input_border_color',
+            array(
+                'label'     => __('Underline Color', 'master-addons' ),
+                'type'      => Controls_Manager::COLOR,
+                'selectors' => array(
+                    '{{WRAPPER}} .jltma-search .jltma-search__input' => 'border-bottom-color: {{VALUE}};',
+                )
+            )
+        );
+
+        $this->add_responsive_control(
+            'jltma_search_popup_input_border_width',
+            array(
+                'label'      => __('Underline Width', 'master-addons' ),
+                'type'       => Controls_Manager::SLIDER,
+                'size_units' => array('px'),
+                'range'      => array(
+                    'px' => array('min' => 0, 'max' => 20),
+                ),
+                'selectors'  => array(
+                    '{{WRAPPER}} .jltma-search .jltma-search__input' => 'border-bottom-width: {{SIZE}}{{UNIT}};',
+                )
+            )
+        );
+
+        $this->add_responsive_control(
+            'jltma_search_popup_form_width',
+            array(
+                'label'      => __('Form Width', 'master-addons' ),
+                'type'       => Controls_Manager::SLIDER,
+                'size_units' => array('px', '%', 'vw'),
+                'range'      => array(
+                    'px' => array('min' => 200, 'max' => 1600),
+                    '%'  => array('min' => 10, 'max' => 100),
+                    'vw' => array('min' => 10, 'max' => 100),
+                ),
+                'selectors'  => array(
+                    '{{WRAPPER}} .jltma-search .jltma-search__form' => 'width: {{SIZE}}{{UNIT}}; max-width: 100%;',
+                )
+            )
+        );
+
+        // Description
+        $this->add_control(
+            'jltma_search_popup_desc_heading',
+            array(
+                'label'     => __('Description', 'master-addons' ),
+                'type'      => Controls_Manager::HEADING,
+                'separator' => 'before',
+            )
+        );
+
+        $this->add_group_control(
+            Group_Control_Typography::get_type(),
+            array(
+                'name'     => 'jltma_search_popup_desc_typography',
+                'selector' => '{{WRAPPER}} .jltma-search .jltma-search__info',
+            )
+        );
+
+        $this->add_control(
+            'jltma_search_popup_desc_color',
+            array(
+                'label'     => __('Color', 'master-addons' ),
+                'type'      => Controls_Manager::COLOR,
+                'selectors' => array(
+                    '{{WRAPPER}} .jltma-search .jltma-search__info' => 'color: {{VALUE}};',
+                )
+            )
+        );
+
+        $this->add_responsive_control(
+            'jltma_search_popup_desc_spacing',
+            array(
+                'label'      => __('Spacing', 'master-addons' ),
+                'type'       => Controls_Manager::SLIDER,
+                'size_units' => array('px', 'em'),
+                'range'      => array(
+                    'px' => array('min' => 0, 'max' => 100),
+                    'em' => array('min' => 0, 'max' => 5),
+                ),
+                'selectors'  => array(
+                    '{{WRAPPER}} .jltma-search .jltma-search__info' => 'padding-top: {{SIZE}}{{UNIT}};',
+                )
+            )
+        );
+
+        // Close Button
+        $this->add_control(
+            'jltma_search_popup_close_heading',
+            array(
+                'label'     => __('Close Button', 'master-addons' ),
+                'type'      => Controls_Manager::HEADING,
+                'separator' => 'before',
+            )
+        );
+
+        $this->add_responsive_control(
+            'jltma_search_popup_close_size',
+            array(
+                'label'      => __('Size', 'master-addons' ),
+                'type'       => Controls_Manager::SLIDER,
+                'size_units' => array('px'),
+                'range'      => array(
+                    'px' => array('min' => 20, 'max' => 120),
+                ),
+                'selectors'  => array(
+                    '{{WRAPPER}} .jltma-search .jltma-btn--search-close, {{WRAPPER}} .jltma-search .jltma-btn--search-close .jltma-icon--search' => 'width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}};',
+                )
+            )
+        );
+
+        $this->add_control(
+            'jltma_search_popup_close_icon_color',
+            array(
+                'label'     => __('Icon Color', 'master-addons' ),
+                'type'      => Controls_Manager::COLOR,
+                'selectors' => array(
+                    '{{WRAPPER}} .jltma-search .jltma-btn--search-close .cls-3' => 'fill: {{VALUE}};',
+                )
+            )
+        );
+
+        $this->add_control(
+            'jltma_search_popup_close_bg_color',
+            array(
+                'label'     => __('Background Color', 'master-addons' ),
+                'type'      => Controls_Manager::COLOR,
+                'selectors' => array(
+                    '{{WRAPPER}} .jltma-search .jltma-btn--search-close .cls-1, {{WRAPPER}} .jltma-search .jltma-btn--search-close .cls-2' => 'fill: {{VALUE}};',
+                )
+            )
+        );
+
+        $this->add_responsive_control(
+            'jltma_search_popup_close_border_radius',
+            array(
+                'label'      => __('Border Radius', 'master-addons' ),
+                'type'       => Controls_Manager::SLIDER,
+                'size_units' => array('px', '%'),
+                'range'      => array(
+                    'px' => array('min' => 0, 'max' => 60),
+                    '%'  => array('min' => 0, 'max' => 50),
+                ),
+                'selectors'  => array(
+                    '{{WRAPPER}} .jltma-search .jltma-btn--search-close' => 'border-radius: {{SIZE}}{{UNIT}}; overflow: hidden;',
+                )
+            )
+        );
+
+        $this->add_responsive_control(
+            'jltma_search_popup_close_top',
+            array(
+                'label'      => __('Top Offset', 'master-addons' ),
+                'type'       => Controls_Manager::SLIDER,
+                'size_units' => array('px', '%', 'rem'),
+                'range'      => array(
+                    'px'  => array('min' => 0, 'max' => 300),
+                    '%'   => array('min' => 0, 'max' => 100),
+                    'rem' => array('min' => 0, 'max' => 20),
+                ),
+                'selectors'  => array(
+                    '{{WRAPPER}} .jltma-search .jltma-btn--search-close' => 'top: {{SIZE}}{{UNIT}};',
+                )
+            )
+        );
+
+        $this->add_responsive_control(
+            'jltma_search_popup_close_right',
+            array(
+                'label'      => __('Right Offset', 'master-addons' ),
+                'type'       => Controls_Manager::SLIDER,
+                'size_units' => array('px', '%', 'rem'),
+                'range'      => array(
+                    'px'  => array('min' => 0, 'max' => 300),
+                    '%'   => array('min' => 0, 'max' => 100),
+                    'rem' => array('min' => 0, 'max' => 20),
+                ),
+                'selectors'  => array(
+                    '{{WRAPPER}} .jltma-search .jltma-btn--search-close' => 'right: {{SIZE}}{{UNIT}};',
                 )
             )
         );
@@ -446,6 +719,17 @@ class Search extends Master_Widget
                 'default'   => '#000',
                 'selectors' => array(
                     '{{WRAPPER}} .jltma-search-form .jltma-form-control' => 'color: {{VALUE}}',
+                )
+            )
+        );
+
+        $this->add_control(
+            'jltma_search_form_control_placeholder_color',
+            array(
+                'label'     => __('Placeholder Color', 'master-addons' ),
+                'type'      => Controls_Manager::COLOR,
+                'selectors' => array(
+                    '{{WRAPPER}} .jltma-search-form .jltma-form-control::placeholder' => 'color: {{VALUE}}; opacity: 1;',
                 )
             )
         );
@@ -633,6 +917,26 @@ class Search extends Master_Widget
 
     }
 
+    /**
+     * Render the search icon, falling back to Font Awesome when empty.
+     * Dashicons are admin-only, so enqueue them on the front end when a saved value uses them.
+     */
+    private function render_search_icon($icon)
+    {
+        if (empty($icon['value'])) {
+            $icon = [
+                'value'   => 'fas fa-search',
+                'library' => 'fa-solid',
+            ];
+        }
+
+        if (is_string($icon['value']) && 0 === strpos($icon['value'], 'dashicons')) {
+            wp_enqueue_style('dashicons');
+        }
+
+        Icons_Manager::render_icon($icon, ['aria-hidden' => 'true']);
+    }
+
     protected function render()
     {
         $settings = $this->get_settings_for_display();
@@ -664,13 +968,7 @@ class Search extends Master_Widget
                 <main class="jltma-search-main-wrap">
                     <div class="jltma-search-wrap">
                         <button id="jltma-btn-search" class="jltma-btn--search">
-                            <?php
-                            if (!empty($jltma_search_icon['value'])) {
-                                Icons_Manager::render_icon($jltma_search_icon, ['aria-hidden' => 'true']);
-                            } else {
-                                echo '<span class="dashicons dashicons-search"></span>';
-                            }
-                            ?>
+                            <?php $this->render_search_icon($jltma_search_icon); ?>
                         </button>
                     </div>
                 </main><!-- /main-wrap -->
@@ -729,13 +1027,7 @@ class Search extends Master_Widget
 
                         <div class="jltma-input-group-append">
                             <button type="submit" class="jltma-search-submit jltma-btn <?php if ($jltma_search_submit_type == "button") echo "jltma-text"; ?>">
-                                <?php
-                                if (!empty($jltma_search_icon['value'])) {
-                                    Icons_Manager::render_icon($jltma_search_icon, ['aria-hidden' => 'true']);
-                                } else {
-                                    echo '<span class="dashicons dashicons-search"></span>';
-                                }
-                                ?>
+                                <?php $this->render_search_icon($jltma_search_icon); ?>
 
                                 <?php
                                 if ($jltma_search_submit_button) {

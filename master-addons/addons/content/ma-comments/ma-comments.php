@@ -1060,12 +1060,10 @@ class Comments extends Master_Widget
 			[
 				'label'  => esc_html__('Like/Dislike Icon Color', 'master-addons' ),
 				'type'   => Controls_Manager::COLOR,
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
-				'default'   => '#393c3f',
+				// No default: the old .fa selector never matched the far icons, so a
+				// default would recolour every existing site.
 				'selectors' => [
-					'{{WRAPPER}} .jltma-like-dislike-wrapper .fa' => 'color: {{VALUE}};'
+					'{{WRAPPER}} .jltma-like-dislike-wrapper .fa, {{WRAPPER}} .jltma-like-dislike-wrapper .jltma-liked-wrap, {{WRAPPER}} .jltma-like-dislike-wrapper .jltma-disliked-wrap' => 'color: {{VALUE}};'
 				],
 				'condition'     => [
 					'jltma_comment_ratings' => 'show'
@@ -1171,9 +1169,6 @@ class Comments extends Master_Widget
 			[
 				'label'  => esc_html__('Replies Background', 'master-addons' ),
 				'type'   => Controls_Manager::COLOR,
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
 				'default'   => '',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-children.jltma-comment-list' => 'background: {{VALUE}} !important;'
@@ -1262,9 +1257,6 @@ class Comments extends Master_Widget
 			[
 				'label'  => esc_html__('Reply BG Color', 'master-addons' ),
 				'type'   => Controls_Manager::COLOR,
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
 				'default'   => '',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-comment-footer .jltma-reply-button,
@@ -1342,9 +1334,6 @@ class Comments extends Master_Widget
 			[
 				'label'  => esc_html__('Reply BG Color', 'master-addons' ),
 				'type'   => Controls_Manager::COLOR,
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
 				'default'   => '',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-comment-footer .jltma-reply-button:hover,
@@ -2034,9 +2023,6 @@ class Comments extends Master_Widget
 			[
 				'label'  => esc_html__('BG Color', 'master-addons' ),
 				'type'   => Controls_Manager::COLOR,
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
 				'default'   => '',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-comment-pagination-wrapper.jltma-page-number li a' => 'background: {{VALUE}};'
@@ -2049,9 +2035,6 @@ class Comments extends Master_Widget
 			[
 				'label'  => esc_html__('Text Color', 'master-addons' ),
 				'type'   => Controls_Manager::COLOR,
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
 				'default'   => '',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-comment-pagination-wrapper.jltma-page-number li a' => 'color: {{VALUE}};'
@@ -2100,9 +2083,6 @@ class Comments extends Master_Widget
 			[
 				'label'  => esc_html__('BG Color', 'master-addons' ),
 				'type'   => Controls_Manager::COLOR,
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
 				'default'   => '',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-comment-pagination-wrapper.jltma-page-number li a:hover' => 'background: {{VALUE}};'
@@ -2115,9 +2095,6 @@ class Comments extends Master_Widget
 			[
 				'label'  => esc_html__('Text Color', 'master-addons' ),
 				'type'   => Controls_Manager::COLOR,
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
 				'default'   => '',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-comment-pagination-wrapper.jltma-page-number li a:hover' => 'color: {{VALUE}};'
@@ -2166,9 +2143,6 @@ class Comments extends Master_Widget
 			[
 				'label'  => esc_html__('BG Color', 'master-addons' ),
 				'type'   => Controls_Manager::COLOR,
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
 				'default'   => '',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-comment-pagination-wrapper.jltma-page-number li a.jltma-current-page' => 'background: {{VALUE}};'
@@ -2181,9 +2155,6 @@ class Comments extends Master_Widget
 			[
 				'label'  => esc_html__('Text Color', 'master-addons' ),
 				'type'   => Controls_Manager::COLOR,
-				'global' => [
-					'default' => Global_Colors::COLOR_SECONDARY,
-				],
 				'default'   => '',
 				'selectors' => [
 					'{{WRAPPER}} .jltma-comment-pagination-wrapper.jltma-page-number li a.jltma-current-page' => 'color: {{VALUE}};'
@@ -2708,7 +2679,7 @@ class Comments extends Master_Widget
 				}
 				if ($total > 1) {
 				?>
-					<li class="jltma-next-page-wrap"><a href="javascript:void(0);" data-total-page="<?php echo esc_attr($total); ?>" data-page-number="2" data-pagination-type="page-number" class="jltma-next-page"><i class="fa fa-angle-right"></i></a></li>
+					<li class="jltma-next-page-wrap"><a href="javascript:void(0);" data-total-page="<?php echo esc_attr($total); ?>" data-page-number="2" data-pagination-type="page-number" class="jltma-next-page" aria-label="<?php echo esc_attr__( 'Next page', 'master-addons' ); ?>"><?php \Elementor\Icons_Manager::render_icon( [ 'value' => 'fas fa-angle-right', 'library' => 'fa-solid' ], [ 'aria-hidden' => 'true' ] ); ?></a></li>
 				<?php } ?>
 			</ul>
 			<img src="<?php echo esc_url( \JLTMA_URL . '/assets/images/ajax-loader.gif' ); ?>" class="jltma-page-number-loader" style="display:none;">

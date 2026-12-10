@@ -1,11 +1,45 @@
-.jltma_dual_button_container .jltma_dual_button,
-.jltma_dual_button_container .jltma_button {
-  display: inline-block;
+.jltma_dual_button_container .jltma_dual_button {
+  display: flex;
+  align-items: center;
+  position: relative;
 }
 
-.jltma_dual_button_container .jltma_dual_button {
-  font-size: 0;
-  line-height: 0;
+.jltma_dual_button_container .jltma_button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: var(--jltma-db-grow, 0) 0 var(--jltma-db-basis, auto);
+  font-size: 15px;
+  line-height: 1.2;
+  padding: 15px 40px;
+  color: #ffffff;
+  text-align: center;
+  text-decoration: none;
+  vertical-align: middle;
+  box-sizing: border-box;
+  transition: all 0.3s;
+}
+
+.jltma_dual_button_container .jltma_icon_position_before .jltma_button_icon {
+  margin-right: 0.4em;
+}
+
+.jltma_dual_button_container .jltma_icon_position_after .jltma_button_icon {
+  margin-left: 0.4em;
+}
+
+.jltma_dual_button_container .jltma_button_1 {
+  background-color: #4b00e7;
+}
+
+.jltma_dual_button_container .jltma_button_2 {
+  background-color: #1f2124;
+}
+
+.jltma_dual_button_container .jltma_divider_wrap {
+  flex: 0 0 0;
+  align-self: stretch;
+  width: 0;
   position: relative;
 }
 
@@ -15,7 +49,7 @@
   background: #9e9e9e;
   position: absolute;
   top: 0;
-  left: 50%;
+  left: 0;
   -webkit-transform: translateX(-50%);
   transform: translateX(-50%);
   z-index: 5;
@@ -34,7 +68,7 @@
   box-sizing: content-box;
   position: absolute;
   top: 50%;
-  left: 50%;
+  left: 0;
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
   z-index: 5;
@@ -54,14 +88,6 @@
 .jltma_dual_button_container .jltma_button_2 {
   border-bottom-left-radius: 0 !important;
   border-top-left-radius: 0 !important;
-}
-
-.jltma_button_align_justify .jltma_dual_button_container .jltma_dual_button {
-  width: 100%;
-}
-
-.jltma_button_align_justify .jltma_dual_button_container .jltma_button {
-  width: 50%;
 }
 
 .jltma_dual_button_container .hover_type_animated .jltma_button:hover {

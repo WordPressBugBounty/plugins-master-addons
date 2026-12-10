@@ -1,5 +1,6 @@
 /* Jltma Tabs */
 .jltma--advance-tab.two .jltma--advance-tab-nav {
+  width: 100%;
   margin: 0px;
   padding: 0px;
   display: flex;
@@ -33,24 +34,27 @@
 .jltma--advance-tab.two .jltma--advance-tab-content .jltma--advance-tab-content-title {
   font-size: 40px;
   color: #0a1724;
-  margin: 0;
+  margin: 0 0 0.5em;
 }
 .jltma--advance-tab.two .jltma--advance-tab-content p {
   font-size: 1em;
 }
 .jltma--advance-tab.two .jltma--advance-tab-content.active {
-  display: block;
+  display: flow-root;
 }
 
 .jltma--advance-tab.three {
   display: flex;
+  column-gap: var(--jltma-tabs-nav-gap, 4%);
 }
 .jltma--advance-tab.three .tab-content {
-  width: 74%;
+  flex-grow: 1;
+  min-width: 0;
 }
 .jltma--advance-tab.three .jltma--advance-tab-nav {
-  width: 26%;
-  margin: 0 4% 0 0;
+  width: var(--jltma-tabs-nav-width, 26%);
+  flex-shrink: 0;
+  margin: 0;
   padding: 0;
 }
 .jltma--advance-tab.three .jltma--advance-tab-nav li {
@@ -107,7 +111,7 @@
   color: #0a1724;
   text-transform: uppercase;
   font-weight: 400;
-  margin: 0;
+  margin: 0 0 0.5em;
 }
 .jltma--advance-tab.three .jltma--advance-tab-content .jltma--advance-tab-content-description {
   font-size: 15px;
@@ -120,9 +124,11 @@
 
 .jltma--advance-tab.four {
   display: flex;
+  column-gap: var(--jltma-tabs-nav-gap, 0px);
 }
 .jltma--advance-tab.four .jltma--advance-tab-nav {
-  width: 30%;
+  width: var(--jltma-tabs-nav-width, 30%);
+  flex-shrink: 0;
   margin: 0;
   padding: 0;
 }
@@ -185,7 +191,8 @@
   height: 100%;
 }
 .jltma--advance-tab.four .tab-content {
-  width: 70%;
+  flex-grow: 1;
+  min-width: 0;
 }
 .jltma--advance-tab.four .jltma--advance-tab-content {
   display: none;
@@ -198,7 +205,7 @@
   font-size: 24px;
   color: #0a1724;
   font-weight: 400;
-  margin: 0;
+  margin: 0 0 0.5em;
 }
 .jltma--advance-tab.four .jltma--advance-tab-content .jltma--advance-tab-content-description {
   font-size: 15px;
@@ -290,7 +297,68 @@
   .jltma--advance-tab.four .jltma--advance-tab-nav li.active::before {
     border-width: 1px 1px 1px 1px;
   }
+  .jltma--advance-tab.four .tab-content {
+    width: 100%;
+  }
+  .jltma--advance-tab.five.jltma-row > [class*=jltma-col-] {
+    padding-left: 0;
+    padding-right: 0;
+  }
 }
+.jltma-tabs-icon-right .jltma--advance-tab:not(.five) .jltma--advance-tab-nav li .jltma--tab-title,
+.jltma-tabs-icon-right .jltma--advance-tab:not(.five) .jltma--advance-tab-accordion-title .jltma--tab-title {
+  order: -1;
+}
+
+.jltma-tabs-icon-top .jltma--advance-tab:not(.five) .jltma--advance-tab-nav li,
+.jltma-tabs-icon-top .jltma--advance-tab:not(.five) .jltma--advance-tab-accordion-title {
+  flex-direction: column;
+  align-items: var(--jltma-tab-align, center);
+}
+
+.jltma--advance-tab.five.jltma-row {
+  margin-left: 0;
+  margin-right: 0;
+}
+.jltma--advance-tab.five.jltma-row > .jltma-order-1 {
+  padding-left: 0;
+}
+.jltma--advance-tab.five.jltma-row > .jltma-order-2 {
+  padding-right: 0;
+}
+.jltma--advance-tab.five.jltma-row > .jltma-col-12 {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.jltma--advance-tab-accordion-title {
+  display: none;
+}
+
+.jltma--advance-tab.jltma--tabs-is-accordion {
+  flex-direction: column;
+}
+.jltma--advance-tab.jltma--tabs-is-accordion .jltma--advance-tab-nav {
+  display: none;
+}
+.jltma--advance-tab.jltma--tabs-is-accordion .tab-content {
+  width: 100%;
+}
+.jltma--advance-tab.jltma--tabs-is-accordion .jltma--advance-tab-accordion-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 1em 1.5em;
+  cursor: pointer;
+  border-bottom: 1px solid #e5e5e5;
+}
+.jltma--advance-tab.jltma--tabs-is-accordion .jltma--advance-tab-accordion-title.active {
+  border-bottom-color: #704aff;
+}
+.jltma--advance-tab.jltma--tabs-is-accordion .jltma--advance-tab-content {
+  width: 100%;
+}
+
 @keyframes jltma_fadein {
   from {
     opacity: 0;
@@ -300,3 +368,6 @@
   }
 }
 /* Jltma Tabs */
+.elementor-widget-ma-tabs {
+  overflow-x: clip;
+}

@@ -186,6 +186,7 @@ class Filterable_Image_Gallery extends Master_Widget
 					],
 				],
 				'default'            => 'popup',
+				'toggle'             => false,
 				'frontend_available' => true,
 			]
 		);
@@ -312,13 +313,23 @@ class Filterable_Image_Gallery extends Master_Widget
 		$image_per_column = range(1, 6);
 		$image_per_column = array_combine($image_per_column, $image_per_column);
 
-		$this->add_control(
+		// Responsive: desktop keeps the saved ID/value (and the jltma-col-* class fallback);
+		// tablet/mobile values are applied through the width selector below.
+		$this->add_responsive_control(
 			'ma_el_image_gallery_column_number',
 			[
-				'label'   => __('Columns', 'master-addons' ),
-				'type'    => Controls_Manager::NUMBER,
-				'default' => 3,
-				'options' => $image_per_column,
+				'label'          => __('Columns', 'master-addons' ),
+				'type'           => Controls_Manager::NUMBER,
+				'default'        => 3,
+				'mobile_default' => 1,
+				'min'            => 1,
+				'max'            => 6,
+				'options'        => $image_per_column,
+				// render() reads the desktop value for the jltma-col-* class.
+				'frontend_available' => true,
+				'selectors'      => [
+					'{{WRAPPER}} .jltma-image-filter-gallery-wrapper .jltma-image-filter-item' => 'width: calc(100% / {{VALUE}} - var(--jltma-ifg-item-margin-x, 0px)) !important; flex: 0 0 calc(100% / {{VALUE}} - var(--jltma-ifg-item-margin-x, 0px)); max-width: calc(100% / {{VALUE}} - var(--jltma-ifg-item-margin-x, 0px));',
+				],
 			]
 		);
 		$this->end_controls_section();
@@ -421,6 +432,7 @@ class Filterable_Image_Gallery extends Master_Widget
 				],
 				'selectors' => [
 					'{{WRAPPER}} .jltma-image-ratio-yes.jltma-image-filter-gallery-wrapper .jltma-image-filter-item .ma-image-hover-thumb' => 'padding-bottom: calc( {{SIZE}} * 100% );',
+					'{{WRAPPER}} .jltma-image-ratio-yes.jltma-image-filter-gallery-wrapper .jltma-image-filter-item .jltma-image-hover-thumb' => 'padding-bottom: calc( {{SIZE}} * 100% );',
 				],
 				'condition' => [
 					'ma_el_image_gallery_enable_image_ratio' => 'yes',
@@ -466,6 +478,47 @@ class Filterable_Image_Gallery extends Master_Widget
 		);
 
 		$this->add_control(
+			'ma_el_image_gallery_load_more',
+			[
+				'label'              => __('Load More', 'master-addons' ),
+				'type'               => Controls_Manager::SWITCHER,
+				'label_on'           => __('Yes', 'master-addons' ),
+				'label_off'          => __('No', 'master-addons' ),
+				'return_value'       => 'yes',
+				'default'            => '',
+				'render_type'        => 'template',
+				'frontend_available' => true,
+			]
+		);
+
+		$this->add_control(
+			'ma_el_image_gallery_load_more_count',
+			[
+				'label'              => __('Items Per Load', 'master-addons' ),
+				'type'               => Controls_Manager::NUMBER,
+				'min'                => 1,
+				'default'            => 6,
+				'render_type'        => 'template',
+				'frontend_available' => true,
+				'condition'          => [
+					'ma_el_image_gallery_load_more' => 'yes',
+				]
+			]
+		);
+
+		$this->add_control(
+			'ma_el_image_gallery_load_more_text',
+			[
+				'label'     => __('Button Text', 'master-addons' ),
+				'type'      => Controls_Manager::TEXT,
+				'default'   => __('Load More', 'master-addons' ),
+				'condition' => [
+					'ma_el_image_gallery_load_more' => 'yes',
+				]
+			]
+		);
+
+		$this->add_control(
 			'ma_el_image_gallery_hover_scale',
 			[
 				'label'   => __('Hover Scale', 'master-addons' ),
@@ -490,7 +543,7 @@ class Filterable_Image_Gallery extends Master_Widget
 				'step'      => .1,
 				'default'   => 1.1,
 				'selectors' => [
-					'{{WRAPPER}} .jltma-image-filter-gallery-wrapper .jltma-image-filter-item .ma-image-hover-thumb:hover img' => 'transform: scale({{VALUE}})',
+					'{{WRAPPER}} .jltma-image-filter-gallery-wrapper .jltma-image-filter-item .ma-image-hover-thumb:hover img, {{WRAPPER}} .jltma-image-filter-gallery-wrapper .jltma-image-filter-item .jltma-image-hover-thumb:hover img' => 'transform: scale({{VALUE}})',
 				],
 				'condition' => [
 					'ma_el_image_gallery_hover_scale' => 'yes',
@@ -950,6 +1003,286 @@ class Filterable_Image_Gallery extends Master_Widget
 
 		$this->end_controls_section();
 
+		// Tooltip Style
+		$this->start_controls_section(
+			'jltma_image_gallery_tooltip_section_style',
+			[
+				'label'     => esc_html__('Tooltip Style', 'master-addons' ),
+				'tab'       => Controls_Manager::TAB_STYLE,
+				'condition' => [
+					'ma_el_image_gallery_filter_nav' => 'yes',
+					'ma_el_image_gallery_tooltip'    => 'yes',
+				],
+			]
+		);
+
+		$this->add_control(
+			'jltma_image_gallery_tooltip_width',
+			[
+				'label'      => esc_html__('Tooltip Width', 'master-addons' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', 'em'],
+				'range'      => [
+					'px' => [
+						'min'  => 50,
+						'max'  => 1000,
+						'step' => 5,
+					],
+					'em' => [
+						'min' => 0,
+						'max' => 100,
+					],
+				],
+				'selectors'  => [
+					'.tippy-box[data-theme~="jltma-image-filter-tippy-{{ID}}"]' => 'max-width: {{SIZE}}{{UNIT}} !important;',
+				],
+			]
+		);
+
+		$this->add_control(
+			'jltma_image_gallery_tooltip_bg_color',
+			[
+				'label'     => esc_html__('Background Color', 'master-addons' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [
+					'.tippy-box[data-theme~="jltma-image-filter-tippy-{{ID}}"]' => 'background-color: {{VALUE}};',
+					'.tippy-box[data-theme~="jltma-image-filter-tippy-{{ID}}"][data-placement^="top"] .tippy-arrow::before'    => 'border-top-color: {{VALUE}};',
+					'.tippy-box[data-theme~="jltma-image-filter-tippy-{{ID}}"][data-placement^="bottom"] .tippy-arrow::before' => 'border-bottom-color: {{VALUE}};',
+					'.tippy-box[data-theme~="jltma-image-filter-tippy-{{ID}}"][data-placement^="left"] .tippy-arrow::before'   => 'border-left-color: {{VALUE}};',
+					'.tippy-box[data-theme~="jltma-image-filter-tippy-{{ID}}"][data-placement^="right"] .tippy-arrow::before'  => 'border-right-color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_control(
+			'jltma_image_gallery_tooltip_text_color',
+			[
+				'label'     => esc_html__('Text Color', 'master-addons' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [
+					'.tippy-box[data-theme~="jltma-image-filter-tippy-{{ID}}"]' => 'color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Typography::get_type(),
+			[
+				'name'     => 'jltma_image_gallery_tooltip_typography',
+				'selector' => '.tippy-box[data-theme~="jltma-image-filter-tippy-{{ID}}"]',
+			]
+		);
+
+		$this->add_responsive_control(
+			'jltma_image_gallery_tooltip_padding',
+			[
+				'label'      => esc_html__('Padding', 'master-addons' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', '%', 'em'],
+				'selectors'  => [
+					'.tippy-box[data-theme~="jltma-image-filter-tippy-{{ID}}"] .tippy-content' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+				'separator'  => 'before',
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Border::get_type(),
+			[
+				'name'     => 'jltma_image_gallery_tooltip_border',
+				'label'    => esc_html__('Border', 'master-addons' ),
+				'selector' => '.tippy-box[data-theme~="jltma-image-filter-tippy-{{ID}}"]',
+			]
+		);
+
+		$this->add_responsive_control(
+			'jltma_image_gallery_tooltip_border_radius',
+			[
+				'label'      => esc_html__('Border Radius', 'master-addons' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', '%'],
+				'selectors'  => [
+					'.tippy-box[data-theme~="jltma-image-filter-tippy-{{ID}}"]' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Box_Shadow::get_type(),
+			[
+				'name'     => 'jltma_image_gallery_tooltip_box_shadow',
+				'selector' => '.tippy-box[data-theme~="jltma-image-filter-tippy-{{ID}}"]',
+			]
+		);
+
+		$this->end_controls_section();
+
+		// Load More Style
+		$this->start_controls_section(
+			'jltma_image_gallery_load_more_section_style',
+			[
+				'label'     => esc_html__('Load More Style', 'master-addons' ),
+				'tab'       => Controls_Manager::TAB_STYLE,
+				'condition' => [
+					'ma_el_image_gallery_load_more' => 'yes',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'jltma_image_gallery_load_more_align',
+			[
+				'label'     => esc_html__('Alignment', 'master-addons' ),
+				'type'      => Controls_Manager::CHOOSE,
+				'options'   => Helper::jltma_content_alignment(),
+				'selectors' => [
+					'{{WRAPPER}} .jltma-image-filter-gallery-wrapper .jltma-image-filter-load-more' => 'text-align: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'jltma_image_gallery_load_more_spacing',
+			[
+				'label'      => esc_html__('Spacing', 'master-addons' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', 'em'],
+				'range'      => [
+					'px' => [
+						'min' => 0,
+						'max' => 200,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-image-filter-gallery-wrapper .jltma-image-filter-load-more' => 'margin-top: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Typography::get_type(),
+			[
+				'name'     => 'jltma_image_gallery_load_more_typography',
+				'selector' => '{{WRAPPER}} .jltma-image-filter-gallery-wrapper .jltma-image-filter-load-more .jltma-image-filter-load-more-btn',
+			]
+		);
+
+		$this->add_responsive_control(
+			'jltma_image_gallery_load_more_padding',
+			[
+				'label'      => esc_html__('Padding', 'master-addons' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', 'em', '%'],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-image-filter-gallery-wrapper .jltma-image-filter-load-more .jltma-image-filter-load-more-btn' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->start_controls_tabs('jltma_image_gallery_load_more_tabs');
+		$this->start_controls_tab('jltma_image_gallery_load_more_tab_normal', ['label' => esc_html__('Normal', 'master-addons' )]);
+
+		$this->add_control(
+			'jltma_image_gallery_load_more_text_color',
+			[
+				'label'     => esc_html__('Text Color', 'master-addons' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} .jltma-image-filter-gallery-wrapper .jltma-image-filter-load-more .jltma-image-filter-load-more-btn' => 'color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_control(
+			'jltma_image_gallery_load_more_bg_color',
+			[
+				'label'     => esc_html__('Background Color', 'master-addons' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} .jltma-image-filter-gallery-wrapper .jltma-image-filter-load-more .jltma-image-filter-load-more-btn' => 'background-color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Border::get_type(),
+			[
+				'name'     => 'jltma_image_gallery_load_more_border',
+				'label'    => esc_html__('Border', 'master-addons' ),
+				'selector' => '{{WRAPPER}} .jltma-image-filter-gallery-wrapper .jltma-image-filter-load-more .jltma-image-filter-load-more-btn',
+			]
+		);
+
+		$this->add_responsive_control(
+			'jltma_image_gallery_load_more_border_radius',
+			[
+				'label'      => esc_html__('Border Radius', 'master-addons' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', '%'],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-image-filter-gallery-wrapper .jltma-image-filter-load-more .jltma-image-filter-load-more-btn' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Box_Shadow::get_type(),
+			[
+				'name'     => 'jltma_image_gallery_load_more_shadow',
+				'selector' => '{{WRAPPER}} .jltma-image-filter-gallery-wrapper .jltma-image-filter-load-more .jltma-image-filter-load-more-btn',
+			]
+		);
+
+		$this->end_controls_tab();
+
+		$this->start_controls_tab('jltma_image_gallery_load_more_tab_hover', ['label' => esc_html__('Hover', 'master-addons' )]);
+
+		$this->add_control(
+			'jltma_image_gallery_load_more_text_color_hover',
+			[
+				'label'     => esc_html__('Text Color', 'master-addons' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} .jltma-image-filter-gallery-wrapper .jltma-image-filter-load-more .jltma-image-filter-load-more-btn:hover' => 'color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_control(
+			'jltma_image_gallery_load_more_bg_color_hover',
+			[
+				'label'     => esc_html__('Background Color', 'master-addons' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} .jltma-image-filter-gallery-wrapper .jltma-image-filter-load-more .jltma-image-filter-load-more-btn:hover' => 'background-color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_control(
+			'jltma_image_gallery_load_more_border_color_hover',
+			[
+				'label'     => esc_html__('Border Color', 'master-addons' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} .jltma-image-filter-gallery-wrapper .jltma-image-filter-load-more .jltma-image-filter-load-more-btn:hover' => 'border-color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Box_Shadow::get_type(),
+			[
+				'name'     => 'jltma_image_gallery_load_more_shadow_hover',
+				'selector' => '{{WRAPPER}} .jltma-image-filter-gallery-wrapper .jltma-image-filter-load-more .jltma-image-filter-load-more-btn:hover',
+			]
+		);
+
+		$this->end_controls_tab();
+		$this->end_controls_tabs();
+
+		$this->end_controls_section();
+
 		// Item Style
 		$this->start_controls_section(
 			'ma_el_image_gallery_item_section_style',
@@ -978,7 +1311,7 @@ class Filterable_Image_Gallery extends Master_Widget
 				'type'       => Controls_Manager::DIMENSIONS,
 				'size_units' => ['px', 'em', '%'],
 				'selectors'  => [
-					'{{WRAPPER}} .jltma-image-filter-gallery .jltma-image-filter-item' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
+					'{{WRAPPER}} .jltma-image-filter-gallery .jltma-image-filter-item' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}; --jltma-ifg-item-margin-x: calc({{RIGHT}}{{UNIT}} + {{LEFT}}{{UNIT}});'
 				]
 			]
 		);
@@ -1006,7 +1339,7 @@ class Filterable_Image_Gallery extends Master_Widget
 					],
 				],
 				'selectors'     => [
-					'{{WRAPPER}} .jltma-image-filter-gallery .jltma-image-filter-item' => 'border-radius: {{SIZE}}px;'
+					'{{WRAPPER}} .jltma-image-filter-gallery .jltma-image-filter-item' => 'border-radius: {{SIZE}}px; overflow: hidden;'
 				]
 			]
 		);
@@ -1039,13 +1372,55 @@ class Filterable_Image_Gallery extends Master_Widget
 				'type'      => Controls_Manager::COLOR,
 				'default'   => 'rgba(0, 0, 0, 0.5)',
 				'selectors' => [
-					'{{WRAPPER}} .jltma-image-filter-item .ma-image-hover-content' => 'background-color: {{VALUE}}'
+					'{{WRAPPER}} .jltma-image-filter-item .ma-image-hover-content' => 'background-color: {{VALUE}}',
+					// Same specificity as Overlay > Color, which comes later, so that control still wins when set
+					'{{WRAPPER}} .jltma-image-hover-content' => 'background-color: {{VALUE}}',
 				]
 
 			]
 		);
 
 		// Title
+		$this->add_control(
+			'jltma_image_gallery_content_style',
+			[
+				'label'     => esc_html__('Title & Subtitle', 'master-addons' ),
+				'type'      => Controls_Manager::HEADING,
+				'separator' => 'before',
+			]
+		);
+
+		$this->add_responsive_control(
+			'jltma_image_gallery_content_align',
+			[
+				'label'     => esc_html__('Alignment', 'master-addons' ),
+				'type'      => Controls_Manager::CHOOSE,
+				'options'   => Helper::jltma_content_alignment(),
+				'selectors' => [
+					'{{WRAPPER}} .jltma-image-filter-item h3.jltma-image-hover-title' => 'text-align: {{VALUE}};',
+					'{{WRAPPER}} .jltma-image-filter-item .jltma-image-hover-desc'    => 'display: block; text-align: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'jltma_image_gallery_content_gap',
+			[
+				'label'      => esc_html__('Gap', 'master-addons' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', 'em'],
+				'range'      => [
+					'px' => [
+						'min' => 0,
+						'max' => 100,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-image-filter-item h3.jltma-image-hover-title' => 'margin-bottom: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
 		$this->add_control(
 			'ma_el_image_gallery_image_title_style',
 			[
@@ -1110,6 +1485,102 @@ class Filterable_Image_Gallery extends Master_Widget
 			[
 				'name'     => 'ma_el_image_gallery_image_caption_subtitle_typography',
 				'selector' => '{{WRAPPER}} .jltma-image-hover-desc'
+			]
+		);
+
+		$this->add_control(
+			'jltma_image_gallery_category_style',
+			[
+				'label'     => esc_html__('Category Style', 'master-addons' ),
+				'type'      => Controls_Manager::HEADING,
+				'separator' => 'before',
+				'condition' => [
+					'ma_el_image_gallery_category' => 'yes',
+				],
+			]
+		);
+
+		$this->add_control(
+			'jltma_image_gallery_category_color',
+			[
+				'label'     => esc_html__('Color', 'master-addons' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} .jltma-image-filter-item .jltma-image-hover-item-info .ma-el-image-filter-cat' => 'color: {{VALUE}};',
+				],
+				'condition' => [
+					'ma_el_image_gallery_category' => 'yes',
+				],
+			]
+		);
+
+		$this->add_control(
+			'jltma_image_gallery_category_bg_color',
+			[
+				'label'     => esc_html__('Background Color', 'master-addons' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} .jltma-image-filter-item .jltma-image-hover-item-info .ma-el-image-filter-cat' => 'background-color: {{VALUE}};',
+				],
+				'condition' => [
+					'ma_el_image_gallery_category' => 'yes',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Typography::get_type(),
+			[
+				'name'      => 'jltma_image_gallery_category_typography',
+				'selector'  => '{{WRAPPER}} .jltma-image-filter-item .jltma-image-hover-item-info .ma-el-image-filter-cat',
+				'condition' => [
+					'ma_el_image_gallery_category' => 'yes',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'jltma_image_gallery_category_padding',
+			[
+				'label'      => esc_html__('Padding', 'master-addons' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', 'em', '%'],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-image-filter-item .jltma-image-hover-item-info .ma-el-image-filter-cat' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+				'condition' => [
+					'ma_el_image_gallery_category' => 'yes',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'jltma_image_gallery_category_border_radius',
+			[
+				'label'      => esc_html__('Border Radius', 'master-addons' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', '%'],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-image-filter-item .jltma-image-hover-item-info .ma-el-image-filter-cat' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+				'condition' => [
+					'ma_el_image_gallery_category' => 'yes',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'jltma_image_gallery_category_margin',
+			[
+				'label'      => esc_html__('Margin', 'master-addons' ),
+				'type'       => Controls_Manager::DIMENSIONS,
+				'size_units' => ['px', 'em', '%'],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-image-filter-item .jltma-image-hover-item-info .ma-el-image-filter-cat' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+				'condition' => [
+					'ma_el_image_gallery_category' => 'yes',
+				],
 			]
 		);
 
@@ -1486,6 +1957,24 @@ class Filterable_Image_Gallery extends Master_Widget
 			]
 		);
 
+		$this->add_responsive_control(
+			'jltma_image_filter_buttons_gap',
+			[
+				'label'      => esc_html__('Gap Between Buttons', 'master-addons' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => ['px', 'em'],
+				'range'      => [
+					'px' => [
+						'min' => 0,
+						'max' => 100,
+					],
+				],
+				'selectors'  => [
+					'{{WRAPPER}} .jltma-image-filter-gallery-wrapper .jltma-image-hover-content' => 'gap: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
 		$this->add_control(
 			'ma_el_filter_image_button_one_style',
 			[
@@ -1506,7 +1995,7 @@ class Filterable_Image_Gallery extends Master_Widget
 				'global'   => [
 					'default' => Global_Typography::TYPOGRAPHY_PRIMARY,
 				],
-				'selector' => '{{WRAPPER}} .ma-image-hover-content .jltma-creative-button',
+				'selector' => '{{WRAPPER}} .ma-image-hover-content .jltma-creative-button, {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--one',
 			]
 		);
 
@@ -1517,7 +2006,7 @@ class Filterable_Image_Gallery extends Master_Widget
 				'type'       => Controls_Manager::DIMENSIONS,
 				'size_units' => ['px', 'em', '%'],
 				'selectors'  => [
-					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
+					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button, {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--one' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
 				],
 			]
 		);
@@ -1529,7 +2018,7 @@ class Filterable_Image_Gallery extends Master_Widget
 				'type'      => Controls_Manager::COLOR,
 				'default'   => '#ffffff',
 				'selectors' => [
-					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button' => 'color: {{VALUE}};'
+					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button, {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--one' => 'color: {{VALUE}};'
 				],
 			]
 		);
@@ -1541,7 +2030,7 @@ class Filterable_Image_Gallery extends Master_Widget
 				'type'      => Controls_Manager::COLOR,
 				'default'   => '#333333',
 				'selectors' => [
-					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button' => 'background-color: {{VALUE}};'
+					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button, {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--one' => 'background-color: {{VALUE}};'
 				],
 			]
 		);
@@ -1550,7 +2039,7 @@ class Filterable_Image_Gallery extends Master_Widget
 			Group_Control_Border::get_type(),
 			[
 				'name'     => 'ma_el_image_filter_buttons_border',
-				'selector' => '{{WRAPPER}} .ma-image-hover-content .jltma-creative-button',
+				'selector' => '{{WRAPPER}} .ma-image-hover-content .jltma-creative-button, {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--one',
 			]
 		);
 
@@ -1565,7 +2054,7 @@ class Filterable_Image_Gallery extends Master_Widget
 					],
 				],
 				'selectors' => [
-					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button' => 'border-radius: {{SIZE}}px;'
+					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button, {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--one' => 'border-radius: {{SIZE}}px;'
 				],
 			]
 		);
@@ -1574,7 +2063,7 @@ class Filterable_Image_Gallery extends Master_Widget
 			Group_Control_Box_Shadow::get_type(),
 			[
 				'name'     => 'button_one_box_shadow',
-				'selector' => '{{WRAPPER}} .ma-image-hover-content .jltma-creative-button',
+				'selector' => '{{WRAPPER}} .ma-image-hover-content .jltma-creative-button, {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--one',
 			]
 		);
 
@@ -1591,7 +2080,7 @@ class Filterable_Image_Gallery extends Master_Widget
 				'type'      => Controls_Manager::COLOR,
 				'default'   => '#ffffff',
 				'selectors' => [
-					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:hover' => 'color: {{VALUE}};'
+					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:hover, {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--one:hover' => 'color: {{VALUE}};'
 				],
 			]
 		);
@@ -1603,7 +2092,7 @@ class Filterable_Image_Gallery extends Master_Widget
 				'type'      => Controls_Manager::COLOR,
 				'default'   => '#f54',
 				'selectors' => [
-					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:hover' => 'background-color: {{VALUE}};'
+					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:hover, {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--one:hover' => 'background-color: {{VALUE}};'
 				]
 			]
 		);
@@ -1615,7 +2104,7 @@ class Filterable_Image_Gallery extends Master_Widget
 				'type'      => Controls_Manager::COLOR,
 				'default'   => '',
 				'selectors' => [
-					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:hover' => 'border-color: {{VALUE}};'
+					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:hover, {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--one:hover' => 'border-color: {{VALUE}};'
 				],
 			]
 		);
@@ -1624,7 +2113,7 @@ class Filterable_Image_Gallery extends Master_Widget
 			Group_Control_Box_Shadow::get_type(),
 			[
 				'name'     => 'button_one_box_shadow_hover',
-				'selector' => '{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:hover',
+				'selector' => '{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:hover, {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--one:hover',
 			]
 		);
 		$this->end_controls_tab();
@@ -1650,7 +2139,7 @@ class Filterable_Image_Gallery extends Master_Widget
 				'global'   => [
 					'default' => Global_Typography::TYPOGRAPHY_PRIMARY,
 				],
-				'selector' => '{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd)',
+				'selector' => '{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd), {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--two',
 			]
 		);
 
@@ -1661,7 +2150,7 @@ class Filterable_Image_Gallery extends Master_Widget
 				'type'       => Controls_Manager::DIMENSIONS,
 				'size_units' => ['px', 'em', '%'],
 				'selectors'  => [
-					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd)' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
+					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd), {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--two' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
 				],
 			]
 		);
@@ -1673,7 +2162,7 @@ class Filterable_Image_Gallery extends Master_Widget
 				'type'      => Controls_Manager::COLOR,
 				'default'   => '#ffffff',
 				'selectors' => [
-					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd)' => 'color: {{VALUE}};'
+					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd), {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--two' => 'color: {{VALUE}};'
 				],
 			]
 		);
@@ -1685,7 +2174,7 @@ class Filterable_Image_Gallery extends Master_Widget
 				'type'      => Controls_Manager::COLOR,
 				'default'   => '#333333',
 				'selectors' => [
-					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd)' => 'background-color: {{VALUE}};'
+					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd), {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--two' => 'background-color: {{VALUE}};'
 				],
 			]
 		);
@@ -1694,7 +2183,7 @@ class Filterable_Image_Gallery extends Master_Widget
 			Group_Control_Border::get_type(),
 			[
 				'name'     => 'ma_el_image_filter_button_two_border',
-				'selector' => '{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd)',
+				'selector' => '{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd), {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--two',
 			]
 		);
 
@@ -1709,7 +2198,7 @@ class Filterable_Image_Gallery extends Master_Widget
 					],
 				],
 				'selectors' => [
-					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd)' => 'border-radius: {{SIZE}}px;'
+					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd), {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--two' => 'border-radius: {{SIZE}}px;'
 				],
 			]
 		);
@@ -1718,7 +2207,7 @@ class Filterable_Image_Gallery extends Master_Widget
 			Group_Control_Box_Shadow::get_type(),
 			[
 				'name'     => 'button_two_box_shadow',
-				'selector' => '{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd)',
+				'selector' => '{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd), {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--two',
 			]
 		);
 
@@ -1735,7 +2224,7 @@ class Filterable_Image_Gallery extends Master_Widget
 				'type'      => Controls_Manager::COLOR,
 				'default'   => '#ffffff',
 				'selectors' => [
-					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd):hover' => 'color: {{VALUE}};'
+					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd):hover, {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--two:hover' => 'color: {{VALUE}};'
 				],
 			]
 		);
@@ -1747,7 +2236,7 @@ class Filterable_Image_Gallery extends Master_Widget
 				'type'      => Controls_Manager::COLOR,
 				'default'   => '#f54',
 				'selectors' => [
-					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd):hover' => 'background-color: {{VALUE}};'
+					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd):hover, {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--two:hover' => 'background-color: {{VALUE}};'
 				]
 			]
 		);
@@ -1759,7 +2248,7 @@ class Filterable_Image_Gallery extends Master_Widget
 				'type'      => Controls_Manager::COLOR,
 				'default'   => '',
 				'selectors' => [
-					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd):hover' => 'border-color: {{VALUE}};'
+					'{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd):hover, {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--two:hover' => 'border-color: {{VALUE}};'
 				],
 			]
 		);
@@ -1768,7 +2257,7 @@ class Filterable_Image_Gallery extends Master_Widget
 			Group_Control_Box_Shadow::get_type(),
 			[
 				'name'     => 'button_two_box_shadow_hover',
-				'selector' => '{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd):hover',
+				'selector' => '{{WRAPPER}} .ma-image-hover-content .jltma-creative-button:nth-last-child(odd):hover, {{WRAPPER}} .jltma-image-hover-content .jltma-creative-button.jltma-creative-button--two:hover',
 			]
 		);
 		$this->end_controls_tab();
@@ -1935,7 +2424,12 @@ class Filterable_Image_Gallery extends Master_Widget
 			}
 
 			if (is_array($settings['ma_el_image_gallery_items'])) :
-				$column = 12 / $settings['ma_el_image_gallery_column_number'];
+				$column = 12 / max(1, (int) $settings['ma_el_image_gallery_column_number']);
+
+				$load_more       = ( isset( $settings['ma_el_image_gallery_load_more'] ) && 'yes' === $settings['ma_el_image_gallery_load_more'] );
+				$load_more_count = $load_more ? max( 1, absint( $settings['ma_el_image_gallery_load_more_count'] ) ) : 0;
+				$rendered_items  = 0;
+				$load_more_hidden_keys = [];
 
 				echo wp_kses_post('<div ' . $ma_el_image_filter_gallery_editor . '>');
 
@@ -1943,6 +2437,10 @@ class Filterable_Image_Gallery extends Master_Widget
 
 					$has_icon = false;
 					$images   = $item['ma_el_image_gallery_img'];
+					// The control's default is one image (['url' => ...]), not a list of images.
+					if (is_array($images) && isset($images['url'])) {
+						$images = [$images];
+					}
 					if (empty($images)) {
 						$images = $demo_images;
 					}
@@ -1982,6 +2480,17 @@ class Filterable_Image_Gallery extends Master_Widget
 							if (isset($image['id']) && $image['id']) {
 								$image_url = wp_get_attachment_image_url($image['id'], 'full');
 							}
+							if (!$image_url && !empty($image['url'])) {
+								$image_url = $image['url'];
+							}
+
+							// Load More: items past the first batch start hidden (JS takes over on init).
+							// The counter only grows, so once a key gets the class every later image of it is hidden too.
+							if ($load_more && $rendered_items >= $load_more_count && empty($load_more_hidden_keys[$gallery_item_key])) {
+								$this->add_render_attribute($gallery_item_key, 'class', 'jltma-ifg-load-hidden');
+								$load_more_hidden_keys[$gallery_item_key] = true;
+							}
+							$rendered_items++;
 
 							echo '<div ' . $this->get_render_attribute_string($gallery_item_key) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor safe attribute string
 							echo '<div class="jltma-image-hover-thumb">';
@@ -1989,7 +2498,7 @@ class Filterable_Image_Gallery extends Master_Widget
 							if (!empty($image['id'])) {
 								echo wp_get_attachment_image($image['id'], esc_attr($settings['ma_el_image_gallery_image_size']));
 							} else {
-								echo "<img src=" . esc_url($image) . ">";
+								echo '<img src="' . esc_url($image_url) . '" alt="">';
 							}
 
 							echo '<div class="jltma-image-hover-item-info">';
@@ -2012,7 +2521,8 @@ class Filterable_Image_Gallery extends Master_Widget
 							echo '</div>';
 							echo '<div class="jltma-image-hover-content ' . esc_attr($animation) . '">';
 
-							if ($item['ma_el_image_gallery_buttons'] == "popup") {
+							// An empty value (choice cleared in the panel) falls back to the default "popup".
+							if ($item['ma_el_image_gallery_buttons'] == "popup" || empty($item['ma_el_image_gallery_buttons'])) {
 								echo '<a ' . $this->get_render_attribute_string($images_setting_key) . ' href="' . esc_url($image_url) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor safe attribute string
 
 								// Lightbox Icon
@@ -2048,12 +2558,12 @@ class Filterable_Image_Gallery extends Master_Widget
 							} elseif ($item['ma_el_image_gallery_buttons'] == "links") {
 
 								if ($item['ma_el_image_gallery_link_one_url']['url'] != "") {
-									echo '<a class="button jltma-creative-button jltma-creative-button--default" href="' . esc_url($item['ma_el_image_gallery_link_one_url']['url']) . '" target="_blank">' .
+									echo '<a class="button jltma-creative-button jltma-creative-button--default jltma-creative-button--one" href="' . esc_url($item['ma_el_image_gallery_link_one_url']['url']) . '" target="_blank">' .
 										$this->parse_text_editor($item['ma_el_image_gallery_button_one_text']) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- parse_text_editor returns safe HTML
 								}
 
 								if ($item['ma_el_image_gallery_link_two_url']['url'] != "") {
-									echo '<a class="button jltma-creative-button jltma-creative-button--default" href="' . esc_url($item['ma_el_image_gallery_link_two_url']['url']) . '" target="_blank">' .
+									echo '<a class="button jltma-creative-button jltma-creative-button--default jltma-creative-button--two" href="' . esc_url($item['ma_el_image_gallery_link_two_url']['url']) . '" target="_blank">' .
 										$this->parse_text_editor($item['ma_el_image_gallery_button_two_text']) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- parse_text_editor returns safe HTML
 								}
 							}
@@ -2078,6 +2588,12 @@ class Filterable_Image_Gallery extends Master_Widget
 				endforeach;
 
 				echo '</div>';
+
+				if ($load_more && $rendered_items > $load_more_count) {
+					echo '<div class="jltma-image-filter-load-more">';
+					echo '<button type="button" class="jltma-image-filter-load-more-btn">' . esc_html($settings['ma_el_image_gallery_load_more_text']) . '</button>';
+					echo '</div>';
+				}
 			endif;
 		}
 

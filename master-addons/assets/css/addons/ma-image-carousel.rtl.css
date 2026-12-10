@@ -1,25 +1,21 @@
-.jltma-arrows {
+.elementor-widget-ma-image-carousel .jltma-arrows {
   pointer-events: none;
 }
-
-.swiper-pagination,
-.jltma-swiper__button {
+.elementor-widget-ma-image-carousel .swiper-pagination,
+.elementor-widget-ma-image-carousel .jltma-swiper__button {
   pointer-events: auto;
 }
-
-.swiper-scrollbar {
+.elementor-widget-ma-image-carousel .swiper-scrollbar {
   opacity: 1 !important;
   background: rgba(0, 0, 0, 0.25);
   height: 4px;
   right: 10px;
   width: calc(100% - 20px) !important;
 }
-
-.swiper-scrollbar-drag {
+.elementor-widget-ma-image-carousel .swiper-scrollbar-drag {
   background: #007aff;
 }
-
-.jltma-arrow {
+.elementor-widget-ma-image-carousel .jltma-arrow {
   position: relative;
 }
 

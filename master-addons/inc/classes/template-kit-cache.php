@@ -803,7 +803,9 @@ class Template_Kit_Cache
      */
     private function write_cache_file($file_path, $data)
     {
-        if (!$this->local_cache_enabled()) {
+        // Uploaded/purchased kits are the user's own files, not a mirror of the
+        // remote library, so they are stored regardless of the cache switch.
+        if (!$this->local_cache_enabled() && strpos($file_path, $this->purchased_dir) !== 0) {
             return false;
         }
 
@@ -3178,7 +3180,9 @@ class Template_Kit_Cache
 
         // Save metadata with processed URLs
         $metadata_file = $this->purchased_dir . 'metadata/' . sanitize_file_name($kit_id) . '.json';
-        $this->write_cache_file($metadata_file, $metadata);
+        if (!$this->write_cache_file($metadata_file, $metadata)) {
+            return false;
+        }
 
         // Save full kit data if provided (already processed)
         if (isset($processed_kit_data['content']) || isset($processed_kit_data['templates']) || isset($processed_kit_data['manifest'])) {

@@ -326,6 +326,7 @@ class Widgets_Ajax
     {
         $this->guard();
 
+        \MasterAddons\Inc\Classes\Library_Sync::bump();
         delete_transient(self::CACHE_KEY);
         $widgets = $this->fetch_catalog(true);
 
