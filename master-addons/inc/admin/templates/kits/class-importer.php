@@ -61,9 +61,6 @@ class Importer
         // Set Image Timeout
         if (version_compare(get_bloginfo('version'), '5.1.0', '>=')) {
             add_filter('http_request_timeout', [$this, 'set_image_request_timeout'], 10, 2);
-            add_filter('wp_check_filetype_and_ext', [$this, 'real_mime_types_5_1_0'], 10, 5);
-        } else {
-            add_filter('wp_check_filetype_and_ext', [$this, 'real_mime_types'], 10, 4);
         }
     }
 
@@ -129,11 +126,18 @@ class Importer
      */
     public function sanitize_svg_on_upload($file)
     {
-        if ($file['type'] === 'image/svg+xml') {
+        $is_svg = (isset($file['type']) && 'image/svg+xml' === $file['type'])
+            || 'svg' === strtolower(pathinfo(isset($file['name']) ? $file['name'] : '', PATHINFO_EXTENSION));
+
+        if ($is_svg && !empty($file['tmp_name'])) {
             // Direct file ops on the PHP upload temp path, before WordPress moves it.
             // WP_Filesystem (ftp/ssh methods) cannot reach the local upload temp file.
             $file_content = file_get_contents($file['tmp_name']); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reading the PHP upload temp file for sanitization
             $sanitized_content = $this->sanitize_svg($file_content);
+            if (false === $sanitized_content) {
+                $file['error'] = __('This SVG file could not be sanitized.', 'master-addons');
+                return $file;
+            }
             file_put_contents($file['tmp_name'], $sanitized_content); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- writing back the sanitized SVG to the PHP upload temp file before WordPress moves it
         }
         return $file;
@@ -144,16 +148,11 @@ class Importer
      */
     public function sanitize_svg($svg_content)
     {
-        $dom = new \DOMDocument();
-        $dom->loadXML($svg_content, LIBXML_NOENT | LIBXML_DTDLOAD);
+        // Elementor's sanitizer: allow-listed elements and attributes, no entities
+        // or external DTDs, no event handlers or script URLs. False on failure.
+        $sanitizer = new \Elementor\Core\Utils\Svg\Svg_Sanitizer();
 
-        // Remove scripts
-        $scripts = $dom->getElementsByTagName('script');
-        while ($scripts->length > 0) {
-            $scripts->item(0)->parentNode->removeChild($scripts->item(0));
-        }
-
-        return $dom->saveXML();
+        return $sanitizer->sanitize($svg_content);
     }
 
     /**
@@ -180,6 +179,7 @@ class Importer
         // Add upload mime types filter
         add_filter('upload_mimes', [$this, 'custom_upload_mimes'], 99);
         add_filter('wp_handle_upload_prefilter', [$this, 'sanitize_svg_on_upload']);
+        add_filter('wp_handle_sideload_prefilter', [$this, 'sanitize_svg_on_upload']);
 
         // Temp Define Importers
         if (!defined('WP_LOAD_IMPORTERS')) {
@@ -1367,35 +1367,6 @@ class Importer
     }
 
     /**
-     * Real mime types for WP 5.1.0+
-     */
-    public function real_mime_types_5_1_0($defaults, $file, $filename, $mimes, $real_mime)
-    {
-        return $this->real_mimes($defaults, $filename);
-    }
-
-    /**
-     * Real mime types for older WP
-     */
-    public function real_mime_types($defaults, $file, $filename, $mimes)
-    {
-        return $this->real_mimes($defaults, $filename);
-    }
-
-    /**
-     * Real mimes helper
-     */
-    public function real_mimes($defaults, $filename)
-    {
-        if (strpos($filename, 'main') !== false) {
-            $defaults['ext']  = 'xml';
-            $defaults['type'] = 'text/xml';
-        }
-
-        return $defaults;
-    }
-
-    /**
      * Import images to media library and replace URLs with attachment IDs
      */
     public function import_images_to_media($content, $kit_id, $kit_name = '')
@@ -1542,9 +1513,8 @@ class Importer
         $tmp = download_url($image_url, 300);
 
         if (is_wp_error($tmp)) {
-            $response = wp_remote_get($image_url, [
+            $response = wp_safe_remote_get($image_url, [
                 'timeout' => 300,
-                'sslverify' => false
             ]);
 
             if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200) {

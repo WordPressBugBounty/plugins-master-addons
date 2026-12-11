@@ -284,18 +284,8 @@ abstract class Master_Widget extends Widget_Base {
         }
 
         if ( ! empty( $url_control['custom_attributes'] ) ) {
-            $custom_attributes = explode( ',', $url_control['custom_attributes'] );
-            $blacklist = [ 'onclick', 'onfocus', 'onblur', 'onchange', 'onresize', 'onmouseover', 'onmouseout', 'onkeydown', 'onkeyup' ];
-
-            foreach ( $custom_attributes as $attribute ) {
-                list( $attr_key, $attr_value ) = explode( '|', $attribute );
-                $attr_key = trim( $attr_key );
-                $attr_value = trim( $attr_value );
-
-                if ( ! in_array( strtolower( $attr_key ), $blacklist, true ) ) {
-                    $attributes[ $attr_key ] = $attr_value;
-                }
-            }
+            // Elementor's parser drops event handlers (on*) and href, and cleans the names.
+            $attributes = array_merge( $attributes, \Elementor\Utils::parse_custom_attributes( $url_control['custom_attributes'] ) );
         }
 
         if ( $attributes ) {

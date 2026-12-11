@@ -2138,6 +2138,29 @@ class Helper {
 		return $position_options;
 	}
 
+	/**
+	 * Build an escaped HTML attribute string from a URL control's custom attributes
+	 * ("key|value" pairs, comma-separated).
+	 *
+	 * Parsing goes through Elementor's own parser, which drops event handlers (on*)
+	 * and href, and keeps only [-_a-z0-9] in names.
+	 *
+	 * @param string $custom_attributes Raw custom_attributes value.
+	 * @return string Leading-space attribute string, safe to print inside a tag.
+	 */
+	public static function jltma_custom_attributes_string( $custom_attributes ) {
+		if ( empty( $custom_attributes ) || ! is_string( $custom_attributes ) ) {
+			return '';
+		}
+
+		$html = '';
+		foreach ( Utils::parse_custom_attributes( $custom_attributes ) as $attr_key => $attr_value ) {
+			$html .= ' ' . esc_attr( $attr_key ) . '="' . esc_attr( $attr_value ) . '"';
+		}
+
+		return $html;
+	}
+
 	public static function jltma_get_array_value( $array, $key, $default = '' ) {
 		return isset( $array[ $key ] ) ? $array[ $key ] : $default;
 	}

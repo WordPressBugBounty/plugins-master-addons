@@ -4,7 +4,7 @@ Tags: elementor addons, elementor widgets, mega menu builder, popup builder, tem
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.2.8
+Stable tag: 3.2.9
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -369,6 +369,12 @@ This plugin connects to a few external services from inside the WordPress admin.
 
 
 == Changelog ==
+= Master Elementor Addons v3.2.9 (11-12-2026) =
+* Security: Fixed security issue in the Template Kits Importer.
+* Improved: Image Optimizer converts to AVIF through the WordPress image editor, with no shell commands.
+* Fixed: Popup Builder set the jltma_popup_visitor cookie on every page, even with no popup using it. It is now set only when a popup targets First Time or Returning Visitors.
+* Added: Popup Builder supports the WP Consent API; the visitor cookie waits for "preferences" consent. Filter jltma_popup_set_visitor_cookie turns it off.
+
 = Master Elementor Addons v3.2.8 (10-12-2026) =
 * New: Video Playlist widget. One player with a list of YouTube, Vimeo or self-hosted videos, the list on the right, left or bottom, with thumbnails, numbers and durations.
 * New: Slider widget. Image slides with sub title, title, description and button; slide or fade, autoplay, pause on hover, arrows and dots.

@@ -1777,18 +1777,7 @@ protected function register_controls()
 		$link_target = $settings['ma_el_adv_image_link']['is_external'] ? '_blank' : '_self';
 
 		// Build custom link attributes (key|value, comma-separated) into a safe attribute string.
-		$link_custom_attrs = '';
-		if (!empty($settings['ma_el_adv_image_link']['custom_attributes'])) {
-			foreach (explode(',', $settings['ma_el_adv_image_link']['custom_attributes']) as $attribute) {
-				$parts = explode('|', $attribute, 2);
-				$attr_key = preg_replace('/[^a-zA-Z0-9_-]/', '', trim($parts[0]));
-				if ('' === $attr_key) {
-					continue;
-				}
-				$attr_val = isset($parts[1]) ? trim($parts[1]) : '';
-				$link_custom_attrs .= ' ' . esc_attr($attr_key) . '="' . esc_attr($attr_val) . '"';
-			}
-		}
+		$link_custom_attrs = Helper::jltma_custom_attributes_string(Helper::jltma_get_array_value($settings['ma_el_adv_image_link'], 'custom_attributes'));
 
 		$args        = array(
 			'image_html'       => Group_Control_Image_Size::get_attachment_image_html($settings, 'ma_el_adv_image'),

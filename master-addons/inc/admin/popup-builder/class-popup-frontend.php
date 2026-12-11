@@ -51,7 +51,11 @@ class Popup_Frontend {
         add_action('wp_ajax_nopriv_jltma_popup_track_conversion', [$this, 'track_popup_conversion']);
         add_action('wp_ajax_jltma_popup_disable_expired', [$this, 'disable_expired_popup']);
         add_action('wp_ajax_nopriv_jltma_popup_disable_expired', [$this, 'disable_expired_popup']);
-        add_action('wp_head', [$this, 'set_visitor_cookie']);
+        add_action('wp_enqueue_scripts', [$this, 'set_visitor_cookie'], 20);
+
+        // WP Consent API: declare support and describe the visitor cookie.
+        add_filter('wp_consent_api_registered_' . JLTMA_BASE, '__return_true');
+        add_action('init', [$this, 'register_cookie_info']);
     }
 
     public function enqueue_frontend_assets() {
@@ -616,12 +620,69 @@ class Popup_Frontend {
     //     }
     // }
     
+    /**
+     * Set the jltma_popup_visitor cookie that the "First Time Visitors" and
+     * "Returning Visitors" conditions read.
+     *
+     * Only loaded when a published popup uses one of those conditions. The
+     * script waits for "preferences" consent when the WP Consent API is active.
+     * Sites can turn it off with:
+     *     add_filter( 'jltma_popup_set_visitor_cookie', '__return_false' );
+     */
     public function set_visitor_cookie() {
         // Skip on admin, Elementor preview/editor, and if cookie already set
         if ( is_feed() || is_admin() || isset($_COOKIE['jltma_popup_visitor']) || isset($_GET['elementor-preview']) || ( defined('ELEMENTOR_VERSION') && \Elementor\Plugin::$instance->preview->is_preview_mode() ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only existence check, no data processed
             return;
         }
-        $this->add_popup_inline_script('if (document.cookie.indexOf("jltma_popup_visitor=") === -1) { document.cookie = "jltma_popup_visitor=1; max-age=31536000; path=/;"; }');
+
+        if (!apply_filters('jltma_popup_set_visitor_cookie', $this->has_visitor_condition_popup())) {
+            return;
+        }
+
+        Assets_Manager::enqueue('popup-builder-visitor');
+    }
+
+    /**
+     * Describe the visitor cookie to the WP Consent API, when it is active.
+     */
+    public function register_cookie_info() {
+        if (!function_exists('wp_add_cookie_info')) {
+            return;
+        }
+
+        wp_add_cookie_info(
+            'jltma_popup_visitor',
+            'Master Addons',
+            'preferences',
+            __('1 year', 'master-addons'),
+            __('Tells first-time visitors from returning ones, for popups that target either.', 'master-addons'),
+            ''
+        );
+    }
+
+    /**
+     * Whether any published, activated popup targets first-time or returning visitors.
+     *
+     * @return bool
+     */
+    private function has_visitor_condition_popup() {
+        $popup_ids = get_posts([
+            'post_type'      => 'jltma_popup',
+            'post_status'    => 'publish',
+            'posts_per_page' => -1,
+            'fields'         => 'ids',
+            'meta_key'       => '_jltma_popup_activation', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- small CPT, popup count only
+            'meta_value'     => 'yes', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- small CPT, popup count only
+        ]);
+
+        foreach ($popup_ids as $popup_id) {
+            $conditions = get_post_meta($popup_id, '_jltma_popup_conditions', true);
+            if (is_array($conditions) && isset($conditions['users']) && in_array($conditions['users'], ['first_time', 'returning'], true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

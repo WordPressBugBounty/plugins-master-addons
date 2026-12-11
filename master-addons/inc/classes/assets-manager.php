@@ -412,6 +412,12 @@ class Assets_Manager
                 'path' => '',
                 'deps' => ['animation'],
             ],
+            'popup-builder-visitor' => [
+                'files' => [
+                    'js' => 'js/admin/popup-builder/popup-visitor.js',
+                ],
+                'path' => '',
+            ],
             'popup-builder-elementor' => [
                 'files' => [
                     'css' => 'css/admin/popup-builder/elementor-editor.css',

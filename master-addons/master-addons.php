@@ -12,7 +12,7 @@
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Requires at least: 6.0
  * Requires PHP: 7.4
- * Version: 3.2.8
+ * Version: 3.2.9
  * Elementor tested up to: 4.4.2
  * Elementor Pro tested up to: 4.4.2
  * Wordfence Vendor Key: qgxtflvqaabgarz4gu9nozmceloswzrg

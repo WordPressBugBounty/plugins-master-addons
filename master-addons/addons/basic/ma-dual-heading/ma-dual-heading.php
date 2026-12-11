@@ -710,7 +710,7 @@ class Dual_Heading extends Master_Widget
 
 		<# if ( '-style1'==settings.ma_el_dual_heading_styles_preset ) { #>
 
-			<# var dhTitleTag = settings.title_html_tag || 'h2'; #>
+			<# var dhTitleTag = elementor.helpers.validateHTMLTag( settings.title_html_tag || 'h2' ); #>
 			<div class="jltma-sec-head-container">
 				<div class="jltma-sec-head-style">
 					<{{ dhTitleTag }} class="jltma-section-title"><span>{{{ settings.ma_el_dual_first_heading }}}</span><br>{{{ settings.ma_el_dual_second_heading }}}</{{ dhTitleTag }}><!-- /.section-title -->
@@ -728,7 +728,7 @@ class Dual_Heading extends Master_Widget
 						<# if ( settings.ma_el_dual_heading_icon_show=='yes' ) { #>
 							<span class="jltma-dual-heading-icon"><i class="{{ settings.ma_el_dual_heading_icon.value }}"></i></span>
 							<# } #>
-								<# var dhTitleTag = settings.title_html_tag || 'h1'; #>
+								<# var dhTitleTag = elementor.helpers.validateHTMLTag( settings.title_html_tag || 'h1' ); #>
 								<{{ dhTitleTag }} class="jltma-dual-heading-title">
 									<#
 										var dhLink = settings.ma_el_dual_heading_title_link || {};
@@ -738,9 +738,11 @@ class Dual_Heading extends Master_Widget
 										if ( dhLink.custom_attributes ) {
 											dhLink.custom_attributes.split( ',' ).forEach( function( pair ) {
 												var kv = pair.split( '|' );
-												var key = ( kv[0] || '' ).trim().replace( /[^a-zA-Z0-9_-]/g, '' );
+												var keyMatch = ( kv[0] || '' ).toLowerCase().match( /[-_a-z0-9]+/ );
+												var key = keyMatch ? keyMatch[0] : '';
 												var val = ( kv[1] || '' ).trim();
-												if ( key ) { dhAttrs += ' ' + key + '="' + val + '"'; }
+												// Same rules as Elementor's parser: no event handlers, no href.
+												if ( key && 'href' !== key && 0 !== key.indexOf( 'on' ) ) { dhAttrs += ' ' + key + '="' + _.escape( val ) + '"'; }
 											} );
 										}
 									#>
